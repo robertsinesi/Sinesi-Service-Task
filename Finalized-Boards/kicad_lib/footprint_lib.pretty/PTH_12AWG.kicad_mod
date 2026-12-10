@@ -95,7 +95,6 @@
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
 		(thermal_bridge_width 0.5)
-		(thermal_gap 0.5)
 		(uuid "f99190b7-fd0a-472f-98fe-4cd58f32b167")
 	)
 	(embedded_fonts no)

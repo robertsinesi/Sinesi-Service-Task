@@ -14349,7 +14349,7 @@
 			(justify left bottom)
 		)
 	)
-	(gr_text "IDL_26_007 RevC - 09/2026 - CK/RS"
+	(gr_text "IDL_26_094 RevE - 12/2026 - CK/RS"
 		(at 111.7417 105.8838 0)
 		(layer "F.SilkS")
 		(uuid "51831b20-4c69-41e5-a368-567a1d20e68e")

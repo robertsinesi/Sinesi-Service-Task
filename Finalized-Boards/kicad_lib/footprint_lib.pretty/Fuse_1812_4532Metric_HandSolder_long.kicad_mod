@@ -123,7 +123,6 @@
 		(roundrect_rratio 0.222222)
 		(zone_connect 1)
 		(thermal_bridge_width 0.3)
-		(thermal_gap 0.5)
 		(uuid "7cbe237c-1a5d-4e3f-841a-bd1bb25d83e8")
 	)
 	(pad "2" smd roundrect
@@ -133,7 +132,6 @@
 		(roundrect_rratio 0.222222)
 		(zone_connect 1)
 		(thermal_bridge_width 0.3)
-		(thermal_gap 0.5)
 		(uuid "a8eb04d1-a596-4925-805d-058b8e7a734d")
 	)
 	(embedded_fonts no)

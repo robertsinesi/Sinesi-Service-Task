@@ -4,6 +4,14 @@
 	(generator_version "10.0")
 	(uuid "ca82a3ce-893d-4356-8e85-be5155b36ed2")
 	(paper "A4")
+	(title_block
+		(title "KLM RTM 5V supply")
+		(date "2026-12-09")
+		(rev "C")
+		(company "University of Hawai'i")
+		(comment 1 "Varnerlab")
+		(comment 2 "IDL_26_092")
+	)
 	(lib_symbols
 		(symbol "1_klm-sram-exp-lib:86093968114755V1LF"
 			(pin_names

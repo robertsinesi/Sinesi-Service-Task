@@ -732,7 +732,6 @@
 			(remove_unused_layers no)
 			(net "/+5V_IN")
 			(thermal_bridge_width 0.3)
-			(thermal_gap 0.5)
 			(uuid "92737b11-c23a-4c88-85ec-a382d4b90f26")
 		)
 		(embedded_fonts no)
@@ -9074,7 +9073,6 @@
 			(remove_unused_layers no)
 			(net "+5V")
 			(thermal_bridge_width 0.3)
-			(thermal_gap 0.5)
 			(uuid "14f101cd-5e53-4413-9378-376bb68a4613")
 		)
 		(embedded_fonts no)
@@ -13744,7 +13742,7 @@
 			)
 		)
 	)
-	(gr_text "IDL_26_007 RevC - 09/2026 - CK/RS"
+	(gr_text "IDL_26_095 RevF - 12/2026 - CK/RS"
 		(at 111.7417 105.8838 0)
 		(layer "F.SilkS")
 		(uuid "51831b20-4c69-41e5-a368-567a1d20e68e")
@@ -13754,6 +13752,17 @@
 				(thickness 0.15)
 			)
 			(justify left)
+		)
+	)
+	(gr_text "+5V"
+		(at 102.35 122 0)
+		(layer "F.SilkS")
+		(uuid "724e6baa-e41d-4095-ab5c-f8ac657f835f")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
 		)
 	)
 	(gr_text "#KSAS_"
@@ -13767,17 +13776,6 @@
 				(bold yes)
 			)
 			(justify left bottom)
-		)
-	)
-	(gr_text "+5V"
-		(at 102.35 122 0)
-		(layer "F.SilkS")
-		(uuid "724e6baa-e41d-4095-ab5c-f8ac657f835f")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.15)
-			)
 		)
 	)
 	(gr_text "IDL"
