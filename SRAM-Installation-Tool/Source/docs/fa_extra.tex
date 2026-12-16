@@ -1,0 +1,33 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}\usepackage[scaled=0.92]{helvet}
+\usepackage[a4paper,margin=22mm,top=20mm,bottom=22mm]{geometry}
+\usepackage{graphicx,booktabs,array,amsmath,xcolor,microtype,enumitem,titlesec,fancyhdr,caption,tabularx}
+\usepackage[hidelinks]{hyperref}
+\definecolor{ink}{HTML}{1B2129}\definecolor{brand}{HTML}{024731}\definecolor{warn}{HTML}{B35C00}\definecolor{dim}{HTML}{5B6672}
+\titleformat{\section}{\sffamily\large\bfseries\color{brand}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\sffamily\normalsize\bfseries\color{ink}}{\thesubsection}{0.6em}{}
+\titleformat{\paragraph}[runin]{\sffamily\small\bfseries}{}{}{}[.]
+\captionsetup{font={small,sf},labelfont=bf,justification=raggedright,singlelinecheck=false}
+\setlist{itemsep=1pt,topsep=3pt}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\sffamily\scriptsize\color{dim}SRAM installation tool -- force analysis}\fancyfoot[R]{\sffamily\scriptsize\color{dim}\thepage}
+\newcommand{\N}{\,\mathrm{N}}\newcommand{\mm}{\,\mathrm{mm}}\newcommand{\MPa}{\,\mathrm{MPa}}\newcommand{\Nmm}{\,\mathrm{N\,mm}}\newcommand{\Nm}{\,\mathrm{N\,m}}
+\newcommand{\boxnote}[2]{\par\smallskip\noindent\colorbox{#1!8}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #2}}\par\smallskip}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.08}\renewcommand{\floatpagefraction}{0.75}\setcounter{topnumber}{3}\setcounter{totalnumber}{5}
+\renewcommand{\arraystretch}{1.12}
+\newlabel{sec:lever}{{2}{2}{The lever and the card force (version A)}{section.2}{}}
+\newlabel{sec:limiter}{{3}{4}{The force limiter (version B)}{section.3}{}}
+\newlabel{sec:springs}{{4}{6}{Springs}{section.4}{}}
+\newlabel{sec:pins}{{5}{7}{Pins and bearings}{section.5}{}}
+\newlabel{sec:petg}{{6}{7}{Printed parts in bending}{section.6}{}}
+\newlabel{sec:guide}{{7}{10}{Linear guide and its screws}{section.7}{}}
+\newlabel{sec:jaws}{{8}{10}{Jaws and their screws}{section.8}{}}
+\newlabel{sec:foot}{{9}{12}{Foot rail (pulling a card off)}{section.9}{}}
+\newlabel{sec:screws}{{10}{13}{Screws and heat-set inserts}{section.10}{}}
+\begin{document}
+\setcounter{section}{11}
+{\sffamily\color{brand}\Large\bfseries SRAM installation tool: force analysis, parts not covered}\par\medskip
+\input{fa_extra_section}
+\end{document}

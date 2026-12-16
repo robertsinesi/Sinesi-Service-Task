@@ -1,0 +1,245 @@
+#!/usr/bin/env python3
+"""Parts list (bill of materials) of the SRAM installation tool, generated from the CAD model.
+    python3 bom.py                        version A (no force limiter) -> bom/tool_A_parts_list.csv
+    SRAM_VARIANT=limiter python3 bom.py   version B (force limiter)    -> bom/tool_B_parts_list.csv
+Printed-part volumes and all bounding boxes come from the solids of sram_tool.PARTS (group "d2"); quantities are counted from the
+solids and checked against the number in brackets in the part name. Standards and lengths are checked against the FASTENERS table
+of the model log (log.txt / log_limiter.txt). Supplier part numbers are only those in sourcing/sourcing.md."""
+import os, sys, csv, re, io, contextlib
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+os.environ["SRAM_THREADS"] = "0"
+VAR = "B" if os.environ.get("SRAM_VARIANT", "") == "limiter" else "A"
+with open(os.devnull, "w") as dn, contextlib.redirect_stdout(dn):      # the model prints a lot (and writes its exports) on import
+    import sram_tool as st
+
+RHO = 1.27                      # g/cm3, PETG (ESD-PETG taken as the same)
+N_TOOLS = 3
+COLS = ["item", "part", "qty_per_tool", "qty_for_3_tools", "kind", "material", "standard_or_catalogue", "size", "length_mm",
+        "supplier_example", "url", "made_how", "print_volume_cm3", "print_mass_g", "bounding_box_mm", "note"]
+PRUSA = "Prusa Research (CNC Kitchen threaded inserts)"
+MCM = "McMaster-Carr"
+U_INS = {"M3": "https://www.prusa3d.com/en/product/threaded-inserts-m3-standard-100-pcs/",
+         "M4 std": "https://www.prusa3d.com/en/product/threaded-inserts-m4-standard-50-pcs",
+         "M4 short": "https://www.prusa3d.com/product/heat-set-inserts-m4-short-50-pcs/"}
+
+parts = {p["name"]: p for p in st.PARTS if p["group"] == "d2"}
+mism, undetermined, rows = [], [], []
+
+def bbox(s):
+    b = s.bounding_box(); return (b.size.X, b.size.Y, b.size.Z)
+def bbs(s): return " x ".join(f"{v:.1f}" for v in bbox(s))
+def get(prefix, required=True):
+    m = [p for n, p in parts.items() if n.startswith(prefix)]
+    if not m:
+        if required: raise SystemExit("part not in model: " + prefix)
+        return None
+    return m[0]
+def nsol(p): return len(p["solid"].solids())
+def check_qty(p, expect=None):
+    """quantity = number of solids; compared with the number in brackets of the name (or `expect`)."""
+    n = nsol(p)
+    m = re.search(r"\((\d+)\)\s*$", p["name"])
+    e = expect if expect is not None else (int(m.group(1)) if m else None)
+    if e is not None and e != n:
+        mism.append(f"{VAR}: '{p['name']}' says {e}, model has {n} solids")
+    return n
+
+LOG = open(os.path.join(HERE, "log_limiter.txt" if VAR == "B" else "log.txt")).read()
+def in_log(designation):
+    if designation.replace(" ", "") not in LOG.replace(" ", ""):
+        mism.append(f"{VAR}: '{designation}' not in the FASTENERS table of the model log")
+
+def add(kind_order, item_part, qty, kind, material="", std="", size="", length="", supplier="", url="", how="", vol="", mass="", bb="", note=""):
+    rows.append(dict(_o=kind_order, part=item_part, qty_per_tool=qty, qty_for_3_tools=qty * N_TOOLS, kind=kind, material=material,
+                     standard_or_catalogue=std, size=size, length_mm=length, supplier_example=supplier, url=url, made_how=how,
+                     print_volume_cm3=vol, print_mass_g=mass, bounding_box_mm=bb, note=note))
+
+# ---- printed ---------------------------------------------------------------------------------------------
+def printed(prefix, label, mat, note, how_extra="", solid_list=None):
+    p = get(prefix, required=False)
+    if p is None: return
+    s = p["solid"]
+    if prefix.startswith("Frame"):                       # the deep stop fingers are printed as part of the frame (one STL, one solid)
+        s = (s + get("Deep stop")["solid"]).clean()
+    v = s.volume / 1000.0
+    add(1, label, 1, "Printed", mat, "", "", "", "", "",
+        f"FDM print, {mat}, 0.2 mm layers" + how_extra, f"{v:.2f}", f"{v * RHO:.1f}", bbs(s), note)
+    return p
+
+printed("Frame + fixed grip", "Frame + fixed grip (with thumb loop)", "PETG", "One piece, includes the deep stop fingers at its front end and the thumb loop on top of the grip (50 x 22 mm opening, 7 mm walls) and the 10.2 mm hole and two 3.9 mm pin holes for the return spring. Version differs between A and B in the model (stop-screw hole in A). Density 1.27 g/cm3.")
+printed("Lever + moving grip", "Lever + moving grip", "PETG", "Pinned to the carriage block and the frame; finger loop under the grip; pocket for the return spring in the top of the moving grip.")
+printed("Lever (printed)", "Lever", "PETG", "Version B. Pinned to the carriage block and the frame; pocket for the return spring behind the tower; a 16 x 11 mm bar runs back inside the moving grip with two 3.9 mm holes for the guide pins and the upper seat of the limiter spring (11.6 mm pocket).")
+printed("Moving grip", "Moving grip with finger loop", "PETG", f"Version B. The part the fingers squeeze; turns about the lever pivot on the two guide pins (4.3 mm arcs in its side walls). Limiter spring in a {st.GP_HD:.2f} mm pocket in the back wall of the finger loop.")
+printed("Return spring cap", "Return spring cap", "PETG", f"Plug with a {st.RS_GUIDE_D:g} mm x {st.RS_GUIDE_L:g} mm guide pin for the return spring, held in the fixed grip by the 4 mm cross pin.")
+printed("Carriage block", "Carriage block", "PETG", "Takes M4 inserts for the jaw screws. Same part in A and B.")
+printed("Latch slide", "Latch slide", "PETG", f"Spring loaded (pushed by the latch spring at its face, x = {st.SLIDE_FACE:.1f}); 2.1 mm x 6 mm blind hole in its ear for the 2 mm rod (epoxy), 1.25 mm of plastic round the hole.", " + epoxy to latch rod")
+printed("Latch guide", "Latch guide", "PETG", "Glued under the front jaw (epoxy row below) with the latch slide and spring inside; 1.6 mm x 12 mm printed pin on the spring seat centres the latch spring.", " + epoxy to front jaw")
+printed("Push pads", "Push pads (3 pads + web, one piece)", "ESD-PETG", "ESD contact part, so ESD-PETG. One printed piece (pads A, B, C joined by a web). Glued under the front jaw.", " + epoxy to front jaw")
+a = get("Anvil pad")
+big, small = sorted(a["solid"].solids(), key=lambda s: -s.volume)
+for s, lab in ((big, "Anvil pad, large (behind the connector)"), (small, "Anvil pad, small")):
+    add(1, lab, 1, "Printed", "ESD-PETG", "", "", "", "", "", "FDM print, ESD-PETG, 0.2 mm layers + epoxy to back jaw",
+        f"{s.volume / 1000:.2f}", f"{s.volume / 1000 * RHO:.1f}", bbs(s),
+        "ESD contact part, so ESD-PETG. The model's single 'Anvil pad' is two separate pieces; this is one of them. Glued to the back jaw.")
+printed("Latch pull knob", "Latch pull knob", "PETG", "Printed knob, 2.1 mm x 6 mm blind hole for the latch rod (epoxy), all edges rounded 1 mm. Glued to the rod on the bench, then rod and knob go in together.", " + epoxy to latch rod")
+
+# ---- metal -----------------------------------------------------------------------------------------------
+BAR = "304 stainless"
+bj = get("Back jaw"); fj = get("Front jaw"); fr = get("Foot rail"); hk = get("Far hook")
+add(2, "Back jaw", 1, "Stainless bar, cut", BAR, "3/16 x 1 in flat bar, 304", "4.76 x 25.4 mm", f"{bbox(bj['solid'])[0]:.1f}", "", "",
+    f"Cut from 3/16 x 1 in 304 flat bar, {len(st.CLAMP)} countersunk holes (M4 ISO 10642 heads, 4.5 mm holes); {len(st.TAB_SCREWS)} holes in the SCROD-side edge, 2.5 mm drill 6.5 deep, tapped M3, for the foot rail's tab", "", "", bbs(bj["solid"]),
+    "Stock is a bought bar; the length is the finished length. Supplier not in the sourcing notes.")
+nh = 3
+add(2, "Front jaw", 1, "Stainless bar, cut", BAR, "3/16 x 1 in flat bar, 304", "4.76 x 25.4 mm", f"{bbox(fj['solid'])[0]:.1f}", "", "",
+    (f"Cut from 3/16 x 1 in 304 flat bar, {nh} countersunk holes; top face milled to {st.P['fj_gap_t']:.2f} mm from x = {st.FJ_STEP_X:g} to the tip (the part between the boards), R0.5 inside corner" if st.FJ_MILLED else f"Cut from 3/16 x 1 in 304 flat bar, {nh} countersunk holes; plain bar, nothing milled"), "", "", bbs(fj["solid"]),
+    "The far hook (machined 304) is silver-brazed to the tip of this jaw. Supplier not in the sourcing notes.")
+add(2, "Foot rail", 1, "Steel sheet, cut and bent", "4130 steel, normalized (AMS 6345, yield 517 MPa min; see the force analysis)", "0.063 in sheet, 4130 normalized", f"{st.FOOT_T:.4g} mm", "", "Aircraft Spruce 03-23400 (6 x 12 in, makes 4)", "https://www.aircraftspruce.com/catalog/pnpages/03-23400.php",
+    f"Cut from flat sheet (saw/shear and file, or laser): a wall strip with a tab below it at the rear and the flange beside it at the far end; inside corners R{st.TAB_R:g}, R2, R3; a 2 mm relief slot (round end) where the bend starts; {len(st.TAB_SCREWS)} x 3.4 mm holes in the tab; 1 bend 90 deg over the flange's length only (x {st.FLANGE_X0:g} to 84.5), inside radius about {st.FOOT_T:.1f} mm (brake or vise). Flat pattern: drawings/foot_rail_flat.dxf",
+    "", "", bbs(fr["solid"]), "Bounding box is of the bent part. 4130 rusts: cold-blue (black oxide) or oil it after bending, no paint on the flange's underside. Shop-made or a sheet-metal service (quote needs the DXF uploaded).")
+hb = bbox(hk["solid"])
+add(2, "Far hook", 1, "Stainless, machined", "304 stainless", "machined from 304 plate or bar (CNC mill or wire EDM)", "thickness varies: tab 1.75, leg 1.5, ledge 0.95 mm", "", "", "",
+    "CNC-machined (or wire-EDM) from 304 plate, one piece; inside corners R0.5 (1 mm end mill) except the ledge-to-leg corner beside the card (sharp, wire EDM); silver-brazed to the tip of the front jaw",
+    "", "", bbs(hk["solid"]),
+    "Cannot be bent from one sheet (thickness varies). The 0.45 mm cheek along the card's lower edge is very thin for milling: wire EDM is the safer process. Brazed to the front jaw tip. Stock size and supplier not chosen.")
+undetermined.append("Far hook: stock size and supplier, milled or wire-EDM (304 stainless, silver-brazed to the front jaw)")
+
+# ---- bought ----------------------------------------------------------------------------------------------
+rail = get("Linear rail"); car = get("Rail carriage")
+EB_RAIL = "https://www.ebay.com/itm/175223240772"
+add(3, "Linear rail MGN9, 50 mm", check_qty(rail, 1), "Bought", "bearing steel, unbranded", "MGN9 rail (Hiwin MGNR09R type), sold with an MGN9H block",
+    "MGN9, 9 mm wide", f"{bbox(rail['solid'])[2]:.1f}", "eBay 175223240772 (US seller): 200 mm rail + MGN9H block, $16.92 a set at 4+", EB_RAIL,
+    "Bought 200 mm long; cut to 50 mm with an abrasive cut-off wheel (hardened), deburr", "", "", bbs(rail["solid"]),
+    "Cheapest listing with a confirmed H (long) block seen on 14 Dec (from a saved copy of the page). Unbranded AliExpress sets may be cheaper but were not confirmed. Two holes 20 mm apart are used.")
+add(3, "Rail carriage MGN9H", check_qty(car, 1), "Bought", "bearing steel, unbranded", "MGN9H long block (Hiwin MGN09H type)",
+    "MGN9H, 20 x 39.9 mm block", "", "with the rail (same eBay set)", EB_RAIL, "Bought with the rail", "", "", bbs(car["solid"]),
+    "Comes on the rail. M3 threads 3 mm deep. Keep it on the rail while cutting (the balls fall out if it slides off).")
+undetermined.append("MGN9 rail: check that the eBay set really has the H (long) block before ordering")
+if VAR == "B":
+    sp = get("Limiter spring")
+    _f1 = st.GL_RATE * (st.GL_FREE - st.gl_len(1.0))
+    add(3, "Limiter spring", check_qty(sp, 1), "Bought", "music wire", "Acxess Spring PC038-360-9000-MW-1380", f"OD {st.GL_OD} x wire {st.GL_WIRE} mm, free length {st.GL_FREE} mm, {st.GL_RATE} N/mm",
+        f"{st.GL_FREE}", "Acxess Spring (The Spring Store), about $2.15", "https://www.acxesspring.com/pc038-360-9000-mw-1380-c-n-in.html", "Bought", "", "", bbs(sp["solid"]),
+        f"Any spring of about this size works: its preload is set with the M3 set screw under it (adjustable from about {st.GL_RATE * (st.GL_FREE - (st.GS_ZTOP - st.SS_TIP_MIN - st.SS_WASH_T)) * st.GL_ARM / 34:.0f} to "
+        f"{st.GL_RATE * (st.GL_FREE - (st.GS_ZTOP - st.SS_TIP_MAX - st.SS_WASH_T)) * st.GL_ARM / 34:.0f} N on the card with this spring). Nominal: {st.GL_INST:.1f} mm long = {st.GL_SET:.1f} N (gives at {st.F_SET:.0f} N on the card); "
+        f"given {st.GL_TRAVEL} mm: {_f1:.1f} N ({_f1 / st.GL_FMAX * 100:.0f} % of the maker's max {st.GL_FMAX} N, {_f1 * st.GL_ARM / 34:.0f} N on the card). Bounding box is the installed pose.")
+    ss_ = get("Limiter preload set screw")
+    add(3, f"Set screw M3 x {st.SS_LEN} (limiter preload)", check_qty(ss_, 1), "Bought", "A2 stainless or steel", "ISO 4026 (flat point) or cup point", "M3", f"{st.SS_LEN}", "", "", "Bought", "", "", bbs(ss_["solid"]),
+        "Version B. Under the limiter spring, in an M3 insert at the bottom of the finger loop's back wall; 1.5 mm hex key from below. Set on the bench so the grip gives at 7.3 kg on a kitchen scale, then thread locker.")
+    printed("Spring seat, limiter", "Spring seat (limiter)", "PETG", "Version B. Solid printed disc 9.2 x 2.0 mm, loose in the spring bore on the set screw; the limiter spring stands on it.")
+    gp = get("Grip guide pin")
+    add(3, "Grip guide pin, dowel 4 x 24", check_qty(gp, 1), "Bought", "steel, hardened", "ISO 8734 / DIN 6325 m6", "4 mm", "24", "Zoro M39078.040.0024 (steel, pack of 25)",
+        "https://www.zoro.com/zoro-select-standard-dowel-pin-4-mm-nominal-dia-24-mm-l-steel-25-pk-m390780400024/i/G3423397/", "Bought", "", "", bbs(gp["solid"]),
+        f"Version B. Pressed into the lever bar (hole 3.9), running in the {2 * st.GSLOT_R:.1f} mm wide arc slot of the moving grip; it only stops the grip at rest and at the full give "
+        "(the grip turns on the pivot pin). The McMaster number for 4 x 24 was not checked.")
+ls = get("Latch spring")
+add(3, "Latch spring", check_qty(ls, 1), "Bought", "music wire", "Acxess Spring PC015-125-18000-MW-1000", f"OD {st.LS_OD} x wire {st.LS_WIRE} mm, free length {st.LS_FREE} mm, {st.LS_RATE} N/mm",
+    f"{st.LS_FREE}", "Acxess Spring (The Spring Store), about $2.17", "https://www.acxesspring.com/pc015-125-18000-mw-1000-c-n-in.html", "Bought", "", "", bbs(ls["solid"]),
+    f"Any spring of about this size works. Installed {st.LS_INST:.1f} mm ({st.LS_RATE * (st.LS_FREE - st.LS_INST):.2f} N); latch pulled {st.LS_PULLED:.1f} mm ({st.LS_RATE * (st.LS_FREE - st.LS_PULLED):.2f} N, {st.LS_PULLED - st.LS_SOLID:.1f} mm above solid). "
+    "Centred on a 1.6 mm printed pin. Bounding box is the installed length.")
+rs = get("Return spring,")
+add(3, "Return spring (grip opener)", check_qty(rs, 1), "Bought", "302 stainless", "Acxess Spring PC030-375-8500-SST-1440", f"OD {st.RS_OD} x wire {st.RS_WIRE} mm, free length {st.RS_FREE} mm, {st.RS_RATE} N/mm",
+    f"{st.RS_FREE}", "Acxess Spring (The Spring Store), about $2.54", "https://www.acxesspring.com/pc030-375-8500-sst-1440-c-n-in.html", "Bought", "", "", bbs(rs["solid"]),
+    f"Rate {st.RS_RATE} N/mm, solid {st.RS_SOLID} mm, maker's suggested max {st.RS_FMAX} N / {st.RS_DMAX} mm. Between the grips at x = {st.RS_X:g}: {st.rs_geometry(0)['L']:.1f} mm seated ({st.rs_force(0):.1f} N), {st.rs_geometry(1)['L']:.1f} mm open ({st.rs_force(1):.1f} N, {st.RS_F_HAND_OPEN} N at the hand)"
+    + ". Same part in A and B (B: on the lever behind the tower). Bounding box is the seated pose.")
+dp5 = get("Lever pivot pin"); dp4 = get("Link pin")
+if st.PIV_LEN == 24:
+    add(3, "Lever pivot pin, dowel 5 x 24", check_qty(dp5, 1), "Bought", "52100 alloy steel, hardened (HRC 52 min)", "ISO 8734 / DIN 6325 m6", "5 mm", "24", MCM + " 91595A364",
+        "https://www.mcmaster.com/product/91595A364/", "Bought", "", "", bbs(dp5["solid"]), "Pack of 25. Pressed into the two frame ears (hole 4.9), turning in the lever (hole 5.3).")
+else:
+    add(3, f"Lever pivot pin, dowel 5 x {st.PIV_LEN}", check_qty(dp5, 1), "Bought", "steel, hardened (HRC 58-62)", "ISO 8734 / DIN 6325 m6", "5 mm", f"{st.PIV_LEN}", "Zoro M39080.050.0032 (steel, pack of 100)",
+        "https://www.zoro.com/i/G7596219/", "Bought", "", "", bbs(dp5["solid"]),
+        "Version B. Pressed into the two frame ears (hole 4.9), turning in the lever (hole 5.3) and in the moving grip's two hinge plates (5.3). The McMaster number for 5 x 32 was not checked.")
+dp4c = get("Return spring cross pin")
+add(3, "Return spring cross pin, dowel 4 x 20", check_qty(dp4c, 1), "Bought", "52100 alloy steel, hardened (HRC 52 min)", "ISO 8734 / DIN 6325 m6", "4 mm", "20", MCM + " 91595A167",
+    "https://www.mcmaster.com/product/91595A167/", "Bought", "", "", bbs(dp4c["solid"]), "Same part number as the link pin (pack of 50). Pressed into the 3.9 mm holes of the fixed grip on both sides, through the cap's 4.3 mm cross hole.")
+add(3, "Link pin, dowel 4 x 20", check_qty(dp4, 1), "Bought", "52100 alloy steel, hardened (HRC 52 min)", "ISO 8734 / DIN 6325 m6", "4 mm", "20", MCM + " 91595A167",
+    "https://www.mcmaster.com/product/91595A167/", "Bought", "", "", bbs(dp4["solid"]), "Pack of 50. Pressed into the two ears of the carriage block (hole 3.9); the lever hole is a slot.")
+rod = get("Latch rod")
+add(3, "Latch rod, 2 mm 304 stainless", check_qty(rod, 1), "Bought", "304 stainless or music wire", "2 mm round rod, 304; priced as K&S 505 music wire 0.078 in x 36 in (Ace Hardware 5032453), enough for many rods", "2 mm diameter", f"{bbox(rod['solid'])[0]:.0f}",
+    "", "", "2 mm rod cut to length (music wire is fine: it only pulls the latch; it rusts, so oil it); 6 mm epoxied into the knob and 6 mm into the latch slide's ear (2.1 mm blind holes)", "", "", bbs(rod["solid"]),
+    "Straight rod. Glued to the knob on the bench first, then slid in with it and glued into the slide's ear.")
+undetermined.append("Latch rod: supplier and stock number of the 2 mm 304 rod")
+# fasteners: (order key, label, standard, size, length, material, supplier, url, note)
+A2 = "A2 stainless (ISO 3506 A2-70)"
+def fast_row(order, label, qty, std, size, length, mat, sup="", url="", how="Bought", note="", bb=""):
+    mat = mat or A2                      # screws and nuts: A2-70 stainless
+    add(order, label, qty, "Bought", mat, std, size, length, sup, url, how, "", "", bb, note)
+
+# M3 inserts: rail (2) [+ retainer (2) in B]
+INS = "brass heat-set insert (CNC Kitchen)"
+ins3 = sum(check_qty(p) for p in st.PARTS if p["group"] == "d2" and p["name"].startswith("M3 threaded inserts"))
+fast_row(3.1, "Heat-set insert M3 x 5.7 (rail)", ins3, "CNC Kitchen M3 standard insert", "M3", "5.7", "brass",
+         PRUSA + ", pack of 100", U_INS["M3"], "Heat-set into the printed part with a soldering iron", "Prusa sells these as 'M3 standard'. Rail: front face of the tower.")
+if VAR == "B":
+    fast_row(3.1, "Heat-set insert M3 x 5.7 (limiter set screw)", check_qty(get("M3 threaded insert, limiter")), "CNC Kitchen M3 standard insert", "M3", "5.7", "brass",
+             PRUSA + ", pack of 100", U_INS["M3"], "Heat-set into the printed part with a soldering iron", "Version B. From the underside of the finger loop's back wall, 2 mm up its 6.5 mm access hole (same pack as the rail inserts).")
+sc = get("M3 x 8 cap")
+in_log("M3x8 ISO 4762")
+fast_row(3.2, "Cap screw M3 x 8", check_qty(sc), "ISO 4762", "M3", "8", "", note="Rail screws, in the rail's counterbores. Supplier not chosen.")
+sc = get("M3 button-head screws, foot rail tab")
+in_log("M3x8 ISO 7380-1")
+fast_row(3.2, "Button-head screw M3 x 8", check_qty(sc), "ISO 7380-1", "M3", "8", "", note="Foot rail tab: through the tab and a washer into M3 threads tapped in the SCROD-side edge of the back jaw.")
+w_ = get("M3 washers, foot rail tab")
+add(3, "Washer M3 (foot rail tab spacer)", check_qty(w_), "Bought", "steel or stainless", "ISO 7089 / DIN 125, 3.2 x 7 x 0.5 mm", "M3", "", "", "", "Bought", "", "", bbs(w_["solid"]),
+    "Between the foot rail's tab and the back jaw's edge (fills the 0.5 mm gap).")
+sc = get("M3 x 30 cap")
+in_log("M3x30 ISO 4762")
+fast_row(3.2, "Cap screw M3 x 30", check_qty(sc), "ISO 4762", "M3", "30", "", note="Through the carriage block into the carriage (3.0 mm thread depth, 2.7 mm used).")
+# M4 inserts
+if VAR == "A":
+    p = get("M4 threaded insert, stop")
+    fast_row(3.3, "Heat-set insert M4 x 8.1 (grip stop)", check_qty(p), "CNC Kitchen M4 standard insert", "M4", "8.1", "brass", PRUSA + ", pack of 50", U_INS["M4 std"],
+             "Heat-set into the printed part with a soldering iron", "Version A only. Heat-set from the underside of the fixed grip, near its end (the stop load pushes it further in).")
+p = get("M4 threaded inserts, jaw")
+fast_row(3.3, "Heat-set insert M4 x 8.1 (jaw)", check_qty(p), "CNC Kitchen M4 standard insert", "M4", "8.1", "brass", PRUSA + ", pack of 50", U_INS["M4 std"],
+         "Heat-set into the printed part with a soldering iron", "Underside of the carriage block.")
+# M4 countersunk screws
+p = get("Jaw screws")
+in_log("M4x12 ISO 10642")
+fast_row(3.4, "Countersunk screw M4 x 12", check_qty(p), "ISO 10642", "M4", "12", "", note="Front jaw to the carriage block. Supplier not chosen.")
+p = get("M4 flat-head screws, frame clamp")
+n = check_qty(p, 3)
+lens = sorted(round(s.bounding_box().size.Z) for s in p["solid"].solids())
+if lens != [18, 18, 30]:
+    mism.append(f"{VAR}: clamp screws lengths {lens}, expected [18, 18, 30]")
+in_log("M4x18 ISO 10642"); in_log("M4x30 ISO 10642")
+fast_row(3.4, "Countersunk screw M4 x 18", lens.count(18), "ISO 10642", "M4", "18", "", note="Frame clamp, from behind, heads 0.1 mm below the back jaw surface.")
+fast_row(3.4, "Countersunk screw M4 x 30", lens.count(30), "ISO 10642", "M4", "30", "", note="Frame clamp, long screw at x = -62 (through the tower; its nut sits in a slot).")
+if VAR == "A":
+    p = get("Travel stop")
+    fast_row(3.5, "Set screw M4 x 16 (grip stop)", check_qty(p, 1), "ISO 4026 (flat point)", "M4", "16", "", note="Version A only. Adjustable stop in the fixed grip; its tip is where the moving grip lands. Set with a 2 mm hex key from the top of the grip, then thread locker.")
+    w_ = get("Stop washer")
+    add(3, "Washer M3 (grip-stop landing)", check_qty(w_, 1), "Bought", "steel or stainless", "ISO 7089 / DIN 125, 3.2 x 7 x 0.5 mm", "M3", "", "", "", "Bought", "", "", bbs(w_["solid"]),
+        "Version A only. Glued flush into the pocket in the top of the moving grip where the grip-stop screw lands.")
+n4 = check_qty(get("M4 nuts, frame clamp")) + check_qty(get("M4 nut in the tower slot"))
+fast_row(3.6, "Hex nut M4", n4, "ISO 4032", "M4", "", "", note="Frame clamp: 2 on top of the frame base + 1 in the tower slot (two model parts, same nut).")
+undetermined.append("Screws and nuts: supplier (material A2-70 stainless, standard designation given)")
+
+# ---- consumables -----------------------------------------------------------------------------------------
+glued = "push pads, anvil pad (2 pieces), latch guide, latch rod (in the knob and in the slide ear)"
+add(4, "Consumable: epoxy adhesive", 1, "Bought", "two-part epoxy (not chosen)", "", "", "", "", "",
+    "Bonds " + glued + " (0.1 mm glue gap)", "", "", "",
+    "Quantity is one set (about 2-3 g of mixed epoxy per tool, estimate). Use an epoxy that bonds PETG to stainless; product not chosen. Also used for the latch rod in the knob and in the latch slide's ear.")
+add(4, "Consumable: thread locker", 1, "Bought", "medium-strength anaerobic thread locker (not chosen)", "", "", "", "", "",
+    "One drop on the " + ("grip stop set screw" if VAR == "A" else "limiter preload set screw") + " after setting", "", "", "",
+    "Version A: grip stop set screw. Version B: limiter preload set screw.")
+rows[-1]["material"] = "medium-strength anaerobic thread locker (not chosen)"
+undetermined.append("Epoxy and thread locker: product not chosen")
+
+# ---- write -------------------------------------------------------------------------------------------------
+rows.sort(key=lambda r: r["_o"])     # stable: keeps the order given above inside each group
+for i, r in enumerate(rows, 1): r["item"] = i
+os.makedirs(os.path.join(HERE, "bom"), exist_ok=True)
+out = os.path.join(HERE, "bom", f"tool_{VAR}_parts_list.csv")
+with open(out, "w", newline="", encoding="utf-8") as f:
+    w = csv.DictWriter(f, fieldnames=COLS, extrasaction="ignore", quoting=csv.QUOTE_MINIMAL)
+    w.writeheader(); w.writerows(rows)
+
+pr = [r for r in rows if r["kind"] == "Printed"]
+vol = sum(float(r["print_volume_cm3"]) for r in pr); mass = sum(float(r["print_mass_g"]) for r in pr)
+nfast = sum(r["qty_per_tool"] for r in rows if r["kind"] == "Bought" and r["part"].split()[0].split("-")[0] in ("Cap", "Countersunk", "Button"))
+print(f"version {VAR}: {out}")
+print(f"  rows {len(rows)}  printed rows {len(pr)}  printed volume {vol:.1f} cm3  printed mass {mass:.0f} g (PETG {RHO} g/cm3)  bought screws {nfast}")
+print("  quantity mismatches:", mism if mism else "none")
+print("  undetermined:", "; ".join(dict.fromkeys(undetermined)))

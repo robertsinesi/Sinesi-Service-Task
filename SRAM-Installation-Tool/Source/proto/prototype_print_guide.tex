@@ -1,0 +1,182 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[a4paper,margin=15mm,top=13mm,bottom=15mm]{geometry}
+\usepackage[T1]{fontenc}\usepackage{helvet}\renewcommand{\familydefault}{\sfdefault}
+\usepackage{graphicx,booktabs,tabularx,array,xcolor,enumitem,microtype,longtable}
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries\color[HTML]{1f5f46}}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{7pt}{3pt}
+\setlist{nosep,leftmargin=1.3em}
+\setlength{\parindent}{0pt}\setlength{\parskip}{3pt}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\Bonly}{\textbf{\color[HTML]{b03a2e}[B only]}}
+\newcommand{\Aonly}{\textbf{\color[HTML]{1f4f8f}[A only]}}
+\pagestyle{plain}
+\begin{document}
+{\LARGE\bfseries SRAM installation tool: PETG fit prototype}\\[2pt]
+{\small What to print, how, and what to check before any metal is bought or cut. Both versions (A = plain, B = force limiter in the grip).
+Made by \texttt{proto/make\_proto.py} from the 3D model on 15 Dec 2026.}
+
+\textbf{The idea.} Print every part of the tool in PETG once, everything except the springs: the printed tool parts are the real parts (same material), and every metal or bought part,
+screws, nuts, washers and inserts included, gets a PETG \emph{stand-in} of the same size (files ending in \texttt{\_STANDIN}). Screws are plain pins with their heads (no threads: a 0.4\,mm nozzle
+cannot print M3/M4 threads); their shanks press into the printed insert sleeves and nuts, so the prototype holds together by friction. \textbf{Stand-ins only check sizes and fit: never squeeze the clamp hard with them
+and never push a card on or pull one off with PETG jaws} (they bend, the far hook breaks).
+
+\section{What to print}
+\small
+\begin{tabularx}{\textwidth}{@{}lp{5.6cm}Lrrl@{}}
+\toprule
+plate & parts & items & g PETG & hours & supports\\
+\midrule
+G & gap gauge, 11 blades 18.00--20.50 mm (optional, print once) & G & 72 & 4.3 & no\\
+\midrule
+A1 & Frame and lever & 1, 2 & 129 & 7.5 & yes, from the bed\\
+A2 & Carriage block and small parts & 3, 4, 5, 6, 7, 10, 8, 9 & 33 & 2.9 & yes, from the bed\\
+A3 & Stand-ins for metal and bought parts & 13, 14+16, 15, 17, 18, 21, 22, 23 & 41 & 2.6 & no\\
+A4 & Screws, nuts, washers and inserts (fit stand-ins) & 31, 32, 33, 34, 35, 36, 38, 28, 30, 45, 29, 37, 44 & 5 & 1.2 & no\\
+\multicolumn{3}{r}{\textit{version A total}} & \textit{208} & \textit{14.1} & \\
+\midrule
+B1 & Frame and lever & 1, 11 & 101 & 5.9 & yes, from the bed\\
+B2 & Moving grip, carriage block, small parts & 12, 43, 3, 4, 5, 6, 7, 10, 8, 9 & 82 & 5.7 & yes, from the bed\\
+B3 & Stand-ins for metal and bought parts & 13, 14+16, 15, 17, 18, 27, 22, 23, 26 & 41 & 2.6 & no\\
+B4 & Screws, nuts, washers and inserts (fit stand-ins) & 31, 32, 33, 34, 35, 36, 38, 28, 30, 45, 41, 42 & 5 & 1.1 & no\\
+\multicolumn{3}{r}{\textit{version B total}} & \textit{229} & \textit{15.3} & \\
+\bottomrule
+\end{tabularx}
+
+\normalsize
+\begin{itemize}
+\item \textbf{Order:} G first (it is a good first print and the gap reading is wanted anyway), then plate 4 (screws and small hardware: slow, thin parts), plate 3 (flat, quick), plate 2, and plate 1 last (longest).
+\item Files: \texttt{proto/gauge/plate\_G\_gap\_gauge.3mf}, \texttt{proto/A/plate\_A1\_frame\_lever.3mf} and so on (one \texttt{.3mf} per plate, with a picture \texttt{.png} of the same name).
+Each \texttt{.3mf} holds the parts already turned for printing and laid out on a 220 x 220 mm bed (Prusa MK4 250 x 210, Bambu 256 x 256 and Ender-3 class beds all take it;
+longest part: the frame, 187.5 mm). Open it in PrusaSlicer, Bambu Studio or OrcaSlicer; if the parts land off-centre, press \emph{Arrange} (A).
+Single parts: \texttt{stl/} folder of each version; \texttt{plate\_*.stl} = the whole plate as one file. Parts list with orientation and mass per part: \texttt{proto/parts\_A.csv}, \texttt{parts\_B.csv}.
+\item Every part is needed once per tool; on plate 4 each file holds all the copies of one kind (for example the 4 carriage screws). The ESD pads (items 7, 8, 9) are ESD-PETG on the real tool; \textbf{ordinary PETG is fine for the prototype}.
+\item \textbf{Grams and hours are estimates} (no slicer here): solid volume from the model; 4 perimeters (1.7 mm) on side faces and 4 top/bottom layers (0.8 mm) on flat faces, 40\,\% infill inside
+(so a part is 50--100\,\% solid); supports 15\,\% of the space under overhangs; 4 mm$^3$/s average extrusion (a stock PETG profile on a MK3S/Ender-class printer; MK4 or Bambu are about 1.5--2x faster),
+4 s per layer change, 8 min warm-up. Expect $\pm$40\,\%: the slicer's numbers win.
+\end{itemize}
+
+\section{Printer settings for PETG (typical values: the label on your filament wins)}
+\small
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+nozzle / layer & 0.4 mm nozzle, 0.2 mm layers (the slicer's ``0.20 mm'' PETG profile)\\
+thin parts & \textbf{0.10 mm layers} for the push pads (plate 3: set it for that one object) and for all of plate 4. The pads' web and the washers are 0.5 mm: at 0.2 mm layers the slicer rounds them to 0.4 or 0.6 mm; at 0.1 mm they come out right, and the small screws and sleeves look rounder. In the slicer's preview the web must show 5 layers\\
+walls / infill & 4 perimeters, 5 top and 4 bottom layers, 40\,\% gyroid infill\\
+temperatures & nozzle 230--250\,$^\circ$C (240 typical), bed 70--85\,$^\circ$C (80 typical); part fan 30--50\,\%, off for the first layers\\
+supports & plates A1, B1, B2: \emph{supports on build plate only} (they sit under the frame's ledges, the narrow arm of the lever and the B moving grip). Plates 3, 4 and G: none. Plate 4: slow down (outer wall 20\,mm/s, minimum layer time 10\,s) so the thin pins and sleeves can cool; a 3\,mm brim helps the 30\,mm pins stand. Small holes and short ledges print without\\
+brim & 5 mm brim on the carriage block (56 mm tall on a 31 x 29 mm foot); 3 mm brim on plate 4 (the M3 x 30 screws and the set screws stand on small heads). Nothing else needs one\\
+bed & smooth PEI: PETG can stick too well and tear the sheet: wipe on glue stick as a release layer. Textured PEI: clean with alcohol, no glue. Let the bed cool before taking parts off\\
+accuracy & keep the slicer's elephant-foot compensation (0.2 mm). Dry filament prints cleaner (PETG that crackles or strings a lot is wet)\\
+orientation & already done in the files: frame, lever and B grip lie on their side (layers along the load, pin holes vertical and round); flat parts lie flat. Do not rotate them\\
+\bottomrule
+\end{tabularx}
+\normalsize
+
+\section{The printed parts}
+\includegraphics[width=\textwidth]{guide_img/A.png}\\[2pt]
+\includegraphics[width=\textwidth]{guide_img/B.png}
+
+\section{Bought parts: what happens to each in the fit prototype}
+\footnotesize
+\begin{longtable}{@{}p{0.45cm}p{3.9cm}p{0.3cm}p{0.3cm}p{1.35cm}p{10.2cm}@{}}
+\toprule
+item & part & A & B & prototype & note\\
+\midrule\endhead
+17 & Linear rail MGN9, 50 mm & 1 & 1 & print/real & Printed dummy rail (plus dummy carriage, item 18): the jaw stack can be assembled and slid without the real rail. The real MGN9 rail and MGN9H carriage cost little and run far better: use them if they have arrived.\\
+18 & Rail carriage MGN9H & 1 & 1 & print/real & Printed dummy carriage that slides on the dummy rail (0.3 mm play in the model). The four M3 x 30 screws cut their own thread in its 2.5 mm holes (3 mm deep): tighten gently.\\
+19 & Latch spring & 1 & 1 & leave out & Leave out for the first fit check: the latch slide then does not spring back by itself (push it back by hand).\\
+20 & Return spring (grip opener) & 1 & 1 & leave out & Leave out for the first fit check: the grips then do not open by themselves (open them by hand).\\
+21 & Lever pivot pin, dowel 5 x 24 & 1 & -- & print/real & Printed stand-in (D-flat, lying); a real dowel pin or a 5 mm drill-bit shank also does.\\
+22 & Return spring cross pin, dowel 4 x 20 & 1 & 1 & print/real & Printed stand-in; only needed with the return spring.\\
+23 & Link pin, dowel 4 x 20 & 1 & 1 & print/real & Printed stand-in; a real 4 mm dowel or drill-bit shank also does.\\
+24 & Latch rod, 2 mm 304 stainless & 1 & 1 & substitute & A 71 mm piece of the 1.75 mm PETG filament instead of the 2 mm steel rod (fits the 2.1 mm holes; a drop of super glue or just friction).\\
+25 & Limiter spring & -- & 1 & leave out & Leave out: the moving grip then rests on its guide pin at the full-give end and the lever moves as one rigid part. The force limit itself cannot be checked.\\
+26 & Grip guide pin, dowel 4 x 24 & -- & 1 & print/real & Printed stand-in; a real 4 mm dowel or drill-bit shank also does.\\
+27 & Lever pivot pin, dowel 5 x 32 & -- & 1 & print/real & Printed stand-in (D-flat, lying); a real dowel pin or a 5 mm drill-bit shank also does.\\
+28 & Heat-set insert M3 x 5.7 (rail) & 2 & 2 & print/real & Printed sleeves (plate 4) pushed into the insert holes instead of brass inserts.\\
+29 & Heat-set insert M4 x 8.1 (grip stop) & 1 & -- & print/real & Printed sleeve (plate 4).\\
+30 & Heat-set insert M4 x 8.1 (jaw) & 3 & 3 & print/real & Printed sleeves (plate 4).\\
+31 & Cap screw M3 x 8 & 2 & 2 & print/real & Printed pins with heads (plate 4): rail to tower.\\
+32 & Button-head screw M3 x 8 & 2 & 2 & print/real & Printed pins (plate 4): foot rail tab into the PETG back jaw's 2.8 mm holes.\\
+33 & Cap screw M3 x 30 & 4 & 4 & print/real & Printed pins (plate 4): carriage block to the dummy carriage's 2.8 mm holes.\\
+34 & Countersunk screw M4 x 12 & 3 & 3 & print/real & Printed pins (plate 4): front jaw to the carriage block's insert sleeves.\\
+35 & Countersunk screw M4 x 18 & 2 & 2 & print/real & Printed pins (plate 4): frame clamp, into the printed nuts.\\
+36 & Countersunk screw M4 x 30 & 1 & 1 & print/real & Printed pin (plate 4): long frame clamp screw, into the nut in the tower slot.\\
+37 & Set screw M4 x 16 (grip stop) & 1 & -- & print/real & A only: printed plain pin (plate 4).\\
+38 & Hex nut M4 & 3 & 3 & print/real & Printed nuts (plate 4), 3.8 mm bore: the screw pins press in.\\
+39 & Consumable: epoxy adhesive & 1 & 1 & leave out & Do NOT glue for the fit check: hold pads, latch guide and knob with double-sided tape or a small drop of super glue, so they can come off again.\\
+40 & Consumable: thread locker & 1 & 1 & leave out & Not for the prototype.\\
+41 & Heat-set insert M3 x 5.7 (limiter set screw) & -- & 1 & print/real & Printed sleeve (plate 4) pushed into the insert hole.\\
+42 & Set screw M3 x 16 (limiter preload) & -- & 1 & print/real & Printed plain pin (plate 4).\\
+44 & Washer M3 (grip-stop landing) & 1 & -- & print/real & Printed, 0.5 mm (plate 4).\\
+45 & Washer M3 (foot rail tab spacer) & 2 & 2 & print/real & Printed, 0.5 mm (plate 4).\\
+\bottomrule
+\end{longtable}
+\vspace{-4pt}
+\textbf{Tools:} calipers; soldering iron (for the inserts); 4.0 and 5.0 mm drill bits turned by hand (open the press-fit pin holes, see below); flush cutters or pliers (supports); double-sided tape and super glue (instead of epoxy); a key ring for the gap gauge blades. No springs: leave them out.
+\normalsize
+
+\section{Printed screws, nuts and insert sleeves}
+Push each printed insert sleeve into its insert hole (2 x M3 in the front face of the tower, 3 x M4 in the underside of the carriage block, \Aonly{} 1 x M4 in the underside of the fixed grip,
+\Bonly{} 1 x M3 in the finger loop's back wall) until flush; a drop of super glue if it is loose. Then press the screw pins in by hand where the build guide puts the screws: into the sleeves,
+the printed nuts, and the 2.8\,mm holes of the PETG back jaw (foot rail tab) and of the dummy carriage. They hold the parts for the fit check and come out again with pliers.
+If a pin is too tight, twist the matching drill (2.8 or 3.0\,mm, 3.8 or 4.0\,mm) through the hole by hand; if it is loose, wrap it with one turn of tape.
+The real tool gets brass heat-set inserts (soldering iron, about 230\,$^\circ$C) and steel screws: the build guide has the steps.
+
+\textbf{Before assembling:} pull off the supports; twist a 4.0 mm drill by hand through the 3.9 mm press-fit pin holes and a 5.0 mm drill through the 4.9 mm ones \emph{on this prototype only},
+so pins go in and out again (on the real tool they stay a press fit). Latch rod: a 71 mm piece of the 1.75 mm filament. Do not glue anything with epoxy: tape or one drop of super glue.
+Assemble in the order of the build guide (\texttt{docs/build\_guide.pdf}); the item numbers are the same.
+
+\section{Fit-check list}
+\footnotesize
+\begin{longtable}{@{}p{0.3cm}p{3.3cm}p{10.0cm}p{3.6cm}@{}}
+\toprule
+\# & check & how & OK when\\
+\midrule\endhead
+1 & gap between two motherboards & In the crate, push the gauge blades one at a time between two neighbouring motherboards, 30 mm deep, where the jaw stack goes (the 31 mm window at the SRAM connector);
+move each blade up and down over the 25 mm band of the jaws. Pairs 8/9, 12/13, 16/17, 19/20. Measure every blade you use with calipers too (print error). & thickest blade that slides in without force = the free gap. The model uses 19.7 mm (your calipers)\\
+2 & printed sizes & Calipers on a few parts: frame 187.5 mm long, jaw stand-ins 25.4 wide and 3.18 thick, carriage block 31.0 x 28.7 mm, gauge blades. & within $\pm$0.2 mm\\
+3 & card in the front jaw & Lay a real SRAM card (or a spare 1.6 mm board) under the front jaw stand-in: it drops between push pads and far hook; the far hook reaches under the far end. & card seats flat, no forcing\\
+4 & latch & Pull the knob: the latch slide moves 5 mm in its guide and frees the card; push it back by hand (no spring). Let go: the slide holds the card. & no rubbing, full 5 mm travel\\
+5 & jaw stack between boards & Assembled front jaw + carriage block + rail (dummy or real) between two boards in the crate, or two boards held at 20.32 mm pitch on the bench. & slides in without touching the neighbour\\
+6 & jaw stroke & Carriage (dummy or real) on the rail: the front jaw opens and closes the full 5 mm. & no binding, no rocking\\
+7 & lever and grips & Pivot pin in, link pin in: squeeze and open the grips through the full stroke. Watch the lever against the frame ears, the link pin in its slot, the finger and thumb loops. & nothing rubs; loops fit your hand\\
+8 & return-spring pocket & Spring cap in the 10.2 mm hole of the fixed grip, cross pin through it; if the spring has arrived, put it on the cap's guide pin and close the grips. & cap and pin go in; spring sits straight\\
+9 & \Bonly{} grip hinge & Moving grip's hinge plates on the 5 x 32 pivot pin outside the frame ears; guide pin through the lever bar in the grip's arc slot. Without the limiter spring the grip rests on the guide pin at the full-give end. & grip turns freely end to end of the slot; spring pockets line up\\
+10 & \Aonly{} grip stop & Set screw in the grip-stop insert: the moving grip lands on its tip at the end of the stroke. & lands square on the tip\\
+11 & screws and nuts & Frame clamp screws reach through back jaw, frame and foot rail; heads sit in the countersinks; the nut slides into the tower slot; rail hold-down screws bite in the back jaw. & everything goes together in the build-guide order\\
+12 & on a real motherboard (testbench, unpowered, wrist strap: these pads are not ESD-safe) & Hang the tool on the board edge: the latch tooth on the board edge, foot rail flat on the board beside the connector, push pads over the card's connector, anvil pads behind the connector on the back, back jaw clear of the parts on the back. Close the grips gently until the pads touch, no more. & flat contact everywhere, nothing touches the SCROD or the RHIC connector\\
+13 & handling & Hold the tool as in use; reach into the crate window. & comfortable, no sharp edges\\
+\bottomrule
+\end{longtable}
+\normalsize
+Checks that need the springs, and so cannot be done without them: grips opening by themselves (return spring), latch snapping back (latch spring), \Bonly{} the grip giving at the force limit (limiter spring).
+The force on the card is never checked with the prototype.
+
+\section{Write down}
+\small
+\begin{tabularx}{\textwidth}{@{}p{5.2cm}L@{}}
+\toprule
+gap gauge, per board pair & 8/9: \hrulefill\quad 12/13: \hrulefill\quad 16/17: \hrulefill\quad 19/20: \hrulefill\\[4pt]
+gauge blades as measured (calipers) & \hrulefill\\[4pt]
+card fit in the front jaw & loose / good / tight; where: \hrulefill\\[4pt]
+latch travel; jaw stroke & \hrulefill\\[4pt]
+anything that rubs or collides & which two parts, where, how much: \hrulefill\\[4pt]
+holes that needed drilling or filing & \hrulefill\\[4pt]
+on the motherboard (\#12) & \hrulefill\\[4pt]
+printer, slicer grams and hours & \hrulefill\\
+\bottomrule
+\end{tabularx}
+\normalsize
+
+\vspace{4pt}
+\begin{minipage}{0.36\textwidth}
+\includegraphics[width=\textwidth]{guide_img/gauge.png}
+\end{minipage}\hfill
+\begin{minipage}{0.61\textwidth}\small
+\textbf{The gap gauge.} A comb with all steps on one spine cannot measure one gap in a full crate: the steps are about 19 mm thick at a 20.32 mm slot pitch, so the
+neighbouring teeth would hit the neighbouring boards. So each step is its own blade: tooth 30 mm deep, 12 mm tall (along the board edge), the size raised on the handle,
+a 5 mm hole to keep them together on a key ring or an M4 screw (fan them out like a feeler gauge). The two measuring faces have a small relief at the bed so the first layer does not make them thicker.
+\end{minipage}
+\end{document}

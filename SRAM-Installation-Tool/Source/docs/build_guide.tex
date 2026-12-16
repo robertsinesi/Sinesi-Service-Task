@@ -1,0 +1,295 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}\usepackage[scaled=0.92]{helvet}
+\usepackage[a4paper,margin=20mm,top=18mm,bottom=20mm]{geometry}
+\usepackage{graphicx,booktabs,array,longtable,xcolor,microtype,enumitem,titlesec,fancyhdr,caption,tabularx,pdflscape,amssymb}
+\usepackage[hidelinks]{hyperref}
+\definecolor{ink}{HTML}{1B2129}\definecolor{brand}{HTML}{024731}\definecolor{warn}{HTML}{B35C00}\definecolor{dim}{HTML}{5B6672}\definecolor{bcol}{HTML}{1F5FA8}\definecolor{acol}{HTML}{8E44AD}
+\titleformat{\section}{\sffamily\large\bfseries\color{brand}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\sffamily\normalsize\bfseries\color{ink}}{\thesubsection}{0.6em}{}
+\captionsetup{font={small,sf},labelfont=bf,justification=raggedright,singlelinecheck=false}
+\setlist{itemsep=1pt,topsep=3pt}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\sffamily\scriptsize\color{dim}SRAM installation tool -- build guide}\fancyfoot[R]{\sffamily\scriptsize\color{dim}\thepage}
+\newcommand{\tagB}{\colorbox{bcol}{\sffamily\scriptsize\bfseries\color{white}B only}}
+\newcommand{\tagA}{\colorbox{acol}{\sffamily\scriptsize\bfseries\color{white}A only}}
+\newcommand{\boxnote}[2]{\par\smallskip\noindent\colorbox{#1!8}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #2}}\par\smallskip}
+\newcommand{\hw}[1]{\par{\sffamily\small\textbf{Hardware:} #1}\par}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\renewcommand{\topfraction}{0.9}\renewcommand{\textfraction}{0.08}\renewcommand{\floatpagefraction}{0.75}
+\begin{document}
+
+
+{\sffamily\color{brand}\Large\bfseries SRAM installation tool: build guide}\par
+\vspace{2pt}{\sffamily\small Belle II KLM SRAM-card service task. Versions A (hard stop) and B (force limiter).\quad 15 December 2026}\par
+\vspace{2pt}{\sffamily\footnotesize\color{dim}Every drawing, size and quantity here is taken from the 3D model (\texttt{sram\_tool.py}) and its parts lists; the pictures are hidden-line views of the model.}\par\medskip
+
+The tool pushes an SRAM card onto its 80-pin connector on the KLM motherboard, inside the 19.7\,mm gap between boards in the crate, and pulls it off again.
+A hand squeezes two grips; a lever drives a jaw down a small linear rail onto the card, and the board is held between that jaw and a back jaw under it.
+There are two versions, which share all but the handle parts:
+\begin{itemize}
+\item \textbf{Version A} (hard stop): the moving grip is one piece with the lever; an adjustable set screw ends the stroke when the card is seated. It limits travel, not force.
+\item \textbf{Version B} (force limiter): the moving grip is a part of its own, hung on the lever's pivot pin, and drives the lever only through a spring. The card gets 72\,N when the grip starts to give and at most 84\,N, however hard the hand squeezes. An M3 set screw under the spring sets the give-way force on the bench (Section~\ref{sec:tests}).
+\end{itemize}
+Text and steps that apply to one version only are marked \tagA{} or \tagB{}; everything else is the same for both. The force analysis (\texttt{force\_analysis.pdf}) checks every part.
+
+{\small\setlength{\parskip}{0pt}\tableofcontents}
+
+\section{Parts}
+
+Item numbers are the same in both versions and are the numbers in the balloons of every drawing. The quantity columns are per tool.
+
+{\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{r p{4.3cm} c c l p{4.3cm} p{3.1cm}}
+\toprule No. & part & A & B & kind & material, size & standard or source \\ \midrule \endhead
+1 & Frame + fixed grip (with thumb loop) & 1 & 1 & printed & PETG &  \\
+2 & Lever + moving grip & 1 & -- & printed & PETG &  \\
+3 & Return spring cap & 1 & 1 & printed & PETG &  \\
+4 & Carriage block & 1 & 1 & printed & PETG &  \\
+5 & Latch slide & 1 & 1 & printed & PETG &  \\
+6 & Latch guide & 1 & 1 & printed & PETG &  \\
+7 & Push pads (3 pads + web, one piece) & 1 & 1 & printed & ESD-PETG &  \\
+8 & Anvil pad, large (behind the connector) & 1 & 1 & printed & ESD-PETG &  \\
+9 & Anvil pad, small & 1 & 1 & printed & ESD-PETG &  \\
+10 & Latch pull knob & 1 & 1 & printed & PETG &  \\
+11 & Lever & -- & 1 & printed & PETG &  \\
+12 & Moving grip with finger loop & -- & 1 & printed & PETG &  \\
+13 & Back jaw & 1 & 1 & metal & 304 stainless; 4.76 $\times$ 25.4 mm & 3/16 $\times$ 1 in flat bar, 304 \\
+14 & Front jaw & 1 & 1 & metal & 304 stainless; 4.76 $\times$ 25.4 mm & 3/16 $\times$ 1 in flat bar, 304 \\
+15 & Foot rail & 1 & 1 & Steel sheet, cut and bent & 4130 steel, normalized (AMS 6345, yield 517 MPa min; see the force analysis); 1.587 mm & 0.063 in sheet, 4130 normalized \\
+16 & Far hook & 1 & 1 & metal & 304 stainless; thickness varies: tab 1.75, leg 1.5, ledge 0.95 mm & machined from 304 plate or bar (CNC mill or wire EDM) \\
+17 & Linear rail MGN9, 50 mm & 1 & 1 & bought & bearing steel, unbranded; MGN9, 9 mm wide & MGN9 rail (Hiwin MGNR09R type), sold with an MGN9H block \\
+18 & Rail carriage MGN9H & 1 & 1 & bought & bearing steel, unbranded; MGN9H, 20 $\times$ 39.9 mm block & MGN9H long block (Hiwin MGN09H type) \\
+19 & Latch spring & 1 & 1 & bought & music wire; OD 3.18 x wire 0.38 mm, free length 25.4 mm, 0.6 N/mm & Acxess Spring PC015-125-18000-MW-1000 \\
+20 & Return spring (grip opener) & 1 & 1 & bought & 302 stainless; OD 9.53 x wire 0.76 mm, free length 36.6 mm, 0.66 N/mm & Acxess Spring PC030-375-8500-SST-1440 \\
+21 & Lever pivot pin, dowel 5 $\times$ 24 & 1 & -- & bought & 52100 alloy steel, hardened (HRC 52 min); 5 mm & ISO 8734 / DIN 6325 m6 \\
+22 & Return spring cross pin, dowel 4 $\times$ 20 & 1 & 1 & bought & 52100 alloy steel, hardened (HRC 52 min); 4 mm & ISO 8734 / DIN 6325 m6 \\
+23 & Link pin, dowel 4 $\times$ 20 & 1 & 1 & bought & 52100 alloy steel, hardened (HRC 52 min); 4 mm & ISO 8734 / DIN 6325 m6 \\
+24 & Latch rod, 2 mm 304 stainless & 1 & 1 & bought & 304 stainless; 2 mm diameter & 2 mm round rod, 304 (supplier and stock number not chosen) \\
+25 & Limiter spring & -- & 1 & bought & music wire; OD 9.14 x wire 0.97 mm, free length 35.05 mm, 2.24 N/mm & Acxess Spring PC038-360-9000-MW-1380 \\
+26 & Grip guide pin, dowel 4 $\times$ 24 & -- & 1 & bought & steel, hardened; 4 mm & ISO 8734 / DIN 6325 m6 \\
+27 & Lever pivot pin, dowel 5 $\times$ 32 & -- & 1 & bought & steel, hardened (HRC 58-62); 5 mm & ISO 8734 / DIN 6325 m6 \\
+28 & Heat-set insert M3 $\times$ 5.7 (rail) & 2 & 2 & bought & brass; M3 & CNC Kitchen M3 standard insert \\
+29 & Heat-set insert M4 $\times$ 8.1 (grip stop) & 1 & -- & bought & brass; M4 & CNC Kitchen M4 standard insert \\
+30 & Heat-set insert M4 $\times$ 8.1 (jaw) & 3 & 3 & bought & brass; M4 & CNC Kitchen M4 standard insert \\
+31 & Cap screw M3 $\times$ 8 & 2 & 2 & bought & A2 stainless (ISO 3506 A2-70); M3 & ISO 4762 \\
+32 & Button-head screw M3 $\times$ 8 & 2 & 2 & bought & A2 stainless (ISO 3506 A2-70); M3 & ISO 7380-1 \\
+33 & Cap screw M3 $\times$ 30 & 4 & 4 & bought & A2 stainless (ISO 3506 A2-70); M3 & ISO 4762 \\
+34 & Countersunk screw M4 $\times$ 12 & 3 & 3 & bought & A2 stainless (ISO 3506 A2-70); M4 & ISO 10642 \\
+35 & Countersunk screw M4 $\times$ 18 & 2 & 2 & bought & A2 stainless (ISO 3506 A2-70); M4 & ISO 10642 \\
+36 & Countersunk screw M4 $\times$ 30 & 1 & 1 & bought & A2 stainless (ISO 3506 A2-70); M4 & ISO 10642 \\
+37 & Set screw M4 $\times$ 16 (grip stop) & 1 & -- & bought & A2 stainless (ISO 3506 A2-70); M4 & ISO 4026 (flat point) \\
+38 & Hex nut M4 & 3 & 3 & bought & A2 stainless (ISO 3506 A2-70); M4 & ISO 4032 \\
+39 & Consumable: epoxy adhesive & 1 & 1 & bought & two-part epoxy (not chosen) &  \\
+40 & Consumable: thread locker & 1 & 1 & bought & medium-strength anaerobic thread locker (not chosen) &  \\
+41 & Heat-set insert M3 $\times$ 5.7 (limiter set screw) & -- & 1 & bought & brass; M3 & CNC Kitchen M3 standard insert \\
+42 & Set screw M3 $\times$ 16 (limiter preload) & -- & 1 & bought & A2 stainless or steel; M3 & ISO 4026 (flat point) or cup point \\
+43 & Spring seat (limiter) & -- & 1 & printed & PETG &  \\
+44 & Washer M3 (grip-stop landing) & 1 & -- & bought & steel or stainless; M3 & ISO 7089 / DIN 125, 3.2 $\times$ 7 x 0.5 mm \\
+45 & Washer M3 (foot rail tab spacer) & 2 & 2 & bought & steel or stainless; M3 & ISO 7089 / DIN 125, 3.2 $\times$ 7 x 0.5 mm \\
+\bottomrule
+\end{longtable}}
+
+\begin{landscape}\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=0.86\textheight,keepaspectratio]{bg/fig_A_exploded.pdf}
+\caption{Version A, all parts pulled apart. Balloons: item numbers. Version B replaces the lever with moving grip (2), the grip-stop insert (29), set screw (37) and washer (44) and the 24\,mm pivot pin (21) by the lever (11), the moving grip (12), the limiter spring (25) with its preload set screw (42), insert (41) and printed spring seat (43), the guide pin (26) and the 32\,mm pivot pin (27) (Fig.~\ref{fig:explB}).}\label{fig:explA}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=0.86\textheight,keepaspectratio]{bg/fig_B_exploded.pdf}
+\caption{Version B, all parts pulled apart.}\label{fig:explB}\end{figure}\end{landscape}
+
+\section{Tools and supplies}
+
+\begin{itemize}
+\item Soldering iron with an insert tip (M3 and M4) for the heat-set inserts, set to about 230\,\textdegree C for PETG.
+\item Hex keys 1.5\,mm (limiter set screw, \tagB{}), 2, 2.5 and 3\,mm (grip-stop set screw, M3 and M4 screws); small wrench or pliers for the M4 nuts.
+\item For the metal parts (or a machine shop): hacksaw or bandsaw, files, drill press with 2, 2.5, 3.4, 4.5\,mm drills and a 90\textdegree{} countersink, M3 tap (back jaw's edge), a small brake or a vise with a hardwood block for the foot rail's bend; silver brazing for the far hook.
+\item Abrasive cut-off wheel (angle grinder or rotary tool) for the hardened linear rail.
+\item Arbor press or vise with soft jaws for the dowel pins; a small hammer for the cross pin.
+\item Two-part epoxy (pads, latch guide, latch rod and knob; the grip-stop washer, \tagA{}); medium-strength thread locker (grip-stop set screw \tagA{}, limiter preload set screw \tagB{}).
+\item Force gauge or luggage scale (tests); a kitchen scale reading to at least 10\,kg and a small wooden block (setting the force limiter, \tagB{}).
+\end{itemize}
+
+\section{Metal parts}
+
+{\small\begin{tabularx}{\textwidth}{l l X}\toprule part & size (mm) & how \\ \midrule Back jaw & 156.50 $\times$ 25.40 $\times$ 4.76 & 3/16 $\times$ 1\,in 304 flat bar (4.76\,mm): cut to length, square the ends, drill 3 $\times$ 4.5\,mm and countersink 90\textdegree{}; in the SCROD-side edge drill 2 $\times$ 2.5\,mm, 6.5\,mm deep, and tap M3 (foot rail tab). \\
+Front jaw & 130.50 $\times$ 25.40 $\times$ 4.76 & 3/16 $\times$ 1\,in 304 flat bar: cut, drill 3 $\times$ 4.5\,mm and countersink. Nothing milled. \\
+Far hook & 8.50 $\times$ 23.65 $\times$ 4.90 & Machined 304 (CNC mill or wire EDM), then silver-brazed to the tip of the front jaw. \\
+Foot rail & 121.00 $\times$ 12.39 $\times$ 29.96 & 0.063\,in 4130 steel sheet, normalized: cut the flat pattern (straight cuts, inside corners filed round), drill the 2\,mm relief hole and the two 3.4\,mm holes, saw the relief slot to the hole, then one 90\textdegree{} bend, along the flange only; cold-blue or oil it (4130 rusts). \\
+Latch rod & 71.00 $\times$ 2.00 $\times$ 2.00 & 2\,mm 304 rod, cut to length, ends deburred. \\\bottomrule\end{tabularx}}
+
+The fabrication drawings (Appendix~\ref{app:drawings}) give three views of each part, every hole from a datum corner, and the foot rail's flat pattern; STEP files of each part and the flat pattern as DXF are in \texttt{drawings/}. The metal parts are the same in both versions. Both jaws are the same 3/16 $\times$ 1\,in bar, plain: nothing is milled.
+
+\textbf{Linear rail.} The rail (item 17) is an unbranded MGN9 rail, bought 200\,mm long with its MGN9H block (item 18). Cut it to 50\,mm with an abrasive cut-off wheel (the rail is hardened; a hacksaw will not cut it), keeping the block on the rail and away from the cut: if it slides off the end, its balls fall out. Grind the cut end square, deburr it and wipe off the grit.
+
+\section{Printed parts}
+
+{\small\begin{tabularx}{\textwidth}{X l l l}\toprule part & size $x \times y \times z$ (mm) & orientation on the bed & material \\ \midrule Anvil pad & 82.3 $\times$ 21.0 $\times$ 4.4 & largest flat face down & ESD-PETG \\
+Frame + fixed grip & 177.5 $\times$ 31.4 $\times$ 111.1 & on its side (y face down) & PETG \\
+Carriage block & 31.0 $\times$ 28.7 $\times$ 54.6 & largest flat face down & PETG \\
+Push pads & 70.8 $\times$ 22.8 $\times$ 1.9 & largest flat face down & ESD-PETG \\
+Latch slide & 47.2 $\times$ 12.5 $\times$ 13.4 & largest flat face down & PETG \\
+Latch pull knob & 8.0 $\times$ 6.5 $\times$ 9.2 & largest flat face down & PETG \\
+Latch guide & 50.9 $\times$ 14.2 $\times$ 5.6 & largest flat face down & PETG \\
+Lever + moving grip \tagA{} & 168.0 $\times$ 25.4 $\times$ 52.0 & on its side (y face down) & PETG \\
+Return spring cap & 9.6 $\times$ 9.6 $\times$ 12.8 & largest flat face down & PETG \\
+Lever \tagB{} & 168.0 $\times$ 16.0 $\times$ 29.2 & on its side (y face down) & PETG \\
+Moving grip with finger loop \tagB{} & 134.5 $\times$ 31.8 $\times$ 59.0 & on its side (y face down) & PETG \\
+Spring seat \tagB{} & 9.2 $\times$ 9.2 $\times$ 2.0 & largest flat face down & PETG \\\bottomrule\end{tabularx}}
+
+\textbf{Settings:} 0.2\,mm layers, 4 perimeters, 40\,\% gyroid infill, PETG at its maker's temperatures. Print the frame, the lever and the moving grip lying on their side, so that the layers run along the bending in the plane of the tool (the force analysis assumes this). The latch guide goes on the bed with its glue face (the top, which goes against the jaw) down, so that this face and its two glue flanges come out flat. The push pads and anvil pads are ESD-safe PETG: they are the only printed parts that touch the boards.
+
+\subsection{Heat-set inserts}
+
+{\small\begin{tabularx}{\textwidth}{X X l r r r}\toprule part & where & insert & hole d & depth & wall \\ \midrule Frame + fixed grip & rail insert z=7.3 & M3 & 4.0 & 6.7 & 2.63 \\
+Frame + fixed grip & rail insert z=47.3 & M3 & 4.0 & 6.7 & 2.70 \\
+Frame + fixed grip & grip-stop insert & M4 & 5.6 & 9.1 & 3.00 \\
+Carriage block & jaw insert x=-36.5 & M4 & 5.6 & 9.1 & 2.70 \\
+Carriage block & jaw insert x=-24.8 & M4 & 5.6 & 9.1 & 2.40 \\
+Carriage block & jaw insert x=-16.8 & M4 & 5.6 & 9.1 & 2.17 \\
+Moving grip with finger loop & limiter set-screw insert \tagB{} & M3 & 4.0 & 5.7 & 2.87 \\\bottomrule\end{tabularx}}
+
+Press each insert in with the iron square to the hole, to flush, without forcing it; let it cool before loading it. The grip-stop insert (\tagA{}) goes into the underside of the fixed grip near its end. The limiter insert (\tagB{}) goes into the underside of the finger loop's back wall, 2\,mm up its 6.5\,mm access hole (wide enough for the iron tip); it is fitted in assembly step 7. The walls listed are the thinnest plastic around each hole; all meet CNC Kitchen's minimums.
+
+\section{Assembly}
+
+Each picture shows the step at its start: parts already fitted are grey; the new parts are black, drawn where they come from, with a dash-dot line to where they go. Every path was checked in the 3D model: no part passes through another. The 3D assembly pages (\texttt{tool\_A\_assembly.html}, \texttt{tool\_B\_assembly.html}) show each step moving.
+
+\subsection{Step 1: Frame: inserts and a nut}
+
+\begin{center}\begin{minipage}{\linewidth}\centering\includegraphics[width=\textwidth,height=0.42\textheight,keepaspectratio]{bg/fig_A_step01.pdf}\par{\sffamily\scriptsize\color{dim}}\end{minipage}\end{center}
+
+Heat-set two M3 inserts into the front of the tower (for the rail) and, in version A, one M4 $\times$ 8.1 insert into the underside of the fixed grip near its end (for the grip stop screw). Slide an M4 nut into the slot in the side of the tower.
+
+\hw{2 $\times$ M3 insert, 1 $\times$ M4 $\times$ 8.1 insert, 1 $\times$ M4 nut}
+
+\boxnote{bcol}{\tagB{} Heat-set two M3 inserts into the front of the tower (for the rail). Slide an M4 nut into the slot in the side of the tower. (Version B has no grip stop.)}
+
+\subsection{Step 2: Rail and carriage}
+
+\begin{center}\begin{minipage}{\linewidth}\centering\includegraphics[width=\textwidth,height=0.42\textheight,keepaspectratio]{bg/fig_A_step02.pdf}\par{\sffamily\scriptsize\color{dim}}\end{minipage}\end{center}
+
+Set the rail, with its carriage on it, against the tower. Slide the carriage up and put in the lower M3 $\times$ 8 screw, then slide it down and put in the upper one; do not take the carriage off the rail.
+
+\hw{2 $\times$ M3 $\times$ 8 cap screw}
+
+\subsection{Step 3: Back jaw, two nuts, three clamp screws}
+
+\begin{center}\begin{minipage}{\linewidth}\centering\includegraphics[width=\textwidth,height=0.42\textheight,keepaspectratio]{bg/fig_A_step03.pdf}\par{\sffamily\scriptsize\color{dim}}\end{minipage}\end{center}
+
+Glue the two anvil pads onto the back jaw first. Set two M4 nuts on the frame base, from above, flats facing front and back (they stay clear of the carriage). Then three M4 flat-head screws come up from behind and sit flush in the back jaw: the long one into the nut in the tower, the two short ones into these nuts. They clamp the back jaw and the frame together.
+
+\hw{1 $\times$ M4 $\times$ 30 flat head, 2 $\times$ M4 $\times$ 18 flat head, 2 $\times$ M4 nut}
+
+\subsection{Step 4: Bolt the foot rail to the back jaw}
+
+\begin{center}\begin{minipage}{\linewidth}\centering\includegraphics[width=\textwidth,height=0.42\textheight,keepaspectratio]{bg/fig_A_step04.pdf}\par{\sffamily\scriptsize\color{dim}}\end{minipage}\end{center}
+
+The foot rail comes in from the SCROD side: its flange slides in under where the jaws will be, its wall stands beside them, and its tab hangs down beside the back jaw. Put an M3 washer between the tab and the back jaw's edge at each hole, then two M3 $\times$ 8 button-head screws go through the tab and the washers into the tapped holes in the edge of the back jaw.
+
+\hw{2 $\times$ M3 $\times$ 8 button head, 2 $\times$ M3 washer}
+
+\subsection{Step 5: Build the jaw on the bench}
+
+\begin{center}\begin{minipage}{\linewidth}\centering\includegraphics[width=\textwidth,height=0.42\textheight,keepaspectratio]{bg/fig_A_step05.pdf}\par{\sffamily\scriptsize\color{dim}}\end{minipage}\end{center}
+
+The hook is brazed or spot-welded to the tip of the front jaw first (a shop job: there is no room for screws). Three M4 inserts go into the carriage block, and three M4 $\times$ 12 flat-head screws from below fix the jaw to it. The pad strip is slid in under the lip of the hook and glued. Last, the latch slide and its spring are laid into the guide, and the guide is glued under the jaw.
+
+\hw{3 $\times$ M4 insert, 3 $\times$ M4 $\times$ 12 flat head}
+
+\subsection{Step 6: Jaw onto the carriage}
+
+\begin{center}\begin{minipage}{\linewidth}\centering\includegraphics[width=\textwidth,height=0.42\textheight,keepaspectratio]{bg/fig_A_step06.pdf}\par{\sffamily\scriptsize\color{dim}}\end{minipage}\end{center}
+
+Lower the finished jaw straight down onto the frame until the block rests against the carriage. Then four M3 $\times$ 30 screws go through the whole carriage block, into the carriage. Their heads sink into the front face of the block.
+
+\hw{4 $\times$ M3 $\times$ 30 cap screw}
+
+\subsection{Step 7: Lever and grip on the bench \tagB{}}
+
+\begin{center}\begin{minipage}{\linewidth}\centering\includegraphics[width=\textwidth,height=0.42\textheight,keepaspectratio]{bg/fig_B_step07.pdf}\par{\sffamily\scriptsize\color{dim}}\end{minipage}\end{center}
+
+Heat-set the M3 insert into the underside of the finger loop's back wall, 2 mm up its 6.5 mm hole, and turn the M3 $\times$ 16 set screw in from below (1.5 mm key) until its end is level with the insert. Drop the printed spring seat (the 9.2 mm disc), then the limiter spring (Acxess Spring PC038-360-9000-MW), into the bore from above. Bring the grip up over the lever bar (spring into the pocket under the bar, hinge plates either side of the pivot boss), push it up against the spring (about 21 N) until its arc lines up with the hole in the bar, and press in the 4 mm $\times$ 24 pin. The set screw sets the limit on the finished tool: the grip must give at 7.3 kg on a kitchen scale (72 N at the card; one turn = about 3.9 N).
+
+\hw{1 $\times$ M3 insert, 1 $\times$ M3 $\times$ 16 set screw, 1 $\times$ printed spring seat, 1 $\times$ limiter spring, 1 $\times$ 4 mm $\times$ 24 pin}
+
+\subsection{Step 8: Lever and two pins}
+
+\begin{center}\begin{minipage}{\linewidth}\centering\includegraphics[width=\textwidth,height=0.32\textheight,keepaspectratio]{bg/fig_A_step07.pdf}\par{\sffamily\scriptsize\color{dim}Version A}\end{minipage}\end{center}
+
+\textbf{Version A.} On the bench, glue an M3 washer (3.2 $\times$ 7 $\times$ 0.5) flush into the pocket in the top of the moving grip, where the grip-stop screw will land. Bring the lever up behind the tower, then slide it forward: its arm passes through the channel under the fixed grip and comes to sit between the ears and in the carriage block. Press the 5 mm dowel pin through the frame ears and the lever (the pivot), then the 4 mm dowel pin through the ears of the carriage block and the slot in the lever.
+
+\hw{1 $\times$ M3 washer (glued in), 1 $\times$ 5 mm pin, 1 $\times$ 4 mm pin}
+
+\begin{center}\begin{minipage}{\linewidth}\centering\includegraphics[width=\textwidth,height=0.32\textheight,keepaspectratio]{bg/fig_B_step08.pdf}\par{\sffamily\scriptsize\color{dim}Version B}\end{minipage}\end{center}
+
+\boxnote{bcol}{\tagB{} \textbf{Lever and grip into the frame, two pins.} Bring the lever, with the moving grip on it, up behind the tower, then slide it forward: its arm passes through the channel under the fixed grip and comes to sit between the ears and in the carriage block, and the grip's two hinge plates slide along the outside of the frame ears. Press the 5 mm $\times$ 32 dowel pin through the hinge plate, the frame ear, the lever, the other ear and the other plate (it is a press fit in the ears and turns freely in the lever and the plates), then the 4 mm dowel pin through the ears of the carriage block and the slot in the lever.\hw{1 $\times$ 5 mm $\times$ 32 pin, 1 $\times$ 4 mm pin}}
+
+\subsection{Step 9: Return spring, cap and cross pin}
+
+\begin{center}\begin{minipage}{\linewidth}\centering\includegraphics[width=\textwidth,height=0.32\textheight,keepaspectratio]{bg/fig_A_step08.pdf}\par{\sffamily\scriptsize\color{dim}Version A}\end{minipage}\end{center}
+
+\textbf{Version A.} With the lever in place, drop the return spring (Acxess Spring PC030-375-8500-SST) from above through the hole in the fixed grip: its lower end lands in the pocket of the moving grip. Push the printed cap in after it (the guide pin goes inside the spring) until its top is flush with the grip, then tap the 4 mm cross pin in from the side through the cap into the two holes of the fixed grip. The spring now opens the grips by itself, about 3 N at the hand.
+
+\hw{1 $\times$ return spring, 1 $\times$ cap, 1 $\times$ 4 mm pin}
+
+\begin{center}\begin{minipage}{\linewidth}\centering\includegraphics[width=\textwidth,height=0.32\textheight,keepaspectratio]{bg/fig_B_step09.pdf}\par{\sffamily\scriptsize\color{dim}Version B}\end{minipage}\end{center}
+
+\boxnote{bcol}{\tagB{} \textbf{Return spring, cap and cross pin.} With the lever in place, drop the return spring (Acxess Spring PC030-375-8500-SST) from above through the hole in the fixed grip, just behind the tower: its lower end lands in the pocket of the lever. Push the printed cap in after it (the guide pin goes inside the spring) until its top is flush with the grip, then tap the 4 mm cross pin in from the side through the cap into the two holes of the fixed grip. The spring now opens the grips by itself, about 1.8 N at the hand.\hw{1 $\times$ return spring, 1 $\times$ cap, 1 $\times$ 4 mm pin}}
+
+\subsection{Step 10: Grip stop \tagA{}}
+
+\begin{center}\begin{minipage}{\linewidth}\centering\includegraphics[width=\textwidth,height=0.42\textheight,keepaspectratio]{bg/fig_A_step09.pdf}\par{\sffamily\scriptsize\color{dim}}\end{minipage}\end{center}
+
+Last of the fixed-grip parts: put the M4 $\times$ 16 set screw (ISO 4026, flat point) in from the top of the fixed grip, through the 4.5 mm hole, and thread it into the insert. It sticks 6 mm into the gap the lever slides through, so it goes in only now. Set its height with a 2 mm hex key from the top of the grip so that the moving grip (the washer let into its top) lands on its tip when the card is fully on, then put a drop of thread locker on it. This is the tool's only hard stop on the squeeze.
+
+\hw{1 $\times$ M4 $\times$ 16 set screw}
+
+\subsection{Step 11: Latch rod}
+
+\begin{center}\begin{minipage}{\linewidth}\centering\includegraphics[width=\textwidth,height=0.32\textheight,keepaspectratio]{bg/fig_A_step10.pdf}\par{\sffamily\scriptsize\color{dim}Version A}\end{minipage}\end{center}
+
+\textbf{Version A.} The 2 mm stainless rod is epoxied into the printed knob on the bench first. Rod and knob then pass through the notch in the tower, under the rail carriage, and the rod end goes into the 2.1 mm hole in the ear of the latch slide (epoxy).
+
+\subsection{Finished}
+
+\begin{center}\begin{minipage}{\linewidth}\centering\includegraphics[width=\textwidth,height=0.25\textheight,keepaspectratio]{bg/fig_A_finished.pdf}\par{\sffamily\scriptsize\color{dim}Version A}\end{minipage}\end{center}
+
+\textbf{Version A.} Opening the grips lifts the jaw 5 mm; the return spring does it by itself when the hand lets go. Squeezing brings it down until it lands on the grip stop screw. To take a card off, push the thumb up against the thumb loop and pull the finger loop down.
+
+\begin{center}\begin{minipage}{\linewidth}\centering\includegraphics[width=\textwidth,height=0.25\textheight,keepaspectratio]{bg/fig_B_finished.pdf}\par{\sffamily\scriptsize\color{dim}Version B}\end{minipage}\end{center}
+
+\boxnote{bcol}{\tagB{} Opening the grips lifts the jaw 5 mm; the return spring does it by itself when the hand lets go. Squeezing brings it down onto the card; squeezing harder only makes the moving grip give against its spring, so the card gets at most about 84 N, and then the grip lands on the fixed grip. To take a card off, push the thumb up against the thumb loop and pull the finger loop down.}
+
+\section{Adjust and test}\label{sec:tests}
+
+\begin{itemize}[label=$\square$]\item The jaw slides down and up the rail over the whole 5\,mm stroke without catching; the return spring opens the grips by itself from any position.
+\item The link pin turns freely in its slot over the whole stroke (no point where the lever binds).
+\item Latch: pull the knob; it moves about 5\,mm and springs back. With a card in the tool, the latch holds it. Slid onto a spare board, the tool stops with the latch tooth on the board edge and the card over the connector (the tooth only sets where the card lines up; it is not a stop on the squeeze).
+\item On a spare board: put a card on and measure the hand force with a gauge on the finger loop (card force = hand force $\times$ 2.61). Pull it off and measure that too. If the pull-off is above about 35\,N, tell whoever checks the foot rail (force analysis, section on the foot rail).
+\item \tagA{} Set the grip-stop screw (2\,mm key, from the top of the fixed grip) so that the moving grip, on its washer, lands on it just as the card is fully seated (check the seating by eye under a light), then lock it with thread locker. This is the tool's only hard stop on the squeeze.
+\item \tagB{} \textbf{Set the force limiter.} Put a small block on a kitchen scale, zero it, and stand the jaw's push pads on the block. Squeeze slowly and read the scale at the moment the grip gives (the moving grip goes on moving while the jaw stops). Turn the M3 set screw under the spring with a 1.5\,mm key from below the finger loop, in for a stiffer limiter or out for a softer one, until the grip gives at 7.3\,kg (72\,N). One turn is 0.5\,mm, about 3.9\,N at the card; the screw's range is about 58--95\,N. Then put a drop of thread locker on it. Squeezed on until the grip lands on the fixed grip, the scale should show about 8.5\,kg (84\,N). At the middle of the finger loop the hand pushes about 27.5\,N at the give and 32.0\,N at the landing; the card force does not depend on where the fingers are.
+\item After 20 on/off cycles on the spare board: no cracks at the pivot ears, the hinge plates (B) or the inserts; screws still tight; card and connector undamaged under a magnifier.\end{itemize}
+
+\section{Files}
+
+\begin{itemize}
+\item \texttt{cad/}: STEP of the whole tool; STL of every printed part (each version).
+\item \texttt{drawings/}: fabrication drawings (PDF), STEP of each metal part, the foot rail's flat pattern (DXF).
+\item \texttt{tool\_A\_parts\_list.csv}, \texttt{tool\_B\_parts\_list.csv}: the parts lists, with suppliers and links.
+\item \texttt{force\_analysis.pdf}: the mechanical check.
+\item \texttt{tool\_A\_assembly.html}, \texttt{tool\_B\_assembly.html}: the 3D assembly pages; \texttt{tool\_A\_how\_it\_works.html}, \\ \texttt{tool\_B\_how\_it\_works.html}: how the tool works (open them in a browser).
+\end{itemize}
+
+\appendix\section{Fabrication drawings}\label{app:drawings}
+
+\begin{landscape}\centering\includegraphics[page=1,width=\linewidth,height=0.93\textheight,keepaspectratio]{../drawings/A/tool_A_drawings.pdf}\end{landscape}
+
+\begin{landscape}\centering\includegraphics[page=2,width=\linewidth,height=0.93\textheight,keepaspectratio]{../drawings/A/tool_A_drawings.pdf}\end{landscape}
+
+\begin{landscape}\centering\includegraphics[page=3,width=\linewidth,height=0.93\textheight,keepaspectratio]{../drawings/A/tool_A_drawings.pdf}\end{landscape}
+
+\begin{landscape}\centering\includegraphics[page=4,width=\linewidth,height=0.93\textheight,keepaspectratio]{../drawings/A/tool_A_drawings.pdf}\end{landscape}
+
+\begin{landscape}\centering\includegraphics[page=5,width=\linewidth,height=0.93\textheight,keepaspectratio]{../drawings/A/tool_A_drawings.pdf}\end{landscape}
+
+\begin{landscape}\centering\includegraphics[page=6,width=\linewidth,height=0.93\textheight,keepaspectratio]{../drawings/A/tool_A_drawings.pdf}\end{landscape}
+
+\end{document}

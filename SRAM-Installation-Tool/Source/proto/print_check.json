@@ -1,0 +1,2691 @@
+[
+ {
+  "file": "A/stl/01_Frame_fixed_grip_with_thumb_loop.stl",
+  "watertight": true,
+  "size": [
+   187.5,
+   111.1,
+   31.4
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 2429.2,
+  "tip_ratio_max": 0.64,
+  "overhang_mm2": 2159.0,
+  "bridges_mm2": 1247.9,
+  "needs_support_mm2": 911.1,
+  "support_patches": [
+   {
+    "area": 346.0,
+    "at": [
+     31.2,
+     14.5,
+     19.2
+    ],
+    "size": [
+     26.0,
+     24.0
+    ],
+    "z": 19.2
+   },
+   {
+    "area": 174.5,
+    "at": [
+     -37.6,
+     20.1,
+     0.5
+    ],
+    "size": [
+     111.7,
+     11.2
+    ],
+    "z": 0.13
+   },
+   {
+    "area": 183.8,
+    "at": [
+     35.2,
+     -42.5,
+     8.8
+    ],
+    "size": [
+     18.0,
+     10.2
+    ],
+    "z": 8.85
+   },
+   {
+    "area": 206.9,
+    "at": [
+     -49.8,
+     37.5,
+     0.5
+    ],
+    "size": [
+     54.3,
+     26.3
+    ],
+    "z": 0.13
+   }
+  ],
+  "wall_min": 1.498,
+  "wall_p05": 2.703,
+  "wall_p1": 4.095,
+  "plate_p05": 2.999,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 2651,
+  "thin_at": [],
+  "slender_max": 0.28,
+  "issues": [
+   "overhang needing support 911.1 mm2"
+  ]
+ },
+ {
+  "file": "A/stl/02_Lever_moving_grip.stl",
+  "watertight": true,
+  "size": [
+   168.0,
+   52.0,
+   25.4
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 1372.6,
+  "tip_ratio_max": 0.69,
+  "overhang_mm2": 1285.0,
+  "bridges_mm2": 351.6,
+  "needs_support_mm2": 933.5,
+  "support_patches": [
+   {
+    "area": 174.7,
+    "at": [
+     -30.6,
+     10.0,
+     0.5
+    ],
+    "size": [
+     105.1,
+     12.2
+    ],
+    "z": 0.11
+   },
+   {
+    "area": 758.8,
+    "at": [
+     47.0,
+     14.5,
+     6.5
+    ],
+    "size": [
+     74.0,
+     23.0
+    ],
+    "z": 6.5
+   }
+  ],
+  "wall_min": 1.962,
+  "wall_p05": 2.112,
+  "wall_p1": 2.322,
+  "plate_p05": 7.513,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 2737,
+  "thin_at": [],
+  "slender_max": 0.49,
+  "issues": [
+   "overhang needing support 933.5 mm2"
+  ]
+ },
+ {
+  "file": "A/stl/03_Return_spring_cap.stl",
+  "watertight": true,
+  "size": [
+   9.6,
+   9.6,
+   12.8
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 72.4,
+  "tip_ratio_max": 1.5,
+  "overhang_mm2": 32.0,
+  "bridges_mm2": 32.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 0.005,
+  "wall_p05": 0.134,
+  "wall_p1": 0.319,
+  "plate_p05": 0.821,
+  "thin_points": 83,
+  "very_thin_points": 37,
+  "wall_points": 2447,
+  "thin_at": [
+   [
+    -2.1,
+    -3.9,
+    3.6
+   ],
+   [
+    1.5,
+    -4.6,
+    1.8
+   ],
+   [
+    -2.0,
+    4.4,
+    2.4
+   ],
+   [
+    -1.9,
+    4.1,
+    4.4
+   ],
+   [
+    -1.8,
+    4.5,
+    4.9
+   ],
+   [
+    2.3,
+    4.2,
+    2.8
+   ]
+  ],
+  "slender_max": 1.33,
+  "issues": [
+   "walls under 0.45 mm (0.5th percentile 0.134 mm)"
+  ]
+ },
+ {
+  "file": "A/stl/04_Carriage_block.stl",
+  "watertight": true,
+  "size": [
+   31.0,
+   28.7,
+   54.59
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 753.1,
+  "tip_ratio_max": 1.99,
+  "overhang_mm2": 462.0,
+  "bridges_mm2": 462.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 2.2,
+  "wall_p05": 2.262,
+  "wall_p1": 2.371,
+  "plate_p05": 1.598,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 2913,
+  "thin_at": [],
+  "slender_max": 1.9,
+  "issues": []
+ },
+ {
+  "file": "A/stl/05_Latch_slide.stl",
+  "watertight": true,
+  "size": [
+   47.2,
+   12.55,
+   13.45
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 301.5,
+  "tip_ratio_max": 0.77,
+  "overhang_mm2": 21.3,
+  "bridges_mm2": 21.3,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 1.249,
+  "wall_p05": 1.249,
+  "wall_p1": 1.253,
+  "plate_p05": 1.264,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 2087,
+  "thin_at": [],
+  "slender_max": 1.07,
+  "issues": []
+ },
+ {
+  "file": "A/stl/06_Latch_guide.stl",
+  "watertight": true,
+  "size": [
+   50.9,
+   14.21,
+   5.65
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 237.8,
+  "tip_ratio_max": 0.37,
+  "overhang_mm2": 51.8,
+  "bridges_mm2": 51.8,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 1.199,
+  "wall_p05": 1.199,
+  "wall_p1": 1.199,
+  "plate_p05": 0.999,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 2351,
+  "thin_at": [],
+  "slender_max": 0.4,
+  "issues": []
+ },
+ {
+  "file": "A/stl/07_Push_pads_3_pads_web_one_piece.stl",
+  "watertight": true,
+  "size": [
+   70.8,
+   22.8,
+   1.95
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 1206.3,
+  "tip_ratio_max": 0.06,
+  "overhang_mm2": 0.0,
+  "bridges_mm2": 0.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 0.499,
+  "wall_p05": 0.499,
+  "wall_p1": 0.499,
+  "plate_p05": 0.499,
+  "thin_points": 16,
+  "very_thin_points": 0,
+  "wall_points": 368,
+  "thin_at": [
+   [
+    -27.7,
+    10.9,
+    0.1
+   ],
+   [
+    -34.6,
+    10.9,
+    0.5
+   ],
+   [
+    -27.8,
+    11.4,
+    0.1
+   ],
+   [
+    -34.8,
+    11.4,
+    0.4
+   ],
+   [
+    -35.0,
+    10.9,
+    0.3
+   ],
+   [
+    -30.7,
+    10.9,
+    0.1
+   ]
+  ],
+  "slender_max": 0.09,
+  "issues": [
+   "thin walls, 0.499-0.8 mm (one extrusion line: prints, but weak)"
+  ]
+ },
+ {
+  "file": "A/stl/08_Anvil_pad_large_behind_the_connector.stl",
+  "watertight": true,
+  "size": [
+   43.3,
+   21.0,
+   4.4
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 909.3,
+  "tip_ratio_max": 0.15,
+  "overhang_mm2": 0.0,
+  "bridges_mm2": 0.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 20.999,
+  "wall_p05": 20.999,
+  "wall_p1": 20.999,
+  "plate_p05": 4.399,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 948,
+  "thin_at": [],
+  "slender_max": 0.21,
+  "issues": []
+ },
+ {
+  "file": "A/stl/09_Anvil_pad_small.stl",
+  "watertight": true,
+  "size": [
+   10.0,
+   11.0,
+   4.4
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 110.0,
+  "tip_ratio_max": 0.42,
+  "overhang_mm2": 0.0,
+  "bridges_mm2": 0.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 9.999,
+  "wall_p05": 9.999,
+  "wall_p1": 9.999,
+  "plate_p05": 4.399,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 1819,
+  "thin_at": [],
+  "slender_max": 0.44,
+  "issues": []
+ },
+ {
+  "file": "A/stl/10_Latch_pull_knob.stl",
+  "watertight": true,
+  "size": [
+   9.2,
+   6.5,
+   8.0
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 35.9,
+  "tip_ratio_max": 1.33,
+  "overhang_mm2": 6.6,
+  "bridges_mm2": 6.6,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 1.323,
+  "wall_p05": 2.049,
+  "wall_p1": 2.056,
+  "plate_p05": 1.999,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 2874,
+  "thin_at": [],
+  "slender_max": 1.23,
+  "issues": []
+ },
+ {
+  "file": "A/stl/13_Back_jaw_STANDIN.stl",
+  "watertight": true,
+  "size": [
+   156.5,
+   25.4,
+   4.76
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 3927.4,
+  "tip_ratio_max": 0.08,
+  "overhang_mm2": 28.3,
+  "bridges_mm2": 28.3,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 1.975,
+  "wall_p05": 2.227,
+  "wall_p1": 2.883,
+  "plate_p05": 1.037,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 737,
+  "thin_at": [],
+  "slender_max": 0.19,
+  "issues": []
+ },
+ {
+  "file": "A/stl/14-16_Front_jaw_with_far_hook_STANDIN.stl",
+  "watertight": true,
+  "size": [
+   130.5,
+   27.95,
+   9.66
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 3267.0,
+  "tip_ratio_max": 0.17,
+  "overhang_mm2": 35.0,
+  "bridges_mm2": 35.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 0.449,
+  "wall_p05": 0.449,
+  "wall_p1": 0.449,
+  "plate_p05": 0.949,
+  "thin_points": 12,
+  "very_thin_points": 12,
+  "wall_points": 859,
+  "thin_at": [
+   [
+    61.5,
+    13.5,
+    7.2
+   ],
+   [
+    57.1,
+    13.5,
+    5.8
+   ],
+   [
+    57.6,
+    14.0,
+    5.0
+   ],
+   [
+    60.9,
+    13.5,
+    8.7
+   ],
+   [
+    58.1,
+    13.5,
+    7.9
+   ],
+   [
+    60.2,
+    14.0,
+    6.8
+   ]
+  ],
+  "slender_max": 0.35,
+  "issues": [
+   "walls under 0.45 mm (0.5th percentile 0.449 mm)"
+  ]
+ },
+ {
+  "file": "A/stl/15_Foot_rail_STANDIN.stl",
+  "watertight": true,
+  "size": [
+   121.0,
+   29.96,
+   12.39
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 2077.2,
+  "tip_ratio_max": 0.27,
+  "overhang_mm2": 60.9,
+  "bridges_mm2": 60.9,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 0.016,
+  "wall_p05": 1.478,
+  "wall_p1": 1.586,
+  "plate_p05": 1.586,
+  "thin_points": 1,
+  "very_thin_points": 1,
+  "wall_points": 928,
+  "thin_at": [
+   [
+    22.5,
+    -0.1,
+    1.8
+   ]
+  ],
+  "slender_max": 0.41,
+  "issues": []
+ },
+ {
+  "file": "A/stl/17_Linear_rail_MGN9_50_mm_STANDIN.stl",
+  "watertight": true,
+  "size": [
+   50.0,
+   9.0,
+   6.5
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 430.8,
+  "tip_ratio_max": 0.31,
+  "overhang_mm2": 0.0,
+  "bridges_mm2": 0.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 1.5,
+  "wall_p05": 1.502,
+  "wall_p1": 1.506,
+  "plate_p05": 2.999,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 2127,
+  "thin_at": [],
+  "slender_max": 0.72,
+  "issues": []
+ },
+ {
+  "file": "A/stl/18_Rail_carriage_MGN9H_STANDIN.stl",
+  "watertight": true,
+  "size": [
+   40.0,
+   20.0,
+   7.8
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 775.4,
+  "tip_ratio_max": 0.28,
+  "overhang_mm2": 0.0,
+  "bridges_mm2": 0.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 1.099,
+  "wall_p05": 1.102,
+  "wall_p1": 1.106,
+  "plate_p05": 2.999,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 1962,
+  "thin_at": [],
+  "slender_max": 0.39,
+  "issues": []
+ },
+ {
+  "file": "A/stl/21_Lever_pivot_pin_dowel_5_x_24_STANDIN.stl",
+  "watertight": true,
+  "size": [
+   5.0,
+   24.0,
+   4.7
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 57.0,
+  "tip_ratio_max": 0.62,
+  "overhang_mm2": 23.9,
+  "bridges_mm2": 23.9,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 4.997,
+  "wall_p05": 4.997,
+  "wall_p1": 4.997,
+  "plate_p05": 4.414,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 2149,
+  "thin_at": [],
+  "slender_max": 0.94,
+  "issues": []
+ },
+ {
+  "file": "A/stl/22_Return_spring_cross_pin_dowel_4_x_20_STANDIN.stl",
+  "watertight": true,
+  "size": [
+   4.0,
+   20.0,
+   3.7
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 42.1,
+  "tip_ratio_max": 0.57,
+  "overhang_mm2": 8.0,
+  "bridges_mm2": 8.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 3.998,
+  "wall_p05": 3.998,
+  "wall_p1": 3.998,
+  "plate_p05": 3.411,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 2161,
+  "thin_at": [],
+  "slender_max": 0.93,
+  "issues": []
+ },
+ {
+  "file": "A/stl/23_Link_pin_dowel_4_x_20_STANDIN.stl",
+  "watertight": true,
+  "size": [
+   4.0,
+   20.0,
+   3.7
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 42.1,
+  "tip_ratio_max": 0.57,
+  "overhang_mm2": 8.0,
+  "bridges_mm2": 8.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 3.998,
+  "wall_p05": 3.998,
+  "wall_p1": 3.998,
+  "plate_p05": 3.409,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 2158,
+  "thin_at": [],
+  "slender_max": 0.93,
+  "issues": []
+ },
+ {
+  "file": "A/stl/28_Heat_set_insert_M3_x_5_7_rail_STANDIN.stl",
+  "watertight": true,
+  "size": [
+   10.6,
+   4.1,
+   5.7
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 14.5,
+  "tip_ratio_max": 2.12,
+  "overhang_mm2": 0.0,
+  "bridges_mm2": 0.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 0.674,
+  "wall_p05": 0.674,
+  "wall_p1": 0.674,
+  "plate_p05": 5.699,
+  "thin_points": 3585,
+  "very_thin_points": 0,
+  "wall_points": 3585,
+  "thin_at": [
+   [
+    -4.5,
+    -0.6,
+    2.9
+   ],
+   [
+    -4.0,
+    -1.1,
+    3.1
+   ],
+   [
+    5.1,
+    -0.8,
+    2.4
+   ],
+   [
+    5.3,
+    0.1,
+    4.1
+   ],
+   [
+    1.9,
+    1.5,
+    1.5
+   ],
+   [
+    -5.1,
+    -0.9,
+    1.3
+   ]
+  ],
+  "slender_max": 1.39,
+  "issues": [
+   "thin walls, 0.674-0.8 mm (one extrusion line: prints, but weak)"
+  ]
+ },
+ {
+  "file": "A/stl/29_Heat_set_insert_M4_x_8_1_grip_stop_STANDIN.stl",
+  "watertight": true,
+  "size": [
+   5.7,
+   5.7,
+   8.1
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 14.5,
+  "tip_ratio_max": 2.13,
+  "overhang_mm2": 0.0,
+  "bridges_mm2": 0.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 0.974,
+  "wall_p05": 0.974,
+  "wall_p1": 0.974,
+  "plate_p05": 8.099,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 3573,
+  "thin_at": [],
+  "slender_max": 1.42,
+  "issues": []
+ },
+ {
+  "file": "A/stl/30_Heat_set_insert_M4_x_8_1_jaw_STANDIN.stl",
+  "watertight": true,
+  "size": [
+   21.7,
+   5.7,
+   8.1
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 43.4,
+  "tip_ratio_max": 2.13,
+  "overhang_mm2": 0.0,
+  "bridges_mm2": 0.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 0.974,
+  "wall_p05": 0.974,
+  "wall_p1": 0.974,
+  "plate_p05": 8.099,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 3580,
+  "thin_at": [],
+  "slender_max": 1.42,
+  "issues": []
+ },
+ {
+  "file": "A/stl/31_Cap_screw_M3_x_8_STANDIN.stl",
+  "watertight": true,
+  "size": [
+   13.0,
+   5.5,
+   11.0
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 47.5,
+  "tip_ratio_max": 2.26,
+  "overhang_mm2": 0.0,
+  "bridges_mm2": 0.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 2.898,
+  "wall_p05": 2.898,
+  "wall_p1": 2.898,
+  "plate_p05": 2.999,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 2913,
+  "thin_at": [],
+  "slender_max": 2.0,
+  "issues": []
+ },
+ {
+  "file": "A/stl/32_Button_head_screw_M3_x_8_STANDIN.stl",
+  "watertight": true,
+  "size": [
+   13.4,
+   5.7,
+   9.65
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 18.4,
+  "tip_ratio_max": 3.18,
+  "overhang_mm2": 0.0,
+  "bridges_mm2": 0.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 0.593,
+  "wall_p05": 0.628,
+  "wall_p1": 0.652,
+  "plate_p05": 0.41,
+  "thin_points": 91,
+  "very_thin_points": 0,
+  "wall_points": 2993,
+  "thin_at": [
+   [
+    2.6,
+    -2.6,
+    1.2
+   ],
+   [
+    -4.7,
+    2.7,
+    1.2
+   ],
+   [
+    6.6,
+    0.5,
+    1.2
+   ],
+   [
+    6.5,
+    0.7,
+    1.2
+   ],
+   [
+    2.4,
+    -2.4,
+    1.2
+   ],
+   [
+    -1.3,
+    -0.9,
+    1.1
+   ]
+  ],
+  "slender_max": 1.69,
+  "issues": [
+   "thin walls, 0.628-0.8 mm (one extrusion line: prints, but weak)"
+  ]
+ },
+ {
+  "file": "A/stl/33_Cap_screw_M3_x_30_STANDIN.stl",
+  "watertight": true,
+  "size": [
+   28.0,
+   5.5,
+   33.0
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 95.0,
+  "tip_ratio_max": 6.77,
+  "overhang_mm2": 0.0,
+  "bridges_mm2": 0.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 2.898,
+  "wall_p05": 2.898,
+  "wall_p1": 2.898,
+  "plate_p05": 2.999,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 3485,
+  "thin_at": [],
+  "slender_max": 6.0,
+  "issues": [
+   "tall on a small foot (ratio 6.77): brim"
+  ]
+ },
+ {
+  "file": "A/stl/34_Countersunk_screw_M4_x_12_STANDIN.stl",
+  "watertight": true,
+  "size": [
+   30.96,
+   8.96,
+   12.0
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 189.1,
+  "tip_ratio_max": 1.51,
+  "overhang_mm2": 0.0,
+  "bridges_mm2": 0.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 3.898,
+  "wall_p05": 3.898,
+  "wall_p1": 3.898,
+  "plate_p05": 0.407,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 1812,
+  "thin_at": [],
+  "slender_max": 1.34,
+  "issues": []
+ },
+ {
+  "file": "A/stl/35_Countersunk_screw_M4_x_18_STANDIN.stl",
+  "watertight": true,
+  "size": [
+   19.96,
+   8.96,
+   18.0
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 126.1,
+  "tip_ratio_max": 2.27,
+  "overhang_mm2": 0.0,
+  "bridges_mm2": 0.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 3.898,
+  "wall_p05": 3.898,
+  "wall_p1": 3.898,
+  "plate_p05": 0.399,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 2293,
+  "thin_at": [],
+  "slender_max": 2.01,
+  "issues": []
+ },
+ {
+  "file": "A/stl/36_Countersunk_screw_M4_x_30_STANDIN.stl",
+  "watertight": true,
+  "size": [
+   8.96,
+   8.96,
+   30.0
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 63.0,
+  "tip_ratio_max": 3.78,
+  "overhang_mm2": 0.0,
+  "bridges_mm2": 0.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 3.898,
+  "wall_p05": 3.898,
+  "wall_p1": 3.898,
+  "plate_p05": 0.428,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 2827,
+  "thin_at": [],
+  "slender_max": 3.35,
+  "issues": []
+ },
+ {
+  "file": "A/stl/37_Set_screw_M4_x_16_grip_stop_STANDIN.stl",
+  "watertight": true,
+  "size": [
+   3.9,
+   3.9,
+   16.0
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 11.9,
+  "tip_ratio_max": 4.63,
+  "overhang_mm2": 0.0,
+  "bridges_mm2": 0.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 3.898,
+  "wall_p05": 3.898,
+  "wall_p1": 3.898,
+  "plate_p05": 15.999,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 3550,
+  "thin_at": [],
+  "slender_max": 4.1,
+  "issues": [
+   "tall on a small foot (ratio 4.63): brim"
+  ]
+ },
+ {
+  "file": "A/stl/38_Hex_nut_M4_STANDIN.stl",
+  "watertight": true,
+  "size": [
+   28.08,
+   7.0,
+   3.2
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 93.3,
+  "tip_ratio_max": 0.57,
+  "overhang_mm2": 0.0,
+  "bridges_mm2": 0.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 1.6,
+  "wall_p05": 1.6,
+  "wall_p1": 1.6,
+  "plate_p05": 3.199,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 2612,
+  "thin_at": [],
+  "slender_max": 0.46,
+  "issues": []
+ },
+ {
+  "file": "A/stl/44_Washer_M3_grip_stop_landing_STANDIN.stl",
+  "watertight": true,
+  "size": [
+   7.0,
+   7.0,
+   0.5
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 30.4,
+  "tip_ratio_max": 0.09,
+  "overhang_mm2": 0.0,
+  "bridges_mm2": 0.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 1.898,
+  "wall_p05": 1.898,
+  "wall_p1": 1.898,
+  "plate_p05": 0.499,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 844,
+  "thin_at": [],
+  "slender_max": 0.07,
+  "issues": []
+ },
+ {
+  "file": "A/stl/45_Washer_M3_foot_rail_tab_spacer_STANDIN.stl",
+  "watertight": true,
+  "size": [
+   16.0,
+   7.0,
+   0.5
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 60.9,
+  "tip_ratio_max": 0.09,
+  "overhang_mm2": 0.0,
+  "bridges_mm2": 0.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 1.898,
+  "wall_p05": 1.898,
+  "wall_p1": 1.898,
+  "plate_p05": 0.499,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 817,
+  "thin_at": [],
+  "slender_max": 0.07,
+  "issues": []
+ },
+ {
+  "file": "B/stl/01_Frame_fixed_grip_with_thumb_loop.stl",
+  "watertight": true,
+  "size": [
+   187.5,
+   111.1,
+   31.4
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 2415.1,
+  "tip_ratio_max": 0.64,
+  "overhang_mm2": 2113.2,
+  "bridges_mm2": 1194.9,
+  "needs_support_mm2": 918.3,
+  "support_patches": [
+   {
+    "area": 346.0,
+    "at": [
+     31.2,
+     14.5,
+     19.2
+    ],
+    "size": [
+     26.0,
+     24.0
+    ],
+    "z": 19.2
+   },
+   {
+    "area": 181.7,
+    "at": [
+     -37.3,
+     20.1,
+     0.5
+    ],
+    "size": [
+     111.1,
+     11.2
+    ],
+    "z": 0.11
+   },
+   {
+    "area": 183.8,
+    "at": [
+     35.2,
+     -42.5,
+     8.8
+    ],
+    "size": [
+     18.0,
+     10.2
+    ],
+    "z": 8.85
+   },
+   {
+    "area": 206.9,
+    "at": [
+     -49.8,
+     37.5,
+     0.5
+    ],
+    "size": [
+     54.3,
+     26.3
+    ],
+    "z": 0.13
+   }
+  ],
+  "wall_min": 1.452,
+  "wall_p05": 3.007,
+  "wall_p1": 4.349,
+  "plate_p05": 2.999,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 2682,
+  "thin_at": [],
+  "slender_max": 0.28,
+  "issues": [
+   "overhang needing support 918.3 mm2"
+  ]
+ },
+ {
+  "file": "B/stl/03_Return_spring_cap.stl",
+  "watertight": true,
+  "size": [
+   9.6,
+   9.6,
+   12.8
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 72.4,
+  "tip_ratio_max": 1.5,
+  "overhang_mm2": 32.0,
+  "bridges_mm2": 32.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 0.005,
+  "wall_p05": 0.134,
+  "wall_p1": 0.319,
+  "plate_p05": 0.821,
+  "thin_points": 83,
+  "very_thin_points": 37,
+  "wall_points": 2447,
+  "thin_at": [
+   [
+    -2.1,
+    -3.9,
+    3.6
+   ],
+   [
+    1.5,
+    -4.6,
+    1.8
+   ],
+   [
+    -2.0,
+    4.4,
+    2.4
+   ],
+   [
+    -1.9,
+    4.1,
+    4.4
+   ],
+   [
+    -1.8,
+    4.5,
+    4.9
+   ],
+   [
+    2.3,
+    4.2,
+    2.8
+   ]
+  ],
+  "slender_max": 1.33,
+  "issues": [
+   "walls under 0.45 mm (0.5th percentile 0.134 mm)"
+  ]
+ },
+ {
+  "file": "B/stl/04_Carriage_block.stl",
+  "watertight": true,
+  "size": [
+   31.0,
+   28.7,
+   54.59
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 753.1,
+  "tip_ratio_max": 1.99,
+  "overhang_mm2": 462.0,
+  "bridges_mm2": 462.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 2.2,
+  "wall_p05": 2.262,
+  "wall_p1": 2.371,
+  "plate_p05": 1.598,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 2913,
+  "thin_at": [],
+  "slender_max": 1.9,
+  "issues": []
+ },
+ {
+  "file": "B/stl/05_Latch_slide.stl",
+  "watertight": true,
+  "size": [
+   47.2,
+   12.55,
+   13.45
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 301.5,
+  "tip_ratio_max": 0.77,
+  "overhang_mm2": 21.3,
+  "bridges_mm2": 21.3,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 1.249,
+  "wall_p05": 1.249,
+  "wall_p1": 1.253,
+  "plate_p05": 1.264,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 2087,
+  "thin_at": [],
+  "slender_max": 1.07,
+  "issues": []
+ },
+ {
+  "file": "B/stl/06_Latch_guide.stl",
+  "watertight": true,
+  "size": [
+   50.9,
+   14.21,
+   5.65
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 237.8,
+  "tip_ratio_max": 0.37,
+  "overhang_mm2": 51.8,
+  "bridges_mm2": 51.8,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 1.199,
+  "wall_p05": 1.199,
+  "wall_p1": 1.199,
+  "plate_p05": 0.999,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 2351,
+  "thin_at": [],
+  "slender_max": 0.4,
+  "issues": []
+ },
+ {
+  "file": "B/stl/07_Push_pads_3_pads_web_one_piece.stl",
+  "watertight": true,
+  "size": [
+   70.8,
+   22.8,
+   1.95
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 1206.3,
+  "tip_ratio_max": 0.06,
+  "overhang_mm2": 0.0,
+  "bridges_mm2": 0.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 0.499,
+  "wall_p05": 0.499,
+  "wall_p1": 0.499,
+  "plate_p05": 0.499,
+  "thin_points": 16,
+  "very_thin_points": 0,
+  "wall_points": 368,
+  "thin_at": [
+   [
+    -27.7,
+    10.9,
+    0.1
+   ],
+   [
+    -34.6,
+    10.9,
+    0.5
+   ],
+   [
+    -27.8,
+    11.4,
+    0.1
+   ],
+   [
+    -34.8,
+    11.4,
+    0.4
+   ],
+   [
+    -35.0,
+    10.9,
+    0.3
+   ],
+   [
+    -30.7,
+    10.9,
+    0.1
+   ]
+  ],
+  "slender_max": 0.09,
+  "issues": [
+   "thin walls, 0.499-0.8 mm (one extrusion line: prints, but weak)"
+  ]
+ },
+ {
+  "file": "B/stl/08_Anvil_pad_large_behind_the_connector.stl",
+  "watertight": true,
+  "size": [
+   43.3,
+   21.0,
+   4.4
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 909.3,
+  "tip_ratio_max": 0.15,
+  "overhang_mm2": 0.0,
+  "bridges_mm2": 0.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 20.999,
+  "wall_p05": 20.999,
+  "wall_p1": 20.999,
+  "plate_p05": 4.399,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 948,
+  "thin_at": [],
+  "slender_max": 0.21,
+  "issues": []
+ },
+ {
+  "file": "B/stl/09_Anvil_pad_small.stl",
+  "watertight": true,
+  "size": [
+   10.0,
+   11.0,
+   4.4
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 110.0,
+  "tip_ratio_max": 0.42,
+  "overhang_mm2": 0.0,
+  "bridges_mm2": 0.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 9.999,
+  "wall_p05": 9.999,
+  "wall_p1": 9.999,
+  "plate_p05": 4.399,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 1819,
+  "thin_at": [],
+  "slender_max": 0.44,
+  "issues": []
+ },
+ {
+  "file": "B/stl/10_Latch_pull_knob.stl",
+  "watertight": true,
+  "size": [
+   9.2,
+   6.5,
+   8.0
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 35.9,
+  "tip_ratio_max": 1.33,
+  "overhang_mm2": 6.6,
+  "bridges_mm2": 6.6,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 1.323,
+  "wall_p05": 2.049,
+  "wall_p1": 2.056,
+  "plate_p05": 1.999,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 2874,
+  "thin_at": [],
+  "slender_max": 1.23,
+  "issues": []
+ },
+ {
+  "file": "B/stl/11_Lever.stl",
+  "watertight": true,
+  "size": [
+   168.0,
+   29.2,
+   16.0
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 1022.1,
+  "tip_ratio_max": 0.5,
+  "overhang_mm2": 1272.8,
+  "bridges_mm2": 209.6,
+  "needs_support_mm2": 1063.2,
+  "support_patches": [
+   {
+    "area": 1063.2,
+    "at": [
+     47.0,
+     0.0,
+     1.8
+    ],
+    "size": [
+     74.0,
+     29.2
+    ],
+    "z": 1.8
+   }
+  ],
+  "wall_min": 1.948,
+  "wall_p05": 1.999,
+  "wall_p1": 1.999,
+  "plate_p05": 1.134,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 2373,
+  "thin_at": [],
+  "slender_max": 0.55,
+  "issues": [
+   "overhang needing support 1063.2 mm2"
+  ]
+ },
+ {
+  "file": "B/stl/12_Moving_grip_with_finger_loop.stl",
+  "watertight": true,
+  "size": [
+   134.5,
+   59.0,
+   31.8
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 869.1,
+  "tip_ratio_max": 1.08,
+  "overhang_mm2": 5374.1,
+  "bridges_mm2": 217.2,
+  "needs_support_mm2": 5156.9,
+  "support_patches": [
+   {
+    "area": 1540.6,
+    "at": [
+     -20.7,
+     10.4,
+     24.2
+    ],
+    "size": [
+     93.0,
+     20.0
+    ],
+    "z": 24.2
+   },
+   {
+    "area": 2837.2,
+    "at": [
+     -20.5,
+     -4.8,
+     3.6
+    ],
+    "size": [
+     92.6,
+     48.6
+    ],
+    "z": 3.2
+   },
+   {
+    "area": 779.1,
+    "at": [
+     39.0,
+     20.8,
+     28.9
+    ],
+    "size": [
+     56.5,
+     17.5
+    ],
+    "z": 28.9
+   }
+  ],
+  "wall_min": 2.848,
+  "wall_p05": 2.848,
+  "wall_p1": 2.85,
+  "plate_p05": 2.703,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 1915,
+  "thin_at": [],
+  "slender_max": 0.54,
+  "issues": [
+   "overhang needing support 5156.9 mm2"
+  ]
+ },
+ {
+  "file": "B/stl/13_Back_jaw_STANDIN.stl",
+  "watertight": true,
+  "size": [
+   156.5,
+   25.4,
+   4.76
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 3927.4,
+  "tip_ratio_max": 0.08,
+  "overhang_mm2": 28.3,
+  "bridges_mm2": 28.3,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 1.975,
+  "wall_p05": 2.227,
+  "wall_p1": 2.883,
+  "plate_p05": 1.037,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 737,
+  "thin_at": [],
+  "slender_max": 0.19,
+  "issues": []
+ },
+ {
+  "file": "B/stl/14-16_Front_jaw_with_far_hook_STANDIN.stl",
+  "watertight": true,
+  "size": [
+   130.5,
+   27.95,
+   9.66
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 3267.0,
+  "tip_ratio_max": 0.17,
+  "overhang_mm2": 35.0,
+  "bridges_mm2": 35.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 0.449,
+  "wall_p05": 0.449,
+  "wall_p1": 0.449,
+  "plate_p05": 0.949,
+  "thin_points": 12,
+  "very_thin_points": 12,
+  "wall_points": 859,
+  "thin_at": [
+   [
+    61.5,
+    13.5,
+    7.2
+   ],
+   [
+    57.1,
+    13.5,
+    5.8
+   ],
+   [
+    57.6,
+    14.0,
+    5.0
+   ],
+   [
+    60.9,
+    13.5,
+    8.7
+   ],
+   [
+    58.1,
+    13.5,
+    7.9
+   ],
+   [
+    60.2,
+    14.0,
+    6.8
+   ]
+  ],
+  "slender_max": 0.35,
+  "issues": [
+   "walls under 0.45 mm (0.5th percentile 0.449 mm)"
+  ]
+ },
+ {
+  "file": "B/stl/15_Foot_rail_STANDIN.stl",
+  "watertight": true,
+  "size": [
+   121.0,
+   29.96,
+   12.39
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 2077.2,
+  "tip_ratio_max": 0.27,
+  "overhang_mm2": 60.9,
+  "bridges_mm2": 60.9,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 0.016,
+  "wall_p05": 1.478,
+  "wall_p1": 1.586,
+  "plate_p05": 1.586,
+  "thin_points": 1,
+  "very_thin_points": 1,
+  "wall_points": 928,
+  "thin_at": [
+   [
+    22.5,
+    -0.1,
+    1.8
+   ]
+  ],
+  "slender_max": 0.41,
+  "issues": []
+ },
+ {
+  "file": "B/stl/17_Linear_rail_MGN9_50_mm_STANDIN.stl",
+  "watertight": true,
+  "size": [
+   50.0,
+   9.0,
+   6.5
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 430.8,
+  "tip_ratio_max": 0.31,
+  "overhang_mm2": 0.0,
+  "bridges_mm2": 0.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 1.5,
+  "wall_p05": 1.502,
+  "wall_p1": 1.506,
+  "plate_p05": 2.999,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 2127,
+  "thin_at": [],
+  "slender_max": 0.72,
+  "issues": []
+ },
+ {
+  "file": "B/stl/18_Rail_carriage_MGN9H_STANDIN.stl",
+  "watertight": true,
+  "size": [
+   40.0,
+   20.0,
+   7.8
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 775.4,
+  "tip_ratio_max": 0.28,
+  "overhang_mm2": 0.0,
+  "bridges_mm2": 0.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 1.099,
+  "wall_p05": 1.102,
+  "wall_p1": 1.106,
+  "plate_p05": 2.999,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 1962,
+  "thin_at": [],
+  "slender_max": 0.39,
+  "issues": []
+ },
+ {
+  "file": "B/stl/22_Return_spring_cross_pin_dowel_4_x_20_STANDIN.stl",
+  "watertight": true,
+  "size": [
+   4.0,
+   20.0,
+   3.7
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 42.1,
+  "tip_ratio_max": 0.57,
+  "overhang_mm2": 8.0,
+  "bridges_mm2": 8.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 3.998,
+  "wall_p05": 3.998,
+  "wall_p1": 3.998,
+  "plate_p05": 3.411,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 2161,
+  "thin_at": [],
+  "slender_max": 0.93,
+  "issues": []
+ },
+ {
+  "file": "B/stl/23_Link_pin_dowel_4_x_20_STANDIN.stl",
+  "watertight": true,
+  "size": [
+   4.0,
+   20.0,
+   3.7
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 42.1,
+  "tip_ratio_max": 0.57,
+  "overhang_mm2": 8.0,
+  "bridges_mm2": 8.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 3.998,
+  "wall_p05": 3.998,
+  "wall_p1": 3.998,
+  "plate_p05": 3.409,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 2158,
+  "thin_at": [],
+  "slender_max": 0.93,
+  "issues": []
+ },
+ {
+  "file": "B/stl/26_Grip_guide_pin_dowel_4_x_24_STANDIN.stl",
+  "watertight": true,
+  "size": [
+   4.0,
+   24.0,
+   3.7
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 50.5,
+  "tip_ratio_max": 0.52,
+  "overhang_mm2": 9.6,
+  "bridges_mm2": 9.6,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 3.998,
+  "wall_p05": 3.998,
+  "wall_p1": 3.998,
+  "plate_p05": 3.413,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 2133,
+  "thin_at": [],
+  "slender_max": 0.93,
+  "issues": []
+ },
+ {
+  "file": "B/stl/27_Lever_pivot_pin_dowel_5_x_32_STANDIN.stl",
+  "watertight": true,
+  "size": [
+   5.0,
+   32.0,
+   4.7
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 76.0,
+  "tip_ratio_max": 0.54,
+  "overhang_mm2": 31.9,
+  "bridges_mm2": 31.9,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 4.997,
+  "wall_p05": 4.997,
+  "wall_p1": 4.997,
+  "plate_p05": 4.415,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 2116,
+  "thin_at": [],
+  "slender_max": 0.94,
+  "issues": []
+ },
+ {
+  "file": "B/stl/28_Heat_set_insert_M3_x_5_7_rail_STANDIN.stl",
+  "watertight": true,
+  "size": [
+   10.6,
+   4.1,
+   5.7
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 14.5,
+  "tip_ratio_max": 2.12,
+  "overhang_mm2": 0.0,
+  "bridges_mm2": 0.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 0.674,
+  "wall_p05": 0.674,
+  "wall_p1": 0.674,
+  "plate_p05": 5.699,
+  "thin_points": 3585,
+  "very_thin_points": 0,
+  "wall_points": 3585,
+  "thin_at": [
+   [
+    -4.5,
+    -0.6,
+    2.9
+   ],
+   [
+    -4.0,
+    -1.1,
+    3.1
+   ],
+   [
+    5.1,
+    -0.8,
+    2.4
+   ],
+   [
+    5.3,
+    0.1,
+    4.1
+   ],
+   [
+    1.9,
+    1.5,
+    1.5
+   ],
+   [
+    -5.1,
+    -0.9,
+    1.3
+   ]
+  ],
+  "slender_max": 1.39,
+  "issues": [
+   "thin walls, 0.674-0.8 mm (one extrusion line: prints, but weak)"
+  ]
+ },
+ {
+  "file": "B/stl/30_Heat_set_insert_M4_x_8_1_jaw_STANDIN.stl",
+  "watertight": true,
+  "size": [
+   21.7,
+   5.7,
+   8.1
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 43.4,
+  "tip_ratio_max": 2.13,
+  "overhang_mm2": 0.0,
+  "bridges_mm2": 0.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 0.974,
+  "wall_p05": 0.974,
+  "wall_p1": 0.974,
+  "plate_p05": 8.099,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 3580,
+  "thin_at": [],
+  "slender_max": 1.42,
+  "issues": []
+ },
+ {
+  "file": "B/stl/31_Cap_screw_M3_x_8_STANDIN.stl",
+  "watertight": true,
+  "size": [
+   13.0,
+   5.5,
+   11.0
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 47.5,
+  "tip_ratio_max": 2.26,
+  "overhang_mm2": 0.0,
+  "bridges_mm2": 0.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 2.898,
+  "wall_p05": 2.898,
+  "wall_p1": 2.898,
+  "plate_p05": 2.999,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 2913,
+  "thin_at": [],
+  "slender_max": 2.0,
+  "issues": []
+ },
+ {
+  "file": "B/stl/32_Button_head_screw_M3_x_8_STANDIN.stl",
+  "watertight": true,
+  "size": [
+   13.4,
+   5.7,
+   9.65
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 18.4,
+  "tip_ratio_max": 3.18,
+  "overhang_mm2": 0.0,
+  "bridges_mm2": 0.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 0.593,
+  "wall_p05": 0.628,
+  "wall_p1": 0.652,
+  "plate_p05": 0.41,
+  "thin_points": 91,
+  "very_thin_points": 0,
+  "wall_points": 2993,
+  "thin_at": [
+   [
+    2.6,
+    -2.6,
+    1.2
+   ],
+   [
+    -4.7,
+    2.7,
+    1.2
+   ],
+   [
+    6.6,
+    0.5,
+    1.2
+   ],
+   [
+    6.5,
+    0.7,
+    1.2
+   ],
+   [
+    2.4,
+    -2.4,
+    1.2
+   ],
+   [
+    -1.3,
+    -0.9,
+    1.1
+   ]
+  ],
+  "slender_max": 1.69,
+  "issues": [
+   "thin walls, 0.628-0.8 mm (one extrusion line: prints, but weak)"
+  ]
+ },
+ {
+  "file": "B/stl/33_Cap_screw_M3_x_30_STANDIN.stl",
+  "watertight": true,
+  "size": [
+   28.0,
+   5.5,
+   33.0
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 95.0,
+  "tip_ratio_max": 6.77,
+  "overhang_mm2": 0.0,
+  "bridges_mm2": 0.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 2.898,
+  "wall_p05": 2.898,
+  "wall_p1": 2.898,
+  "plate_p05": 2.999,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 3485,
+  "thin_at": [],
+  "slender_max": 6.0,
+  "issues": [
+   "tall on a small foot (ratio 6.77): brim"
+  ]
+ },
+ {
+  "file": "B/stl/34_Countersunk_screw_M4_x_12_STANDIN.stl",
+  "watertight": true,
+  "size": [
+   30.96,
+   8.96,
+   12.0
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 189.1,
+  "tip_ratio_max": 1.51,
+  "overhang_mm2": 0.0,
+  "bridges_mm2": 0.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 3.898,
+  "wall_p05": 3.898,
+  "wall_p1": 3.898,
+  "plate_p05": 0.407,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 1812,
+  "thin_at": [],
+  "slender_max": 1.34,
+  "issues": []
+ },
+ {
+  "file": "B/stl/35_Countersunk_screw_M4_x_18_STANDIN.stl",
+  "watertight": true,
+  "size": [
+   19.96,
+   8.96,
+   18.0
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 126.1,
+  "tip_ratio_max": 2.27,
+  "overhang_mm2": 0.0,
+  "bridges_mm2": 0.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 3.898,
+  "wall_p05": 3.898,
+  "wall_p1": 3.898,
+  "plate_p05": 0.399,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 2293,
+  "thin_at": [],
+  "slender_max": 2.01,
+  "issues": []
+ },
+ {
+  "file": "B/stl/36_Countersunk_screw_M4_x_30_STANDIN.stl",
+  "watertight": true,
+  "size": [
+   8.96,
+   8.96,
+   30.0
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 63.0,
+  "tip_ratio_max": 3.78,
+  "overhang_mm2": 0.0,
+  "bridges_mm2": 0.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 3.898,
+  "wall_p05": 3.898,
+  "wall_p1": 3.898,
+  "plate_p05": 0.428,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 2827,
+  "thin_at": [],
+  "slender_max": 3.35,
+  "issues": []
+ },
+ {
+  "file": "B/stl/38_Hex_nut_M4_STANDIN.stl",
+  "watertight": true,
+  "size": [
+   28.08,
+   7.0,
+   3.2
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 93.3,
+  "tip_ratio_max": 0.57,
+  "overhang_mm2": 0.0,
+  "bridges_mm2": 0.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 1.6,
+  "wall_p05": 1.6,
+  "wall_p1": 1.6,
+  "plate_p05": 3.199,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 2612,
+  "thin_at": [],
+  "slender_max": 0.46,
+  "issues": []
+ },
+ {
+  "file": "B/stl/41_Heat_set_insert_M3_x_5_7_limiter_set_screw_STANDIN.stl",
+  "watertight": true,
+  "size": [
+   4.1,
+   4.1,
+   5.7
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 7.3,
+  "tip_ratio_max": 2.12,
+  "overhang_mm2": 0.0,
+  "bridges_mm2": 0.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 0.674,
+  "wall_p05": 0.674,
+  "wall_p1": 0.674,
+  "plate_p05": 5.699,
+  "thin_points": 3579,
+  "very_thin_points": 0,
+  "wall_points": 3579,
+  "thin_at": [
+   [
+    0.9,
+    -1.1,
+    5.3
+   ],
+   [
+    -2.0,
+    0.6,
+    0.1
+   ],
+   [
+    -0.1,
+    -1.4,
+    4.7
+   ],
+   [
+    1.8,
+    -0.9,
+    2.9
+   ],
+   [
+    1.4,
+    -1.5,
+    2.8
+   ],
+   [
+    1.0,
+    1.8,
+    5.3
+   ]
+  ],
+  "slender_max": 1.39,
+  "issues": [
+   "thin walls, 0.674-0.8 mm (one extrusion line: prints, but weak)"
+  ]
+ },
+ {
+  "file": "B/stl/42_Set_screw_M3_x_16_limiter_preload_STANDIN.stl",
+  "watertight": true,
+  "size": [
+   2.9,
+   2.9,
+   16.0
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 6.6,
+  "tip_ratio_max": 6.23,
+  "overhang_mm2": 0.0,
+  "bridges_mm2": 0.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 2.898,
+  "wall_p05": 2.898,
+  "wall_p1": 2.898,
+  "plate_p05": 15.999,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 3667,
+  "thin_at": [],
+  "slender_max": 5.52,
+  "issues": [
+   "tall on a small foot (ratio 6.23): brim"
+  ]
+ },
+ {
+  "file": "B/stl/43_Spring_seat_limiter.stl",
+  "watertight": true,
+  "size": [
+   9.2,
+   9.2,
+   2.0
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 66.4,
+  "tip_ratio_max": 0.25,
+  "overhang_mm2": 0.0,
+  "bridges_mm2": 0.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 9.196,
+  "wall_p05": 9.196,
+  "wall_p1": 9.196,
+  "plate_p05": 1.999,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 1177,
+  "thin_at": [],
+  "slender_max": 0.22,
+  "issues": []
+ },
+ {
+  "file": "B/stl/45_Washer_M3_foot_rail_tab_spacer_STANDIN.stl",
+  "watertight": true,
+  "size": [
+   16.0,
+   7.0,
+   0.5
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 60.9,
+  "tip_ratio_max": 0.09,
+  "overhang_mm2": 0.0,
+  "bridges_mm2": 0.0,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 1.898,
+  "wall_p05": 1.898,
+  "wall_p1": 1.898,
+  "plate_p05": 0.499,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 817,
+  "thin_at": [],
+  "slender_max": 0.07,
+  "issues": []
+ },
+ {
+  "file": "gauge/stl/gap_gauge_18.00.stl",
+  "watertight": true,
+  "size": [
+   18.0,
+   85.0,
+   12.0
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 726.8,
+  "tip_ratio_max": 0.45,
+  "overhang_mm2": 23.2,
+  "bridges_mm2": 23.2,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 0.842,
+  "wall_p05": 0.962,
+  "wall_p1": 1.174,
+  "plate_p05": 3.999,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 2510,
+  "thin_at": [],
+  "slender_max": 0.67,
+  "issues": []
+ },
+ {
+  "file": "gauge/stl/gap_gauge_18.25.stl",
+  "watertight": true,
+  "size": [
+   18.25,
+   85.0,
+   12.0
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 728.8,
+  "tip_ratio_max": 0.44,
+  "overhang_mm2": 23.2,
+  "bridges_mm2": 23.2,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 0.706,
+  "wall_p05": 0.981,
+  "wall_p1": 1.13,
+  "plate_p05": 3.999,
+  "thin_points": 2,
+  "very_thin_points": 0,
+  "wall_points": 2522,
+  "thin_at": [
+   [
+    0.5,
+    -18.1,
+    4.7
+   ],
+   [
+    1.5,
+    -6.5,
+    4.2
+   ]
+  ],
+  "slender_max": 0.66,
+  "issues": []
+ },
+ {
+  "file": "gauge/stl/gap_gauge_18.50.stl",
+  "watertight": true,
+  "size": [
+   18.5,
+   85.0,
+   12.0
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 730.8,
+  "tip_ratio_max": 0.44,
+  "overhang_mm2": 23.2,
+  "bridges_mm2": 23.2,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 0.173,
+  "wall_p05": 0.925,
+  "wall_p1": 1.031,
+  "plate_p05": 3.999,
+  "thin_points": 1,
+  "very_thin_points": 1,
+  "wall_points": 2535,
+  "thin_at": [
+   [
+    1.4,
+    -11.8,
+    4.7
+   ]
+  ],
+  "slender_max": 0.65,
+  "issues": []
+ },
+ {
+  "file": "gauge/stl/gap_gauge_18.75.stl",
+  "watertight": true,
+  "size": [
+   18.75,
+   85.0,
+   12.0
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 732.8,
+  "tip_ratio_max": 0.44,
+  "overhang_mm2": 23.2,
+  "bridges_mm2": 23.2,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 0.317,
+  "wall_p05": 0.925,
+  "wall_p1": 0.991,
+  "plate_p05": 3.999,
+  "thin_points": 2,
+  "very_thin_points": 2,
+  "wall_points": 2532,
+  "thin_at": [
+   [
+    1.5,
+    -6.8,
+    4.7
+   ],
+   [
+    2.6,
+    -11.1,
+    4.6
+   ]
+  ],
+  "slender_max": 0.64,
+  "issues": []
+ },
+ {
+  "file": "gauge/stl/gap_gauge_19.00.stl",
+  "watertight": true,
+  "size": [
+   19.0,
+   85.0,
+   12.0
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 734.8,
+  "tip_ratio_max": 0.44,
+  "overhang_mm2": 23.2,
+  "bridges_mm2": 23.2,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 0.424,
+  "wall_p05": 0.936,
+  "wall_p1": 1.122,
+  "plate_p05": 3.999,
+  "thin_points": 1,
+  "very_thin_points": 1,
+  "wall_points": 2565,
+  "thin_at": [
+   [
+    -1.5,
+    -24.1,
+    4.1
+   ]
+  ],
+  "slender_max": 0.63,
+  "issues": []
+ },
+ {
+  "file": "gauge/stl/gap_gauge_19.25.stl",
+  "watertight": true,
+  "size": [
+   19.25,
+   85.0,
+   12.0
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 736.8,
+  "tip_ratio_max": 0.44,
+  "overhang_mm2": 23.2,
+  "bridges_mm2": 23.2,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 0.03,
+  "wall_p05": 0.925,
+  "wall_p1": 0.985,
+  "plate_p05": 3.999,
+  "thin_points": 2,
+  "very_thin_points": 1,
+  "wall_points": 2541,
+  "thin_at": [
+   [
+    1.4,
+    -6.5,
+    4.1
+   ],
+   [
+    -1.3,
+    -11.7,
+    4.7
+   ]
+  ],
+  "slender_max": 0.62,
+  "issues": []
+ },
+ {
+  "file": "gauge/stl/gap_gauge_19.50.stl",
+  "watertight": true,
+  "size": [
+   19.5,
+   85.0,
+   12.0
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 738.8,
+  "tip_ratio_max": 0.44,
+  "overhang_mm2": 23.2,
+  "bridges_mm2": 23.2,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 0.181,
+  "wall_p05": 0.928,
+  "wall_p1": 1.102,
+  "plate_p05": 3.999,
+  "thin_points": 1,
+  "very_thin_points": 1,
+  "wall_points": 2532,
+  "thin_at": [
+   [
+    1.4,
+    -11.8,
+    4.6
+   ]
+  ],
+  "slender_max": 0.62,
+  "issues": []
+ },
+ {
+  "file": "gauge/stl/gap_gauge_19.75.stl",
+  "watertight": true,
+  "size": [
+   19.75,
+   85.0,
+   12.0
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 740.8,
+  "tip_ratio_max": 0.44,
+  "overhang_mm2": 23.2,
+  "bridges_mm2": 23.2,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 0.14,
+  "wall_p05": 0.924,
+  "wall_p1": 1.091,
+  "plate_p05": 3.999,
+  "thin_points": 3,
+  "very_thin_points": 2,
+  "wall_points": 2549,
+  "thin_at": [
+   [
+    1.4,
+    -6.5,
+    4.7
+   ],
+   [
+    2.5,
+    -11.2,
+    4.8
+   ],
+   [
+    0.2,
+    -6.6,
+    4.7
+   ]
+  ],
+  "slender_max": 0.61,
+  "issues": []
+ },
+ {
+  "file": "gauge/stl/gap_gauge_20.00.stl",
+  "watertight": true,
+  "size": [
+   20.0,
+   85.0,
+   12.0
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 742.8,
+  "tip_ratio_max": 0.44,
+  "overhang_mm2": 23.2,
+  "bridges_mm2": 23.2,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 0.913,
+  "wall_p05": 0.966,
+  "wall_p1": 1.147,
+  "plate_p05": 3.999,
+  "thin_points": 0,
+  "very_thin_points": 0,
+  "wall_points": 2533,
+  "thin_at": [],
+  "slender_max": 0.6,
+  "issues": []
+ },
+ {
+  "file": "gauge/stl/gap_gauge_20.25.stl",
+  "watertight": true,
+  "size": [
+   20.25,
+   85.0,
+   12.0
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 744.8,
+  "tip_ratio_max": 0.44,
+  "overhang_mm2": 23.2,
+  "bridges_mm2": 23.2,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 0.045,
+  "wall_p05": 0.949,
+  "wall_p1": 0.985,
+  "plate_p05": 3.999,
+  "thin_points": 1,
+  "very_thin_points": 1,
+  "wall_points": 2538,
+  "thin_at": [
+   [
+    -1.3,
+    -24.2,
+    4.4
+   ]
+  ],
+  "slender_max": 0.59,
+  "issues": []
+ },
+ {
+  "file": "gauge/stl/gap_gauge_20.50.stl",
+  "watertight": true,
+  "size": [
+   20.5,
+   85.0,
+   12.0
+  ],
+  "on_bed": true,
+  "fits_bed": true,
+  "first_layer_mm2": 746.8,
+  "tip_ratio_max": 0.44,
+  "overhang_mm2": 23.2,
+  "bridges_mm2": 23.2,
+  "needs_support_mm2": 0.0,
+  "support_patches": [],
+  "wall_min": 0.117,
+  "wall_p05": 0.961,
+  "wall_p1": 0.987,
+  "plate_p05": 3.999,
+  "thin_points": 2,
+  "very_thin_points": 1,
+  "wall_points": 2542,
+  "thin_at": [
+   [
+    1.5,
+    -11.7,
+    4.6
+   ],
+   [
+    -1.3,
+    -24.3,
+    4.6
+   ]
+  ],
+  "slender_max": 0.59,
+  "issues": []
+ }
+]

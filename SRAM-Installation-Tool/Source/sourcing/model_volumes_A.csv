@@ -1,0 +1,34 @@
+part,kind,n_solids,volume_mm3
+"Anvil pad, ESD plastic",print,2,4484.9
+Frame + fixed grip (printed),print,1,92857.9
+Back jaw: 1/8 x 1 in stainless bar,metal,1,12334.4
+"Foot rail, 1.5 mm stainless sheet (bent)",metal,1,4099.1
+Deep stop (part of the frame),print,2,467.2
+"Linear rail MGN9, 50 mm",buy,1,2669.4
+Travel stop: grip stop set screw M4 x 16 (adjustable),buy,1,123.4
+"M4 flat-head screws, frame clamp (1 x 25, 2 x 16)",buy,3,576.6
+"M4 nuts, frame clamp (2)",buy,2,190.5
+M4 nut in the tower slot (1),buy,1,95.2
+"M4 threaded insert, stop screw (1)",buy,1,155.7
+"M3 threaded inserts, rail (2)",buy,2,114.2
+"M3 button-head screws, rail hold-down (2)",buy,2,141.1
+"M3 x 8 cap screws, rail (2)",buy,2,213.5
+Rail carriage MGN9H,buy,1,4337.9
+"M3 x 30 cap screws, carriage (4)",buy,4,956.3
+"M4 threaded inserts, jaw (3)",buy,3,467.2
+"Jaw screws, M4 x 10 flat head (3)",buy,3,342.1
+Front jaw: 1/8 x 1 in stainless bar,metal,1,10218.7
+Carriage block (printed),print,1,28701.7
+"Push pads, ESD plastic",print,1,1028.2
+"Far hook, machined 304 stainless",metal,1,268.3
+Latch slide (printed),print,1,1208.1
+"Latch rod, 2 mm 304 stainless",buy,1,223.1
+Latch pull knob (printed),print,1,438.6
+"Latch spring, Century Spring 70126SCS",buy,1,85.7
+Latch guide (printed),print,1,545.0
+Lever + moving grip (printed),print,1,63285.6
+Lever pivot pin (5 mm),buy,1,471.2
+Link pin (4 mm),buy,1,251.3
+"Return spring, Century Spring 71078SCS",buy,1,510.9
+Return spring cap (printed),print,1,504.2
+Return spring cross pin (4 mm),buy,1,251.3

@@ -64,9 +64,14 @@ Editions of the boards are kept as git tags instead of folders. Each tag is the 
 | `2026-09-22-version-2` | Third review applied, polyswitches sized to the load; the boards built in October 2026 |
 | `2026-10-20-old-board-folders` | Last commit that still had the `Old_Boards_Moved_<M-D-YY>/` folders, including the original boards as received |
 | `2026-11-16-version-3` | Hand-soldering revision: longer pads, re-spaced wire pads and fuses, fanout mounting hole, three SRAM versions |
-| `2026-12-09-version-3-review` | Review of version 3 applied: new board numbers and dates; fanout with one indicator LED per fused output, grounded mounting hole, mitered tab and 0.15 mm thermal relief gaps (current) |
+| `2026-12-09-version-3-review` | Review of version 3 applied: new board numbers and dates; fanout with one indicator LED per fused output, grounded mounting hole, mitered tab and 0.15 mm thermal relief gaps |
+| `2026-12-15-installation-tool` | Boards as in the previous tag; SRAM installation tool added (`SRAM-Installation-Tool/`), the design that fits boards 93 to 99 (current) |
 
 To see an edition, pick its tag in the branch menu on GitHub and browse or download the files.
+
+## SRAM installation tool
+
+`SRAM-Installation-Tool/` holds the hand clamp that pushes the SRAM card onto the motherboard in the crate and pulls it off again: the 3D model, drawings, parts lists, build guide, force analysis and a kit to print the whole tool as a fit prototype. Its README lists the files.
 
 ## Deliverable
 

@@ -1,0 +1,672 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}\usepackage[scaled=0.92]{helvet}
+\usepackage[a4paper,margin=22mm,top=20mm,bottom=22mm]{geometry}
+\usepackage{graphicx,booktabs,array,amsmath,xcolor,microtype,enumitem,titlesec,fancyhdr,caption,tabularx}
+\usepackage[hidelinks]{hyperref}
+\definecolor{ink}{HTML}{1B2129}\definecolor{brand}{HTML}{024731}\definecolor{warn}{HTML}{B35C00}\definecolor{dim}{HTML}{5B6672}
+\titleformat{\section}{\sffamily\large\bfseries\color{brand}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\sffamily\normalsize\bfseries\color{ink}}{\thesubsection}{0.6em}{}
+\titleformat{\paragraph}[runin]{\sffamily\small\bfseries}{}{}{}[.]
+\captionsetup{font={small,sf},labelfont=bf,justification=raggedright,singlelinecheck=false}
+\setlist{itemsep=1pt,topsep=3pt}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\sffamily\scriptsize\color{dim}SRAM installation tool -- force analysis}\fancyfoot[R]{\sffamily\scriptsize\color{dim}\thepage}
+\newcommand{\N}{\,\mathrm{N}}\newcommand{\mm}{\,\mathrm{mm}}\newcommand{\MPa}{\,\mathrm{MPa}}\newcommand{\Nmm}{\,\mathrm{N\,mm}}\newcommand{\Nm}{\,\mathrm{N\,m}}
+\newcommand{\boxnote}[2]{\par\smallskip\noindent\colorbox{#1!8}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #2}}\par\smallskip}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.08}\renewcommand{\floatpagefraction}{0.75}\setcounter{topnumber}{3}\setcounter{totalnumber}{5}
+\renewcommand{\arraystretch}{1.12}
+\begin{document}
+
+
+{\sffamily\color{brand}\Large\bfseries SRAM installation tool: force analysis}\par
+\vspace{2pt}{\sffamily\small Belle II KLM SRAM-card service task. Versions A (hard stop) and B (force limiter).\quad 15 December 2026}\par
+\vspace{2pt}{\sffamily\footnotesize\color{dim}Every number below is computed from the 3D model (\texttt{sram\_tool.py}): its constants, the geometry of its parts and sections sliced from its solids. The scripts \texttt{docs/fa\_numbers.py}, \texttt{fa\_calc.py}, \texttt{fa\_figs.py} and \texttt{fa\_tex.py} rebuild this document.}\par\medskip
+
+
+\section*{Summary}
+
+The tool pushes an SRAM card onto its 80-pin connector with a lever: the hand force is multiplied by 2.61 at the end of the stroke.
+Version~A has a hard stop that limits travel, not force. In version~B the moving grip drives the lever only through a spring, so the card gets
+71.9\,N when the grip starts to give and at most 83.6\,N when it lands on the fixed grip 1.5\,mm later, wherever the hand squeezes
+(the lever's own pivot and link-pin friction lower both by up to 5\,\%); the spring's preload is set on the bench with a set screw.
+\textbf{Design rule:} a factor of safety of at least 3 on the strength of ordinary materials (annealed 304 stainless, printed PETG).
+Table~\ref{tab:summary} lists every check; the factor is the strength divided by the computed value.
+
+\begin{table}[htbp]\centering
+\footnotesize
+\caption{All checks (the other parts of sec.~\ref{sec:extra}: the lowest only). Factors below 3 are marked.}\label{tab:summary}
+\begin{tabular}{p{6.3cm}p{2.5cm}rrr}
+\toprule
+Part, check & load case & computed & strength & factor \\
+\midrule
+\multicolumn{5}{l}{\textit{Steel bar: 304 annealed, minimum yield 205 MPa}} \\
+Front jaw at the end of the carriage block, $x$ = $-$11.0, 4.76 mm (sec. \ref{sec:jaws}) & B, 83.6 N & 65.3 MPa & 205 MPa & 3.14 \\
+Front jaw at the end of the carriage block & A, 72 N & 56.2 MPa & 205 MPa & 3.65 \\
+Back jaw, worst section ($x$ = $-$12.5), 4.76 mm & B, 83.6 N & 67.2 MPa & 205 MPa & 3.05 \\
+\multicolumn{5}{l}{\textit{Steel sheet: 4130, normalized (AMS 6345), minimum yield 517 MPa: foot rail}} \\
+Foot rail, tab, front corner (R4.5) (FE, sec. \ref{sec:foot}) & pull-off 40 N & 114 MPa & 517 MPa & 4.53 \\
+Foot rail, wall's rear corner over the tab (R2) (FE, sec. \ref{sec:foot}) & pull-off 40 N & 110 MPa & 517 MPa & 4.69 \\
+Foot rail, flange: bend relief and bend (FE, sec. \ref{sec:foot}) & pull-off 40 N & 101 MPa & 517 MPa & 5.14 \\
+Foot rail, wall at the board edge (FE, sec. \ref{sec:foot}) & pull-off 40 N & 72 MPa & 517 MPa & 7.17 \\
+\multicolumn{5}{l}{\textit{Printed PETG: 36 MPa in the layers, 20 MPa across them}} \\
+Lever, thinnest section $x=-70$ (sec. \ref{sec:petg}) & A, 72 N & 9.7 MPa & 36 MPa & 3.72 \\
+Lever, thinnest section $x=-70$ & B, 83.6 N & 11.6 MPa & 36 MPa & 3.11 \\
+Hinge plates (B) & 150 N squeeze & 10.3 MPa & 36 MPa & 3.50 \\
+Moving grip (B), loop & 150 N squeeze & 1.3 MPa & 36 MPa & 28.00 \\
+Fixed grip & worst case & 5.9 MPa & 36 MPa & 6.10 \\
+Tower of the frame & worst case & 2.85 MPa & 36 MPa & 12.65 \\
+Latch slide: ear bar to the body (sec. \ref{sec:extra}) & knob 20 N, at the stop & 11.75 MPa & 36 MPa & 3.06 \\
+\multicolumn{5}{l}{\textit{Bought parts, screws, inserts}} \\
+Linear guide MGN9H, use of its static rating (sec. \ref{sec:guide}); accepted, see sec. \ref{sec:guide} & B, 83.6 N & 45 \% & 100 \% & \color{warn}2.21 \\
+Carriage screws M3, tension & B, 83.6 N & 238 N & 2{\,}264 N & 9.52 \\
+Jaw screws M4 into inserts, tension & B, 83.6 N & 183 N & 2{\,}700 N & 14.76 \\
+Clamp screws M4 (back jaw), tension & B, 83.6 N & 155 N & 3{\,}951 N & 25.52 \\
+Rail screws M3 into inserts, tension & B, 83.6 N & 190 N & 1{\,}300 N & 6.83 \\
+Limiter set-screw insert M3, pushed out (sec. \ref{sec:preload}) & highest setting, full give & 33.0 N & 1{\,}300 N & 39.35 \\
+Limiter spring, share of the maker's maximum load (not a factor of safety; sec. \ref{sec:springs}) & nominal setting, full give & 23.84 N & 37.9 N & 63 \% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\boxnote{brand}{\textbf{Findings (model of 15 December).} Every check meets the factor of 3 except the MGN9H's catalogue rating, accepted (sec.~\ref{sec:guide}).
+\begin{itemize}
+\item \textbf{Front jaw}: plain 3/16\,in bar, nothing milled (solder stubs on the next board taken as at most 1\,mm): factor 3.14 at the end of the carriage block (B, 83.6\,N); the open jaw clears the stubs by 0.29\,mm.
+The back jaw: 3.05.
+\item \textbf{Foot rail} (redesigned 15 December, sec.~\ref{sec:foot}): a 17.5\,mm wall in the free strip beside the jaws, bolted to the back jaw's edge in front of the board, with a short flange bent off it beside the connector.
+Highest stress 114\,MPa at 40\,N (was 555): factor 4.53 in 4130 sheet, normalized (3.15 even if annealed sheet were supplied); annealed 304 sheet would give only 1.79.
+\item \textbf{Lever neck} ($x=-70$, top raised to 65): 3.72 (A) and 3.11 (B); \textbf{hinge plates} (B, top raised to 70.5, 150\,N squeeze): 3.50.
+\item \textbf{MGN9H}: static factor 2.21 on the catalogue ratings, accepted: that rating is the load leaving dents of 0.0001 of a ball's diameter, not a failure load, and the maker's own guidance for normal loading is a factor of 1 to 3.5.
+\item \textbf{To measure before use:} the force to seat a card (72\,N assumed) and to pull it off (40\,N assumed), on a spare board, with a force gauge on the finger loop (card force = hand force $\times$ 2.61).
+\end{itemize}}
+
+{\small\setlength{\parskip}{0pt}\tableofcontents}
+
+\section{The tool, its coordinates and the loads}
+
+Figure~\ref{fig:overview} shows the tool from the side, in the working position with a card seated. The coordinates are those of the model:
+$x$ is the depth from the motherboard's front edge, $z$ points out of the board's component side (the direction the card moves to go on), and $y$ is
+across the tool (up in the crate: the RHIC modules are below, at $y<-8.9$). The points used throughout:
+\begin{itemize}
+\item $P = (-61.0,\ 58.5)$: the lever's pivot pin (5\,mm) in the frame.
+\item $L = (-27.0,\ 60.0)$: the link pin (4\,mm) in the carriage block; the lever's hole is a slot along the lever.
+\item $H$: the hand on the moving grip, taken at $x_H = -150$ (the middle of the grip), so $a_H = 89\mm$ from the pivot.
+\item $J$: the card force, the middle of the connector J1 ($x$ 45.1 to 82.9): $x_J = 64.0$.
+\item $K$: the anvil under the board ($x$ 43.0 to 86.3): $x_K = 64.65$.
+\end{itemize}
+The handles, lever and link pin sit 6\,mm above the rail's centre line in $y$ ($y_H = 7.6$, rail $y = 1.6$): moved up on 13 December to clear the RHIC modules.
+The forces in the side view are all along $z$ except where stated, so the moments are about $y$.
+
+\begin{figure}[htbp]\centering\includegraphics[width=\textwidth]{fa/fig_overview.pdf}\caption{The tool (version A) seen from the RHIC side, card seated. Lever bold; grey: frame, rail, back jaw; brown: board and card. Dimensions in mm.}\label{fig:overview}\end{figure}
+
+\subsection{Inputs and assumptions}
+
+\begin{table}[htbp]\centering
+\small
+\caption{Loads and assumptions. The two connector forces are the inputs that matter most; they scale every stress in proportion.}
+\begin{tabular}{p{5.6cm}lp{5.0cm}}
+\toprule
+Input & value & where from \\
+\midrule
+Force to seat a card (largest) & 72 N & assumed; to be measured \\
+Force to pull a card off & 40 N & assumed; to be measured \\
+Hard squeeze of the grips (over-squeeze case) & 150 N & assumed: a firm two-finger squeeze \\
+Friction, steel pin in a printed hole (dry) & 0.15 to 0.35 & assumed range; used as bounds \\
+Hand position on the grip & $x$ = $-$150; also $-121$ to $-171$ & middle of the grip; the finger-loop opening \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]\centering
+\footnotesize
+\caption{Materials and parts. The design rule is a factor of 3 on these strengths. The frame, lever and grips are printed lying on their side, so their bending in the $x$--$z$ plane runs along the layers.}
+\begin{tabular}{p{4.3cm}p{3.4cm}lp{3.2cm}}
+\toprule
+Material & property & value & source \\
+\midrule
+PETG, printed (frame, lever, grips, block) & strength in the plane of the layers & 36 MPa & PolyMax PETG-ESD data sheet [1] \\
+ & across the layers & 20 MPa & same [1] \\
+ & allowable (factor 3) & 12 / 6.7 MPa & design rule \\
+304 stainless, annealed (jaws, hook, rod) & minimum yield; allowable & 205; 68 MPa & ASTM A276 \\
+4130 steel sheet, normalized (foot rail) & minimum yield; annealed, typical & 517; 360 MPa & AMS 6345 [2] \\
+Stainless steel & Young's modulus & 193 GPa &  \\
+A2-70 screws & proof stress & 450 MPa & ISO 3506-1 \\
+Heat-set inserts in PETG & pull-out, M3 / M4 (average) & 1{\,}300 / 2{\,}700 N & 3D People white paper [3] \\
+MGN9H carriage & $C_0$; $M_R$, $M_P$, $M_Y$ & 3.93 kN; 17.91, 18.62, 18.62 N\,m & lower of two data sheets [4] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{The lever and the card force (version A)}\label{sec:lever}
+
+The lever (Fig.~\ref{fig:fbdA}) turns about $P$. The hand pushes the moving grip up at $H$; the lever pushes the link pin, and with it the carriage block and the front jaw, down the rail onto the card.
+The card pushes back, so the link pin pushes the lever up. The pin can only push across the slot (no friction), so its force $F_n$ is normal to the slot, at the angle $\theta$ the slot makes with $x$.
+The card force $F_c$ is its $z$ component, because the rail takes everything across $z$.
+
+\begin{figure}[htbp]\centering\includegraphics[width=\textwidth]{fa/fig_fbd_A.pdf}\caption{Free body of the version-A lever (with its moving grip), card seated, 72\,N on the card. Arrows to scale. Red: applied; blue: reactions.}\label{fig:fbdA}\end{figure}
+
+\paragraph{Slot geometry} The pin moves straight along $z$ with the carriage, so its distance $r$ from $P$ and the slot's angle change over the stroke ($s=0$ seated, $s=1$ open, 5\,mm higher):
+\begin{equation} r(s) = \sqrt{(x_L-x_P)^2 + (z_L + s\,\Delta - z_P)^2},\qquad \theta(s) = \arctan\frac{z_L + s\,\Delta - z_P}{x_L - x_P} \end{equation}
+Seated: $r = \sqrt{34.0^2 + 1.5^2} = 34.03\mm$, $\theta = 2.53^\circ$. Open: $r = 34.62\mm$, $\theta = 10.82^\circ$.
+The slot in the lever is long enough for $r$ from the stroke's $-20\,\%$ to $130\,\%$ (the model checks the pin's clearance, 0.15--0.20\,mm, at five points).
+\paragraph{Moments about $P$} $F_n$ is perpendicular to the slot, so its arm about $P$ is $r$; the hand's force is vertical, so its arm is $a_H$:
+\begin{equation} F_H\,a_H = F_n\,r,\qquad F_n = \frac{F_c}{\cos\theta}\quad\Rightarrow\quad \frac{F_c}{F_H} = \frac{a_H\cos\theta}{r} \end{equation}
+Seated: $F_c/F_H = 89\times\cos 2.53^\circ / 34.03 = 2.613$. For $F_c = 72\N$:
+$F_n = 72/\cos2.53^\circ = 72.07\N$ and $F_H = 72.07\times34.03/89 = 27.56\N$.
+\paragraph{Forces on the pivot} The slot force has an $x$ part $F_x = F_c\tan\theta = 3.18\N$ (it pushes the carriage sideways, into the rail). Force balance gives the pivot reaction:
+\begin{equation} R = \sqrt{F_x^2 + (F_c + F_H)^2} = \sqrt{3.18^2 + (72 + 27.56)^2} = 99.6\N \end{equation}
+\paragraph{Friction} The pivot (radius 2.5\,mm) and the link pin (2.0\,mm) turn in printed holes. With $\mu$ up to 0.35 their friction moments, $\mu R\times2.5$ and $\mu F_n\times2.0$, add to what the hand must give:
+$F_H = (F_n r + \mu R\,2.5 + \mu F_n\,2.0)/a_H = 29.1\N$ (iterated, since $R$ depends on $F_H$).
+
+\begin{table}[htbp]\centering
+\small
+\caption{Version A at 72\,N on the card. At the open end the ratio includes the lever's turn (the hand's arm shortens by $\cos\Delta\theta$).}
+\begin{tabular}{lrr}
+\toprule
+ & seated ($s=0$) & open ($s=1$) \\
+\midrule
+$r$ (mm), $\theta$ & 34.03, 2.5° & 34.62, 10.8° \\
+ratio $F_c/F_H$ & 2.613 & 2.499 \\
+hand force for 72 N on the card & 27.6 N (with friction 29.1 N) & 28.5 N \\
+sideways force on the carriage $F_x$ & 3.2 N & 13.8 N \\
+pivot load $R$ & 99.6 N & 101.4 N \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\boxnote{warn}{\textbf{Version A does not limit the force.} Its stop screw ends the stroke where a card is seated; if a card jams before that, the card gets whatever the hand gives times 2.61:
+a 150\,N squeeze puts 392\,N on the card. With the grip on the stop screw ($x = -183$, $122\mm$ from $P$) and a card seated at 72\,N,
+a 150\,N squeeze puts $C = (150\times89 - 72.1\times34.03)/122 = 89.3\N$ on the screw.}
+
+\section{The force limiter (version B)}\label{sec:limiter}
+
+In version B the moving grip is a part of its own. It hangs on the lever's pivot pin through two hinge plates outside the frame ears, and it drives the lever only through the limiter spring
+(Acxess PC038-360-9000-MW) in the back wall of its finger loop, at $x = -180.5$, $a_S = 119.5\mm$ from $P$ (Fig.~\ref{fig:fbdB}). One 4\,mm guide pin in the lever bar runs in a slot in the grip:
+it only stops the grip at rest (so a card can be pulled off) and just past the full give.
+
+\begin{figure}[htbp]\centering\includegraphics[width=\textwidth]{fa/fig_fbd_B.pdf}\caption{Version B at the full give, hand at the grip centre. (a) The moving grip: hand, spring, hinge on the pivot pin; $C$ appears only once the grip lands on the fixed grip. (b) The lever: spring, link pin, pivot. Arrows to scale except $R_G$ (2.5$\times$).}\label{fig:fbdB}\end{figure}
+
+\paragraph{Spring} Rate $k = 2.240$\,N/mm, free length $L_f = 35.05\mm$ (maker's catalogue [5]). Its lower end sits on a washer on a set screw, which sets the preload
+(sec.~\ref{sec:preload}); at the nominal setting it is installed at $L_0 = 25.90\mm$; when the grip has given 1.5\,mm at the spring, $L_1 = 24.41\mm$:
+\begin{equation} S_0 = k(L_f - L_0) = 2.240\times(35.05 - 25.90) = 20.49\N,\qquad S_1 = k(L_f - L_1) = 23.84\N \end{equation}
+\paragraph{The lever} The only forces on the lever are the spring, the link pin and the pivot. Moments about $P$:
+\begin{equation} S\,a_S = F_n\,r\quad\Rightarrow\quad F_c = \frac{S\,a_S\cos\theta}{r}:\qquad F_{c0} = \frac{20.49\times119.5\times\cos2.53^\circ}{34.03} = 71.86\N,\quad F_{c1} = 83.64\N \end{equation}
+The hand does not appear: the card force is set by the spring alone, so it is the same wherever the hand squeezes and however hard. (The model's printed values, 72.0 and 83.8\,N, use $r = 34$ and $\theta = 0$.)
+\paragraph{Friction} The lever's own pivot and link pin resist its turn, so they \emph{lower} the card force: $F_n = (S a_S - \mu R\,2.5)/(r + \mu\,2.0)$, which with $\mu = 0.35$ gives
+68.2\,N at the give and 79.4\,N at the full give. The grip's hinge turns on the same pin but touches the lever only through the spring, so its friction adds to the hand's effort and does not reach the card.
+\paragraph{The grip} Moments about $P$ on the grip (no load on the guide pin during the give): $F_H a_H = S\,a_S$; the hinge carries the rest, $R_G = F_H - S$:
+
+\begin{table}[htbp]\centering
+\small
+\caption{Hand forces for the give (71.9\,N on the card) and the full give (83.6\,N), along the finger loop. Hinge friction: $\mu R_G\times2.5/a_H$, $\mu$ = 0.15--0.35.}
+\begin{tabular}{rrrrrr}
+\toprule
+hand at $x$ & $a_H$ (mm) & $F_H$ at the give (N) & $F_H$ full give (N) & $R_G$ full give (N) & hinge friction on the hand (N) \\
+\midrule
+$-$121 & 60 & 40.8 & 47.5 & 23.6 & 0.15--0.34 \\
+$-$150 & 89 & 27.5 & 32.0 & 8.2 & 0.03--0.08 \\
+$-$171 & 110 & 22.3 & 25.9 & 2.1 & 0.01--0.02 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Over-squeeze} After the full give the back corner of the grip's walls lands on the fixed grip at $x_C = -187.1$ ($a_C = 126.1\mm$; the model's gap there is 0.037\,mm with the grip turned 0.72°).
+Any further squeeze goes into the fixed grip: the spring stays at $S_1$, so the card stays at $F_{c1}$. Moments and forces on the grip:
+\begin{equation} C = \frac{F\,a_H - S_1 a_S}{a_C},\qquad R_G = F - S_1 - C \end{equation}
+
+\begin{table}[htbp]\centering
+\small
+\caption{Grip landed: force on the fixed grip $C$ and on the hinge $R_G$ for a 100 and a 150\,N squeeze. The hinge is loaded most when the hand is nearest the pivot.}
+\begin{tabular}{rrrrr}
+\toprule
+hand at $x$ & $C$, 100 N (N) & $R_G$, 100 N (N) & $C$, 150 N (N) & $R_G$, 150 N (N) \\
+\midrule
+$-$121 & 25.0 & 51.2 & 48.8 & 77.4 \\
+$-$150 & 48.0 & 28.2 & 83.3 & 42.9 \\
+$-$171 & 64.6 & 11.5 & 108.3 & 17.9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Setting the preload: the set screw under the spring}\label{sec:preload}
+
+The spring's lower end sits on a printed solid PETG disc, no hole (2.0\,mm thick, 9.2\,mm outside) carried by an M3 $\times$ 16 ISO 4026 set screw in an M3 $\times$ 5.7 heat-set insert,
+which sits 2\,mm up a 6.5\,mm access hole in the underside of the finger loop's back wall; the hex key reaches the screw from below. The screw's tip at height $z_s$ sets the spring's length
+$L = z_{top} - z_s - t_w$ ($z_{top}$ = 56.0, the pocket roof in the lever bar; $t_w$ the seat disc), and the card force follows from sec.~\ref{sec:limiter}:
+\begin{equation} S = k\,(L_f - L),\qquad F_c = \frac{S\,a_S\cos\theta}{r} \end{equation}
+
+\begin{table}[htbp]\centering
+\footnotesize
+\caption{Range of the set screw with the reference spring (Acxess PC038-360-9000-MW). The full give adds 1.5\,mm of compression.}
+\begin{tabular}{p{4.6cm}rrrrr}
+\toprule
+setting & tip $z_s$ & $L$ (mm) & $S$ (N) & card, give (N) & card, full give (N) \\
+\midrule
+lowest: screw end flush with the grip's underside & 27.50 & 26.50 & 19.15 & 67.2 & 79.0 \\
+nominal: gives at 72 N & 28.08 & 25.92 & 20.44 & 71.7 & 83.5 \\
+highest: 3 mm (6 threads) left in the insert & 32.20 & 21.80 & 29.68 & 104.1 & 115.9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Sensitivity} One turn of the M3 $\times$ 0.5 screw moves the seat 0.5\,mm: 1.12\,N of spring force, 3.9\,N on the card
+(400\,g on a kitchen scale). A quarter turn is about 1.0\,N, finer than the spread of the connector's own force, so the setting is easy to make.
+Any other spring of about this size works if the range still reaches 20.5\,N of preload.
+\paragraph{Calibration on the bench} (1) Fix the tool by its frame (for example the back jaw in a vise) with the front jaw over a kitchen scale and a small block on the pan under the jaw, where the card would be; tare.
+(2) Squeeze the grips slowly until the moving grip starts to turn on the lever (the gap at the landing starts to close); read the scale. (3) Turn the screw up (in) to raise the force, down to lower it, about
+400\,g per turn, until the grip gives at 7.3\,kg (72\,N). (4) Repeat three times; friction in the pivot and link pin makes the reading
+up to 5\,\% lower than the spring alone would give, which this calibration includes. (5) A drop of removable thread locker holds the setting.
+\paragraph{Screw, insert and seat} The largest spring force the screw can ever see is the highest setting at the full give, 33.0\,N. Against it: the insert's push-out (about 1{\,}300\,N, factor 39);
+thread shear in the insert with at least 3\,mm engaged, $\tau \approx S/(0.5\,\pi d L_e)$ = 2.3\,MPa; the screw as a strut, 13.0\,mm free above the insert, buckles at
+$\pi^2 E I/(4L^2)$ = 4{\,}487\,N. All are small. The seat is the weak point, and not by strength:
+The seat is a printed PETG disc without a hole (a washer's hole would let the screw through, and the seat would drop to the floor of the bore with no preload: this is why it is solid).
+The 2\,mm flat point presses on it with $S/(\pi r_0^2)$ = 10.5\,MPa in compression (factor 3.4 on 36\,MPa;
+PETG is stronger in compression than this tensile value, so the factor is a floor). As a plate on the point, loaded by the spring's end ring (radius 4.08\,mm):
+$\sigma = \frac{3S}{2\pi t^2}\big[(1+\nu)\ln\frac{b}{r_0} + 1 - \frac{(1-\nu) r_0^2}{4b^2}\big]$ = 11.1\,MPa, in the layers (the disc prints flat): factor 3.2.
+
+\subsection{Why the grip hangs on the pivot pin}
+
+In the design of 12 December the grip had no hinge: it hung on two guide pins at $x = -168$ and $-112$ ($z = 52.5$), in arcs about $P$ (Fig.~\ref{fig:old}).
+An arc can only push along its radius, and the two radii are 3.2° and 6.7° from horizontal. To carry the grip's vertical load $F_H - S$ the pins therefore needed large,
+opposite radial forces $N_1, N_2$. Their friction, $\mu|N_i|$ along the arcs, passes into the lever with moment $\mu\sum|N_i|\rho_i$ and adds to the spring's:
+\begin{equation} F_c = \frac{\cos\theta}{r}\Big(S\,a_S + \mu\sum_i |N_i|\,\rho_i\Big) \end{equation}
+with $N_i$, $F_H$ from the grip's three equilibrium equations (friction included). At the full give:
+
+\begin{figure}[htbp]\centering\includegraphics[width=\textwidth]{fa/fig_old.pdf}\caption{The 12 December design: two guide pins in arcs about $P$. Their radial lines are almost horizontal, so they carried large opposite forces.}\label{fig:old}\end{figure}
+
+\begin{table}[htbp]\centering
+\small
+\caption{The old design at the full give (spring at $S_1$). Without friction the limit held (83.6\,N); with any friction it did not, and near the pivot the grip jammed. With the hinge the grip's load goes into the pin and none of it reaches the lever.}
+\begin{tabular}{rrrrl}
+\toprule
+hand at $x$ & $\mu$ & $|N_1|$, $|N_2|$ (N) & $F_H$ (N) & card force (N) \\
+\midrule
+$-$150 & 0 & 133, 134 & 32.0 & 2{\,}846.7 \\
+$-$150 & 0.15 & 83, 86 & 54.5 & 4{\,}844.7 \\
+$-$150 & 0.35 & 725, 686 & 476.3 & jams: needs 476 N at the hand \\
+$-$120 & 0 & 398, 400 & 48.3 & 2{\,}846.7 \\
+$-$120 & 0.15 & -- & -- & jams (no solution) \\
+$-$120 & 0.35 & -- & -- & jams (no solution) \\
+$-$178 & 0 & 8, 8 & 24.4 & 2{\,}846.7 \\
+$-$178 & 0.15 & 14, 14 & 27.3 & 3{\,}186.9 \\
+$-$178 & 0.35 & 3, 3 & 25.9 & 3{\,}022.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Springs}\label{sec:springs}
+
+All are cheap stock compression springs from Acxess Spring (return spring 302 stainless, latch and limiter springs music wire). Each force is $F = k(L_f - L)$ with the length $L$ the model gives in that position; the last column is the largest force
+as a share of the maker's suggested maximum (for the latch spring, which has none on its page, 80\,\% of the travel to solid). The largest is 64\,\%, so none should take a set;
+the limiter spring at the highest setting of its screw, full give, reaches 87\,\%.
+
+\begin{table}[htbp]\centering
+\footnotesize
+\caption{Springs: lengths from the model, forces from the rates. Rates, free lengths and maximum loads from the maker's catalogue pages [5].}
+\begin{tabular}{p{3.3cm}rrlrrrr}
+\toprule
+spring & $k$ (N/mm) & $L_f$ (mm) & positions & $L$ (mm) & $F$ (N) & $F_{max}$ (N) & use \\
+\midrule
+return spring, A: Acxess PC030-375-8500-SST & 0.660 & 36.60 & seated / open & 20.90 / 27.01 & 10.36 / 6.33 & 16.30 & 64 \% \\
+return spring, B: Acxess PC030-375-8500-SST & 0.660 & 36.60 & seated / open & 23.70 / 27.60 & 8.51 / 5.94 & 16.30 & 52 \% \\
+latch spring: Acxess PC015-125-18000-MW & 0.600 & 25.40 & closed / pulled & 21.90 / 16.90 & 2.10 / 5.10 & 8.74 & 58 \% \\
+limiter spring, B: Acxess PC038-360-9000-MW (nominal setting) & 2.240 & 35.05 & installed / full give & 25.90 / 24.41 & 20.49 / 23.84 & 37.90 & 63 \% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The return spring sits 42\,mm (A) and 27\,mm (B) from the pivot, so at the hand it gives $F\,a/a_H$: 2.99--4.89\,N (A) and 1.80--2.58\,N (B),
+enough to open the grips and small against the 22--41\,N the hand gives. Its lower end rides on the lever and its upper end on the fixed cap, so it leans by up to 4.1° (A) / 4.6° (B) as the lever turns;
+the cap's 5.6\,mm guide pin has 1.21\,mm of radial room in the spring's 8.01\,mm bore.
+
+\section{Pins and bearings}\label{sec:pins}
+
+The pins are hardened steel dowels (ISO 8734, HRC 52--62); the holes are printed PETG. For each pin: double shear $\tau = F/(2\pi d^2/4)$, bearing in each printed part $\sigma_b = F/(d\,t)$ with $t$ its width,
+and for the pivot pin bending as a beam between the frame ears' mid-planes (span $\ell = 12.4 + 0.6 + 6.2 = 19.2\mm$, load in the middle, $M = R\ell/4$, $\sigma = 32M/\pi d^3$).
+Lever width 12.4\,mm; frame ears 2 $\times$ 6.2\,mm; carriage-block ears 2 $\times$ 3.5\,mm.
+
+\begin{table}[htbp]\centering
+\small
+\caption{Pivot and link pins at the largest card force. The pins are at a few percent of their strength; the printed holes see a few MPa.}
+\begin{tabular}{lrr}
+\toprule
+ & A (72 N) & B (83.6 N) \\
+\midrule
+pivot pin load $R$ (N) & 99.6 & 107.6 \\
+pivot pin shear (MPa) & 2.54 & 2.74 \\
+pivot pin bending (MPa) & 39.0 & 42.1 \\
+bearing, lever on the pivot pin (MPa) & 1.61 & 1.73 \\
+bearing, frame ears (MPa) & 1.61 & 1.73 \\
+link pin load $F_n$ (N) & 72.1 & 83.7 \\
+link pin shear (MPa) & 2.87 & 3.33 \\
+bearing, lever slot on the link pin (MPa) & 1.45 & 1.69 \\
+bearing, carriage-block ears (MPa) & 2.57 & 2.99 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Hinge plates on the pivot pin (B)} At the worst over-squeeze (150\,N, hand nearest the pivot) $R_G = 77.4\N$, 38.7\,N per plate:
+bearing $38.7/(5\times2.9) = 2.67\MPa$. Each plate sits 1.75\,mm (0.3 gap + half its thickness) outside the ear that holds the pin:
+$M = 38.7\times1.75 = 68\Nmm$, $\sigma = 5.5\MPa$ in the pin.
+\paragraph{Guide pin (B)} It carries load only when a card is pulled off: the grip turns the lever through it, at $\rho = 107.2\mm$ from $P$:
+$G = F_{pull}\,r/\rho = 40\times34.03/107.2 = 0.4\N$; shear 0.01\,MPa, bearing 0.01\,MPa.
+\paragraph{Return-spring cross pin} The seated spring force, 10.36\,N, in double shear: 0.41\,MPa.
+
+\section{Printed parts in bending}\label{sec:petg}
+
+Each printed part is checked at sections cut from the model's solid (holes, pockets and steps included): area $A$, second moment $I$ about the section's own centroid, and the section modulus
+$Z = I/c_{max}$ with $c_{max}$ the farther fibre. The bending moment at a section $x$ is the sum of the moments of the forces on one side, $M(x) = \sum_i F_i\,(x - x_i)$, and the stress is $\sigma = |M|/Z$.
+The allowable is 12\,MPa (36\,MPa in the plane of the layers, factor 3). Before 14 December this section used 47\,MPa and a factor of 2 (23.5\,MPa).
+
+\subsection{Levers}
+
+Version A: the hand, $F_H = 27.56\N$ at $x_H$, bends the lever between the hand and the pivot: $M(x) = F_H(x - x_H)$.
+Version B: the lever bar runs inside the grip to the spring, so $M(x) = S_1(x - x_S)$ with $S_1 = 23.84\N$ at $x_S = -180.5$. The thinnest section is the neck behind the pivot boss ($x = -70$),
+deepened on 13 December from $Z = 51.7$ to 227.9\,mm$^3$.
+
+\begin{figure}[htbp]\centering\includegraphics[width=\textwidth]{fa/fig_lever_bending.pdf}\caption{Bending stress along the levers at the sections cut from the model.}\label{fig:levbend}\end{figure}
+
+\begin{table}[htbp]\centering
+\footnotesize
+\caption{Lever A, 72\,N on the card.}
+\begin{tabular}{rrrrrr}
+\toprule
+$x$ & $A$ (mm$^2$) & $I$ (mm$^4$) & $Z$ (mm$^3$) & $M$ (N mm) & $\sigma$ (MPa) \\
+\midrule
+$-$110 & 347.9 & 5{\,}496 & 785.1 & 1{\,}102 & 1.4 \\
+$-$96 & 378.9 & 7{\,}449 & 844.1 & 1{\,}488 & 1.8 \\
+$-$90 & 378.9 & 7{\,}449 & 844.1 & 1{\,}654 & 2.0 \\
+$-$80 & 272.8 & 11{\,}003 & 1{\,}000.3 & 1{\,}929 & 1.9 \\
+$-$76 & 272.8 & 11{\,}003 & 1{\,}000.3 & 2{\,}039 & 2.0 \\
+$-$74 & 179.8 & 3{\,}150 & 434.5 & 2{\,}094 & 4.8 \\
+$-$72 & 155.0 & 2{\,}018 & 322.9 & 2{\,}150 & 6.7 \\
+$-$70 & 130.2 & 1{\,}196 & 227.9 & 2{\,}205 & 9.7 \\
+$-$66 & 138.9 & 1{\,}452 & 259.2 & 2{\,}315 & 8.9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]\centering
+\footnotesize
+\caption{Lever B at the full give (83.6\,N on the card). An over-squeeze does not add to it: the extra goes from the grip into the fixed grip.}
+\begin{tabular}{rrrrrr}
+\toprule
+$x$ & $A$ (mm$^2$) & $I$ (mm$^4$) & $Z$ (mm$^3$) & $M$ (N mm) & $\sigma$ (MPa) \\
+\midrule
+$-$150 & 176.0 & 1{\,}775 & 322.7 & 727 & 2.3 \\
+$-$130 & 176.0 & 1{\,}775 & 322.7 & 1{\,}204 & 3.7 \\
+$-$110 & 176.0 & 1{\,}775 & 322.7 & 1{\,}681 & 5.2 \\
+$-$96 & 281.5 & 12{\,}087 & 1{\,}064.9 & 2{\,}015 & 1.9 \\
+$-$90 & 149.9 & 5{\,}263 & 347.0 & 2{\,}158 & 6.2 \\
+$-$80 & 349.7 & 23{\,}173 & 1{\,}643.5 & 2{\,}396 & 1.5 \\
+$-$76 & 349.7 & 23{\,}173 & 1{\,}643.5 & 2{\,}492 & 1.5 \\
+$-$74 & 179.8 & 3{\,}150 & 434.5 & 2{\,}539 & 5.8 \\
+$-$72 & 155.0 & 2{\,}018 & 322.9 & 2{\,}587 & 8.0 \\
+$-$70 & 130.2 & 1{\,}196 & 227.9 & 2{\,}635 & 11.6 \\
+$-$66 & 138.9 & 1{\,}452 & 259.2 & 2{\,}730 & 10.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Version A with the grip on its stop screw and a 150\,N squeeze: the stop's push $C = 89.3\N$ at $x = -183$ takes most of the hand's moment, so the largest stress
+stays at the neck, 8.4\,MPa (lower than in normal use).
+
+\subsection{Moving grip and hinge plates (B)}
+
+The grip carries the hand $F$, the spring $S_1$, the landing $C$ and the hinge $R_G$ (Fig.~\ref{fig:hinge}). The hinge plates are cantilevers from the grip's side walls ($x = -96$) to the pin:
+$M = R_G\,(x_P - (-96)) = 35\,R_G$. Both plates are in the cut: $A = 95.7\,$mm$^2$, $I = 2\times2.9\times16^3/12 = 2\,171\,$mm$^4$, $Z = 263.2\,$mm$^3$.
+At the full give in normal use (hand nearest the pivot) $R_G = 23.6\N$: $\sigma = 3.1\MPa$. The plates were made 14\,mm tall (from 8) for the over-squeeze:
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.82\textwidth]{fa/fig_hinge.pdf}\caption{Moving grip (B) landed on the fixed grip, 150\,N squeeze with the hand nearest the pivot: the worst case for the hinge plates (dashed).}\label{fig:hinge}\end{figure}
+
+\begin{table}[htbp]\centering
+\small
+\caption{Hinge plates and the grip's loop, 150\,N squeeze.}
+\begin{tabular}{rrrrr}
+\toprule
+hand at $x$ & $R_G$ (N) & $M$ at $x=-96$ (N mm) & $\sigma$ (MPa) & grip loop, worst (MPa) \\
+\midrule
+$-$121 & 77.4 & 2{\,}708 & 10.3 & 1.3 \\
+$-$150 & 42.9 & 1{\,}501 & 5.7 & 1.2 \\
+$-$171 & 17.9 & 627 & 2.4 & 0.6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Fixed grip and tower}
+
+The thumb pushes the fixed grip down, opposite the fingers (taken at the same $x$); the moving grip's landing (B) or the stop screw (A) pushes it up. The fixed grip is a cantilever from the tower:
+
+\begin{table}[htbp]\centering
+\footnotesize
+\caption{Fixed grip, worst section in each case. The thin sections are where the return-spring hole and the grip-stop insert cut it.}
+\begin{tabular}{llrrrr}
+\toprule
+ & case & worst $x$ & $M$ (N mm) & $Z$ (mm$^3$) & $\sigma$ (MPa) \\
+\midrule
+A & normal & $-$85 & $-$1{\,}791 & 426.6 & 4.2 \\
+A & squeeze & $-$85 & $-$996 & 426.6 & 2.3 \\
+B & normal & $-$85 & $-$2{\,}081 & 358.9 & 5.8 \\
+B & squeeze -121 & $-$114 & 2{\,}515 & 426.6 & 5.9 \\
+B & squeeze -150 & $-$85 & $-$1{\,}248 & 358.9 & 3.5 \\
+B & squeeze -171 & $-$85 & $-$1{\,}847 & 358.9 & 5.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Tower} The tower (the frame's column, $x$ $-70$ to $-52$) carries everything above it to the base. Above a cut at height $z$: the pivot pin pushes up with the lever's and the grip's loads,
+the thumb pushes down, and (B, landed) the grip pushes the fixed grip up. Summing them about the cut's centroid $x_g$, the squeeze terms cancel (the hand's squeeze closes on itself through the grips):
+\begin{equation} \sum F_z = F_c,\qquad M = F_c\,(x_P - x_g) + F_n\,r \end{equation}
+so $\sigma = F_c/A + |M|/Z$: worst at $z = 6$ (a nut pocket): A 2.45\,MPa ($M = 2\,472\Nmm$), B 2.85\,MPa ($M = 2\,872\Nmm$), in every squeeze case.
+
+\section{Linear guide and its screws}\label{sec:guide}
+
+The carriage block and front jaw move as one body on the MGN9H carriage (Fig.~\ref{fig:guide}). Along the rail ($z$) the link pin pushes down with $F_c$ and the card pushes up with $F_c$: a couple, which the carriage
+must hold as moments. The rail is screwed to the tower's face (normal $x$), so moments about $y$ are pitch ($M_P$), about $x$ yaw ($M_Y$), about the rail's axis $z$ roll ($M_R$).
+\begin{align} M_P &= F_c\,(x_J - x_L) = 83.6\times91 = 7\,612\Nmm = 7.61\Nm \\
+M_Y &= F_c\,(y_H - y_J) = 83.6\times7.6 = 0.636\Nm\quad(\text{before the handles moved up: }0.134\Nm) \\
+M_R &= F_x\,(y_H - y_{rail}) = 16.0\times6.0 = 0.096\Nm \end{align}
+with $F_x = F_c\tan\theta$ the slot's sideways push, largest at the open end (16.0\,N). The usual combined check against the static ratings:
+\begin{equation} \frac{M_P}{M_{P0}} + \frac{M_Y}{M_{Y0}} + \frac{M_R}{M_{R0}} + \frac{F_x}{C_0} = 0.409 + 0.034 + 0.0054 + 0.0041 = 0.452 \end{equation}
+a static factor of 2.2 for B (2.6 for A). The 6\,mm move of the handles added 2.7\,\% of the yaw rating.
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.95\textwidth]{fa/fig_guide.pdf}\caption{Loads on the carriage block and jaw. Side view: the card and the link pin, 91\,mm apart, make the pitch moment. End view: the link pin is 7.6\,mm above the card in $y$, the yaw arm.}\label{fig:guide}\end{figure}
+
+\paragraph{Carriage screws} The block is held to the carriage by four M3 $\times$ 30 screws in two rows 16\,mm apart in $z$. Taking the pitch moment as tension in one row only (the block's
+contact on the carriage helps, so this is conservative): $T = M_P/(2\times16) = 238\N$ per screw, against the M3 A2-70 proof load $5.03\times450 = 2\,264\N$.
+\paragraph{Rail screws} The same moment reaches the frame through the rail's two M3 screws, 40\,mm apart, in heat-set inserts: $T = M_P/40 = 190\N$, against about 1{\,}300\,N to pull an M3 insert out.
+
+\section{Jaws and their screws}\label{sec:jaws}
+
+Both jaws are 3/16 $\times$ 1\,in (4.7625 $\times$ 25.4\,mm) annealed 304 bar: with the 19.7\,mm board gap measured on 14 December
+(less 1.0\,mm for the neighbour's solder stubs) the thicker bar fits. The front jaw is screwed under the carriage block (three M4 $\times$ 12 into inserts) and is free from the block's end ($x = -11$) to the card;
+nothing is milled: the full 4.76\,mm bar goes between the boards (the open jaw clears the next board's assumed 1.0\,mm solder stubs).
+The back jaw is full thickness, clamped under the frame base, and free from the base's front edge ($x = -12.5$) to the anvil (Fig.~\ref{fig:jaws}). Each is a cantilever with the card force at the connector's middle:
+\begin{equation} M(x) = F_c\,(x_J - x),\qquad \sigma(x) = \frac{M(x)}{Z(x)},\qquad \delta_J = \int \frac{M(x)\,(x_J - x)}{E\,I(x)}\,dx \end{equation}
+with $Z(x)$, $I(x)$ cut from the parts every 0.5--1\,mm (the full bar has $Z = 96.0\,$mm$^3$, $I = 228.6\,$mm$^4$).
+
+\begin{figure}[htbp]\centering\includegraphics[width=\textwidth]{fa/fig_jaws.pdf}\caption{The jaws and the bending stress along them. Top: the front jaw (under the carriage block) and the back jaw (under the board). Bottom: stress from the sections cut from the parts.}\label{fig:jaws}\end{figure}
+
+\paragraph{The front jaw's critical section} The front jaw is a plain bar, full thickness to its tip: the section is the same everywhere, so the largest stress is where the moment is largest, at the block's end. There is no step and no stress concentration ($K_t = 1$):
+
+\begin{table}[htbp]\centering
+\footnotesize
+\caption{Front jaw, critical sections. Factor on the 205\,MPa minimum yield of annealed 304; the rule asks for 3.}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+section & $F_c$ (N) & $x$ & $t$ (mm) & $M$ (N mm) & $Z$ (mm$^3$) & $\sigma_{nom}$ (MPa) & $\sigma$ (MPa) & factor \\
+\midrule
+block end, B & 83.6 & $-$11.0 & 4.76 & 6{\,}273 & 96.0 & 65.3 & 65.3 & 3.14 \\
+block end, A & 72.0 & $-$11.0 & 4.76 & 5{\,}400 & 96.0 & 56.2 & 56.2 & 3.65 \\
+block end, pull-off & 40.0 & $-$11.0 & 4.76 & 3{\,}000 & 96.0 & 31.2 & 31.2 & 6.56 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]\centering
+\footnotesize
+\caption{Jaw bars along their length, nominal stresses (no $K_t$). The sag is taken up by the push pads and does not move the card: the back jaw and the hook bear on it directly.}
+\begin{tabular}{lrrrrrr}
+\toprule
+jaw, load & worst $x$ & $M$ (N mm) & $Z$ (mm$^3$) & $\sigma$ (MPa) & factor on 205 MPa & sag at J (mm) \\
+\midrule
+front, push 72 N (A) & $-$10.9 & 5{\,}396 & 96.0 & 56 & 3.65 & 0.23 \\
+front, push 83.6 N (B) & $-$10.9 & 6{\,}269 & 96.0 & 65 & 3.14 & 0.27 \\
+front, pull-off 40 N & $-$10.9 & 2{\,}998 & 96.0 & 31 & 6.57 & 0.13 \\
+back, push 72 N (A) & $-$12.5 & 5{\,}555 & 96.0 & 58 & 3.54 & 0.25 \\
+back, push 83.6 N (B) & $-$12.5 & 6{\,}453 & 96.0 & 67 & 3.05 & 0.29 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Jaw screws} The front jaw tips about the block's front face; the three M4 screws behind it (at $-$36.5, $-$24.8, $-$16.8) pull it back, in proportion to their distance $d_i$ from the face:
+\begin{equation} T_i = \frac{M\,d_i}{\sum d_j^2},\quad M = F_c\,(x_J - x_{face}) = 83.6\times75 = 6\,273\Nmm,\quad d = 25.5, 13.8, 5.8\mm \end{equation}
+$T = 183, 99, 42\N$, against about 2{\,}700\,N to pull an M4 insert out of PETG (factor 14.8).
+\paragraph{Back-jaw clamp screws} The back jaw is under the frame base, which can only push it down; the board pushes it down at $K$. It is held by the three M4 clamp screws pulling it up, and turns about its rear end
+($x_r = -70$) bearing on the base: $M = F_c(x_K - x_r) = 11\,263\Nmm$, $d = 8.0, 34.0, 46.5\mm$, so $T = 27, 113, 155\N$ in the M4 $\times$ 30 (rear) and M4 $\times$ 18 (front two) screws. M4 A2-70 proof load: 3{\,}951\,N (factor 26).
+
+\section{Foot rail (pulling a card off)}\label{sec:foot}
+
+To pull a card off, the front jaw lifts it and the board must be held down. The foot rail does that (Fig.~\ref{fig:foot}): the board pushes up on its flange, which lies on the board beside the connector,
+with the whole pull-off force, and the rail carries it back past the board's edge to the tool. That is a cantilever about 64\,mm long, and between the boards there is little room for its depth:
+the front jaw passes 1\,mm above the old rail's leg (factor 0.37 at the pull-off, 13 December design).
+\paragraph{The 15 December design} The model has a strip with nothing in it on the SCROD side of the jaws, from the jaws' edge ($y$ = 14.3) to the SCROD board (17.1), all the way up to the next board;
+the motherboard is bare there (checked on the crate). The rail's wall now stands in that strip, 14.8 to 16.39, from the board up to $z$ = 17.8 (0.9\,mm under the next board's stubs):
+17.5\,mm deep instead of 7.2. In front of the board's edge, where there is no board yet, the wall reaches down past the board plane as a tab ($x$ -36.5 to -8.5),
+bolted to the SCROD-side edge of the steel back jaw by two M3 button-head screws (an M3 washer fills the 0.5\,mm between them). So the wall carries the moment into the back jaw itself,
+which is clamped to the frame by the three M4 screws; nothing has to cross flat sheet sideways (the first try, with the wall held only through the old flat tail, had 490\,MPa there).
+The flange is bent off the wall only beside the connector ($x \ge$ 44.0): its bend relief then sits where the moment is small. Still one 90\textdegree{} bend in 1/16\,in sheet.
+
+\begin{figure}[htbp]\centering\includegraphics[width=\textwidth]{fa/fig_foot.pdf}\caption{Foot rail in the pull-off: 40\,N spread over the connector, carried by the wall to the tab, bolted to the back jaw.}\label{fig:foot}\end{figure}
+
+\paragraph{Beam check} At the board's edge the section is the wall alone: $M = F_{pull}(x_J - x) = 40\times64.0 = 2\,560\Nmm$, $I = 709\,$mm$^4$, $Z = 81.0\,$mm$^3$, $\sigma = 31.6\MPa$ nominal.
+\paragraph{Finite elements} The rail solid from the model, quadratic tetrahedra (mesh 0.75\,mm, 16{\,}474 nodes), linear elastic, 40\,N on the flange's underside over the connector.
+The tab is held where the washers clamp it (all three directions) and at the walls of its two holes ($x$, $z$). Stresses are read more than 1.2\,mm away from these held nodes
+(a clamp edge is a singularity in a linear model). A mesh of 1.0\,mm gave the same peaks within 2\,\%.
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.92\textwidth]{fa/fig_fea_contact.pdf}\caption{Foot rail, 15 December design: von Mises stress at the pull-off.}\label{fig:feac}\end{figure}
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.92\textwidth]{fa/fig_fea_compare.pdf}\caption{The 13 December rail (left, held in the frame's slot) and the 15 December rail (right, bolted to the back jaw), same load and colour scale.}\label{fig:feacomp}\end{figure}
+
+\begin{table}[htbp]\centering
+\small
+\caption{Finite-element peaks at 40\,N and the factors on the minimum yield (517 and 205\,MPa). Tip lift 0.11\,mm.}
+\begin{tabular}{llrrr}
+\toprule
+region & at ($x, y, z$) & $\sigma_{vM}$ (MPa) & 4130 normalized & 304 annealed \\
+\midrule
+tab, front corner (R4.5) & ($-$5.9, 14.8, $-$0.5) & 114 & 4.53 & 1.79 \\
+wall's rear corner over the tab (R2) & ($-$25.1, 16.4, 2.0) & 110 & 4.69 & 1.86 \\
+flange: bend relief and bend & (44.0, 14.7, 2.7) & 101 & 5.14 & 2.04 \\
+wall at the board's edge & ($-$3.9, 14.8, 1.4) & 72 & 7.17 & 2.84 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Material} The peaks sit at the corners the shape needs: the tab's front edge slopes down from 2\,mm in front of the board's edge (in the deep position), and the wall's rear edge meets the tab with an R3 round 2\,mm under the latch slide's ear.
+The wall cannot be thicker than about 2\,mm (the SCROD board beside it), so the stress cannot come down much further by geometry. In 4130 steel sheet, normalized (AMS 6345, minimum yield 517\,MPa;
+Aircraft Spruce sells 6 $\times$ 12\,in pieces, enough for four rails) the factor is 4.53; a supplier may substitute annealed 4130 (about 360\,MPa), which still gives 3.15.
+In annealed 304 sheet it would be 1.79. Yield in normalized 4130 would start at a pull-off of 181\,N. 4130 rusts: the rail is cold-blued or oiled (no paint on the flange's underside, which lies on the board).
+
+\section{Screws and heat-set inserts}\label{sec:screws}
+
+Every screw's engagement and the plastic around every insert, as the model prints them in its two logs (\texttt{log.txt} for A, \texttt{log\_limiter.txt} for B). The insert walls are checked against CNC Kitchen's recommended minimums for heat-set inserts in printed parts.
+
+\begin{table}[htbp]\centering
+\footnotesize
+\caption{Version A: heat-set inserts (mm).}
+\begin{tabular}{llrrrrr}
+\toprule
+part & insert & size & hole d & depth & wall & minimum \\
+\midrule
+Frame + fixed grip & rail insert z=7.3 & M3 & 4.0 & 6.7 & 2.63 & 1.6 \\
+Frame + fixed grip & rail insert z=47.3 & M3 & 4.0 & 6.7 & 2.70 & 1.6 \\
+Frame + fixed grip & grip-stop insert & M4 & 5.6 & 9.1 & 3.00 (>= 3.0) & 2.1 \\
+Carriage block & jaw insert x=-36.5 & M4 & 5.6 & 9.1 & 2.70 & 2.1 \\
+Carriage block & jaw insert x=-24.8 & M4 & 5.6 & 9.1 & 2.40 & 2.1 \\
+Carriage block & jaw insert x=-16.8 & M4 & 5.6 & 9.1 & 2.17 & 2.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]\centering
+\scriptsize
+\caption{Version A: screws.}
+\begin{tabular}{p{2.4cm}p{2.3cm}p{3.6cm}p{3.6cm}p{2.3cm}}
+\toprule
+screw & type & clamps (mm) & thread engagement & margin \\
+\midrule
+clamp x=-62 & M4x30 ISO 10642 & back jaw + frame + foot sheet + tower = 25.4 (to the nut face) & nut 3.2 full, 1.50 mm of thread out of the nut (need >= 1.05) & - \\
+clamp x=-36 & M4x18 ISO 10642 & back jaw + frame + foot sheet = 12.8 (to the nut face) & nut 3.2 full, 2.15 mm of thread out of the nut (need >= 1.05) & - \\
+clamp x=-23.5 & M4x18 ISO 10642 & back jaw + frame + foot sheet = 12.8 (to the nut face) & nut 3.2 full, 2.15 mm of thread out of the nut (need >= 1.05) & - \\
+grip stop & M4x16 ISO 4026 & set screw, tip 6.0 below the fixed grip (on the moving grip when the card is fully on) & 8.10 in the M4x8.1 insert (1.5 d = 6.0) & top 3.00 below the grip's top face (hex key from above) \\
+jaw screws (3) & M4x12 ISO 10642 & front jaw 4.763 & 7.44 in the M4x8.1 insert (8.1 long) & 1.66 to hole bottom \\
+rail screws (2) & M3x8 ISO 4762 & rail floor 3.0 (head in 3.5 counterbore) & 5.00 in the M3x5.7 insert & 1.70 to hole bottom \\
+foot rail tab (2) & M3x8 ISO 7380-1 & tab 1.59 + washer 0.5 = 2.09 & 5.91 in the tapped edge of the back jaw (hole 6.5 deep) & 0.59 to the hole bottom \\
+carriage screws (4) & M3x30 ISO 4762 & carriage block 27.3 & 2.70 in the MGN9H thread (3.0 deep) & 0.30 to the 3.0 mm limit \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]\centering
+\footnotesize
+\caption{Version B: heat-set inserts (mm).}
+\begin{tabular}{llrrrrr}
+\toprule
+part & insert & size & hole d & depth & wall & minimum \\
+\midrule
+Frame + fixed grip & rail insert z=7.3 & M3 & 4.0 & 6.7 & 2.63 & 1.6 \\
+Frame + fixed grip & rail insert z=47.3 & M3 & 4.0 & 6.7 & 2.70 & 1.6 \\
+Carriage block & jaw insert x=-36.5 & M4 & 5.6 & 9.1 & 2.70 & 2.1 \\
+Carriage block & jaw insert x=-24.8 & M4 & 5.6 & 9.1 & 2.40 & 2.1 \\
+Carriage block & jaw insert x=-16.8 & M4 & 5.6 & 9.1 & 2.17 & 2.1 \\
+Moving grip with finger loop & limiter set-screw insert & M3 & 4.0 & 5.7 & 2.87 & 1.6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]\centering
+\scriptsize
+\caption{Version B: screws.}
+\begin{tabular}{p{2.4cm}p{2.3cm}p{3.6cm}p{3.6cm}p{2.3cm}}
+\toprule
+screw & type & clamps (mm) & thread engagement & margin \\
+\midrule
+clamp x=-62 & M4x30 ISO 10642 & back jaw + frame + foot sheet + tower = 25.4 (to the nut face) & nut 3.2 full, 1.50 mm of thread out of the nut (need >= 1.05) & - \\
+clamp x=-36 & M4x18 ISO 10642 & back jaw + frame + foot sheet = 12.8 (to the nut face) & nut 3.2 full, 2.15 mm of thread out of the nut (need >= 1.05) & - \\
+clamp x=-23.5 & M4x18 ISO 10642 & back jaw + frame + foot sheet = 12.8 (to the nut face) & nut 3.2 full, 2.15 mm of thread out of the nut (need >= 1.05) & - \\
+jaw screws (3) & M4x12 ISO 10642 & front jaw 4.763 & 7.44 in the M4x8.1 insert (8.1 long) & 1.66 to hole bottom \\
+rail screws (2) & M3x8 ISO 4762 & rail floor 3.0 (head in 3.5 counterbore) & 5.00 in the M3x5.7 insert & 1.70 to hole bottom \\
+foot rail tab (2) & M3x8 ISO 7380-1 & tab 1.59 + washer 0.5 = 2.09 & 5.91 in the tapped edge of the back jaw (hole 6.5 deep) & 0.59 to the hole bottom \\
+carriage screws (4) & M3x30 ISO 4762 & carriage block 27.3 & 2.70 in the MGN9H thread (3.0 deep) & 0.30 to the 3.0 mm limit \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Interference checks}
+
+The model checks every pair of parts for overlap in the working position, the deep position (latch pulled, card on the board) and, in version B, with the grip fully given; both 3D pages and the assembly paths are checked the same way. The build this document came from:
+
+\begin{verbatim}
+INTERFERENCES (working position, card in the tool): 0
+INTERFERENCES (deep position, latch pulled, card on the board): 0
+INTERFERENCES (working position, card in the tool): 0
+INTERFERENCES (deep position, latch pulled, card on the board): 0
+INTERFERENCES (limiter given 1.5 mm, grip on the fixed grip): 0
+\end{verbatim}
+
+\input{fa_extra_section}
+
+\section*{References}
+\small\raggedright
+\begin{enumerate}[label={[\arabic*]}]
+\item Polymaker PolyMax PETG-ESD TDS V5.4 (tensile strength $X$--$Y$ 36.1\,MPa, $Z$ 20.7\,MPa): the values used. For comparison: 3DXTech 3DXSTAT ESD-PETG TDS rev 2.1 (46\,MPa); Prusament PETG (47\,MPa horizontal), used before 14 December.
+\item Aircraft Spruce, 4130 steel sheet 6 $\times$ 12 $\times$ 0.063\,in, normalized, part 03-23400; AMS 6345 minimum properties (normalized, 0.062--0.125\,in: yield 75\,ksi) as listed by Aircraft Materials. \url{https://www.aircraftspruce.com/catalog/pnpages/03-23400.php}, \url{https://aircraftmaterials.com/data/alstst/4130.html}
+\item 3D People, Threaded Inserts White Paper V1 (average pull strength over PA12, Onyx, PLA, PETG).
+\item MGN9H static ratings: LILY datasheet ($M_R$ 17.91, $M_P = M_Y$ 21.47\,N\,m, $C_0$ 3.93\,kN) and a second listing ($M_R$ 19.6, $M_P = M_Y$ 18.62\,N\,m, $C_0$ 4.02\,kN); the lower value of each is used.
+\item Acxess Spring catalogue pages: return spring PC030-375-8500-SST, \url{https://www.acxesspring.com/pc030-375-8500-sst-1440-c-n-in.html};
+latch spring PC015-125-18000-MW, \url{https://www.acxesspring.com/pc015-125-18000-mw-1000-c-n-in.html};
+limiter spring PC038-360-9000-MW, \url{https://www.acxesspring.com/pc038-360-9000-mw-1380-c-n-in.html}.
+\end{enumerate}
+\end{document}

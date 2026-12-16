@@ -11,3 +11,7 @@ _autosave-*
 
 # untrimmed intermediate renders
 *_untrimmed.png
+
+# Python caches (installation tool source)
+__pycache__/
+*.pyc

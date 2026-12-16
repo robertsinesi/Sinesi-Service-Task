@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>SRAM tool: assembly</title>
+<meta name="claude:search" content="Step-by-step 3D assembly guide for a hand tool that installs small circuit cards in an electronics crate. An exploded view with a slider, ten assembly steps with labelled parts and fasteners, and a parts list. Drag to turn the model, scroll to zoom, arrow keys to step.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--ink:#1d2733;--mute:#5d6b7a;--line:#d9dfe5;--acc:#024731;--gold:#a8891f;--bg:#f4f6f7;--red:#c62828}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:Inter,system-ui,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg);overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#top{position:fixed;left:0;right:0;top:0;display:flex;gap:6px;padding:12px 16px;flex-wrap:wrap;align-items:center;pointer-events:none}
+.chip{pointer-events:auto;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:7px 12px;font:600 13px/1 inherit;cursor:pointer}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.chip.alt{margin-left:auto;border-color:var(--gold);color:#6b5a10}
+#card{position:fixed;left:16px;bottom:16px;width:min(470px,calc(100% - 32px));background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px 14px;box-shadow:0 6px 24px rgba(20,30,40,.10)}
+#ch{font:600 12px/1 inherit;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin:0 0 6px}
+#ti{font:700 21px/1.2 inherit;margin:0 0 8px;color:var(--acc);text-wrap:balance}
+#tx{font:400 15px/1.5 inherit;margin:0;color:var(--ink)}
+#hw{margin:9px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+#hw li{font:600 12.5px/1 inherit;background:#eef2f6;border:1px solid var(--line);border-radius:6px;padding:5px 8px;color:#27405f}
+#nav{display:flex;align-items:center;gap:10px;margin-top:12px}
+#nav button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 14px;font:600 14px/1 inherit;cursor:pointer;color:var(--ink)}
+#nav button.p{background:var(--acc);color:#fff;border-color:var(--acc)}
+#nav button:disabled{opacity:.4;cursor:default}
+#ct{margin-left:auto;color:var(--mute);font:500 13px/1 inherit;font-variant-numeric:tabular-nums}
+#sl{display:none;align-items:center;gap:10px;margin-top:12px;font:500 13px/1 inherit;color:var(--mute)}
+#sl input{flex:1;accent-color:var(--acc)}
+#hint{position:fixed;right:14px;bottom:12px;color:var(--mute);font:500 12px/1 inherit}
+#ov{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.lb{position:fixed;transform:translate(-50%,-50%);background:#fff;border:1.5px solid var(--acc);color:var(--acc);border-radius:7px;padding:4px 9px;font:600 13px/1.25 inherit;white-space:nowrap;pointer-events:none;text-align:center;box-shadow:0 2px 8px rgba(20,30,40,.10)}
+.lb.h{border-color:#27405f;color:#27405f}
+#bom{position:fixed;inset:0;background:rgba(244,246,247,.97);display:none;overflow:auto;padding:64px 24px 24px}
+#bom.on{display:block}
+#bom h2{font:700 22px/1.2 inherit;color:var(--acc);margin:0 0 4px}
+#bom p{margin:0 0 14px;color:var(--mute);font:400 14px/1.45 inherit;max-width:900px}
+#bom table{border-collapse:collapse;width:min(900px,100%);background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+#bom th,#bom td{text-align:left;padding:7px 12px;font:400 14px/1.35 inherit;border-bottom:1px solid #edf0f3;vertical-align:top}
+#bom th{font-weight:700;background:#eef2f0;color:var(--acc)}
+#bom td.q{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;width:52px}
+#bom tr.g td{background:#f7f8f9;font-weight:700;color:#27405f}
+#bom .sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:8px;vertical-align:-1px;border:1px solid rgba(0,0,0,.25)}
+body.shot .lb{font-size:22px;padding:6px 13px;border-width:2px;border-radius:9px}
+body.shot #top,body.shot #hint,body.shot #nav,body.shot #sl{display:none}
+body.shot #card{left:22px;bottom:22px;width:560px;box-shadow:none;border-width:1.5px}
+body.shot #ti{font-size:27px}body.shot #tx{font-size:19px}body.shot #ch{font-size:15px}body.shot #hw li{font-size:16px}
+body.shot.nocard #card{display:none}
+body.shot #bom{padding:26px 30px;background:#fff}body.shot #bom th,body.shot #bom td{font-size:16px;padding:6px 12px}body.shot #bom h2{font-size:26px}body.shot #bom p{font-size:16px}
+</style></head><body>
+<canvas id="c"></canvas>
+<svg id="ov"></svg><div id="labs"></div>
+<div id="top"></div>
+<div id="card"><p id="ch"></p><h1 id="ti"></h1><div id="tx"></div><ul id="hw"></ul>
+<div id="sl"><span>Together</span><input id="ex" type="range" min="0" max="100" value="100"><span>Apart</span></div>
+<div id="nav"><button id="pv">Back</button><button id="nx" class="p">Next</button><button id="rp">Replay</button><span id="ct"></span></div></div>
+<div id="bom"></div>
+<div id="hint">Drag to turn, scroll to zoom, arrow keys to step</div>
+<script>/*THREE*/</script>
+<script>
+const S=/*SCENE*/;
+const q=new URLSearchParams(location.search),SHOT=q.has("shot"),ZM=q.has("z")?+q.get("z"):1;
+if(SHOT){document.body.classList.add("shot");if(q.has("nocard"))document.body.classList.add("nocard");}
+/*MOTION*/
+const cv=document.getElementById("c");
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});R.setClearColor(SHOT?0xffffff:0xf4f6f7,1);
+const scene=new THREE.Scene();scene.add(new THREE.HemisphereLight(0xffffff,0x77808c,1.0));
+[[-200,-300,260,.5],[200,200,-200,.3],[-120,-120,-320,.4],[160,-320,140,.45]].forEach(a=>{const d=new THREE.DirectionalLight(0xffffff,a[3]);d.position.set(a[0],a[1],a[2]);scene.add(d);});
+const cam=new THREE.PerspectiveCamera(28,1,5,6000);cam.up.set(0,0,1);
+const is=(n,k)=>n.indexOf(k)===0,VAR=S.variant||"plain",VN=VAR==="limiter"?"Version B (force limiter)":"Version A (no force limiter)";document.title="SRAM tool assembly: "+VN;
+const items=[],GREY=new THREE.Color(0xc9ced4);
+S.parts.forEach(p=>{const g=SRAMW.geometry(p);
+  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:p.color,flatShading:true,roughness:.8,metalness:.08,side:THREE.DoubleSide,transparent:true}));m.matrixAutoUpdate=false;
+  const e=new THREE.LineSegments(SRAMW.edges(p,g),new THREE.LineBasicMaterial({color:0x10151c,transparent:true}));m.add(e);scene.add(m);
+  const lg=new THREE.BufferGeometry();lg.setAttribute("position",new THREE.Float32BufferAttribute(new Array(30).fill(0),3));
+  const ln=new THREE.Line(lg,new THREE.LineDashedMaterial({color:0x024731,dashSize:3,gapSize:2,transparent:true}));ln.visible=false;scene.add(ln);
+  items.push(Object.assign({m:m,e:e,ln:ln,col:new THREE.Color(p.color),op:0},p));});
+// ---------------------------------------------------------------- steps
+const MAIN=[70,-470,200,-45,0,22];
+const STEPS=[
+ {ch:"All parts",ti:"The tool, pulled apart",tx:"Every part of the tool, laid out apart. Blue screws and nuts and gold threaded inserts are the proposed fasteners. In the steps that follow, every part moves along a path that was checked in the 3D model: no part passes through another.",
+  cam:[150,-790,330,8,0,34],hw:S.counts,
+  lab:[{p:"Frame +",a:[-150,-5,70],t:"frame with fixed grip",d:[-70,-60]},{p:"Lever +",a:[-140,-5,50],t:"lever",d:[-110,30]},{p:"Front jaw",a:[70,-11,10],t:"front jaw",d:[70,-70]},{p:"Far hook",a:[87,-10,6],t:"hook",d:[70,-20]},{p:"Push pads",a:[80,-11,8.2],t:"pads",d:[130,-25]},{p:"Back jaw",a:[60,-11,-8],t:"back jaw",d:[90,60]},{p:"Anvil pad",a:[80,-7,-3.8],t:"anvil pads",d:[120,10]},{p:"Foot rail",a:[80,4,1],t:"foot rail",d:[150,30]},{p:"Carriage block",a:[-27,-11,40],t:"carriage block",d:[-110,-40]},{p:"Linear rail",a:[-48,-3,45],t:"rail",d:[-10,-110]},{p:"Rail carriage",a:[-45,-8.4,40],t:"carriage",d:[40,-90]},{p:"Latch slide",a:[5,3,6.5],t:"latch slide",d:[90,-30]},{p:"Latch guide",a:[5,1.6,5],t:"latch guide",d:[150,-10]},{p:"Latch rod",a:[-96,10.2,6.6],t:"latch rod and knob",d:[-70,90]},{p:"Travel stop",a:[-183,7.6,70],t:"grip stop screw",d:[-90,-100]}]},
+ {ch:"1",ti:"Frame: inserts and a nut",tx:"Heat-set two M3 inserts into the front of the tower (for the rail) and, in version A, one M4 × 8.1 insert into the underside of the fixed grip near its end (for the grip stop screw). Slide an M4 nut into the slot in the side of the tower.",B:{ti:"Frame: two inserts and a nut",tx:"Heat-set two M3 inserts into the front of the tower (for the rail). Slide an M4 nut into the slot in the side of the tower. (Version B has no grip stop.)",hw:["2 × M3 insert","1 × M4 nut"],lab:[{p:"M3 threaded inserts",a:[-54.7,1.6,47],t:"M3 inserts for the rail",d:[110,-60],h:1},{p:"M4 nut in",a:[-62,-4,12],t:"M4 nut into the side slot",d:[-60,120],h:1},{p:"Frame +",a:[-61,-11,30],t:"tower",d:[-150,-10]},{p:"Frame +",a:[-35,-11,-3],t:"base",d:[-30,120]},{p:"Deep stop",a:[-7,2.7,-3],t:"deep stop",d:[110,90]}]},
+  cam:[-20,-330,190,-105,0,30],hw:["2 × M3 insert","1 × M4 × 8.1 insert","1 × M4 nut"],
+  lab:[{p:"M3 threaded inserts",a:[-54.7,1.6,47],t:"M3 inserts for the rail",d:[110,-60],h:1},{p:"M4 threaded insert, stop",a:[-183,7.6,61],t:"M4 × 8.1 insert, from below",d:[-150,-90],h:1},{p:"M4 nut in",a:[-62,-4,12],t:"M4 nut into the side slot",d:[-60,120],h:1},{p:"Frame +",a:[-61,-11,30],t:"tower",d:[-150,-10]},{p:"Frame +",a:[-35,-11,-3],t:"base",d:[-30,120]},{p:"Deep stop",a:[-7,2.7,-3],t:"deep stop",d:[110,90]}]},
+ {ch:"2",ti:"Rail and carriage",tx:"Set the rail, with its carriage on it, against the tower. Slide the carriage up and put in the lower M3 × 8 screw, then slide it down and put in the upper one; do not take the carriage off the rail.",
+  cam:[150,-250,120,-40,0,28],hw:["2 × M3 × 8 cap screw"],
+  lab:[{p:"Linear rail",a:[-48.7,6,50],t:"rail (MGN9, 50 mm)",d:[30,-120]},{p:"Rail carriage",a:[-45,-8.4,26],t:"carriage (MGN9H)",d:[150,40]},{p:"M3 x 8",a:[-47.5,1.6,47],t:"two M3 × 8 screws",d:[140,-60],h:1}]},
+ {ch:"3",ti:"Back jaw, two nuts, three clamp screws",tx:"Glue the two anvil pads onto the back jaw first. Set two M4 nuts on the frame base, from above, flats facing front and back (they stay clear of the carriage). Then three M4 flat-head screws come up from behind and sit flush in the back jaw: the long one into the nut in the tower, the two short ones into these nuts. They clamp the back jaw and the frame together.",
+  cam:[150,-440,-200,5,0,-22],hw:["1 × M4 × 30 flat head","2 × M4 × 18 flat head","2 × M4 nut"],
+  lab:[{p:"Back jaw",a:[30,-11,-7.7],t:"back jaw (stainless bar)",d:[110,90]},{p:"Anvil pad",a:[65,-7,-3.8],t:"anvil pads, glued on",d:[130,-30]},{p:"M4 flat-head",a:[-18,-4,-5],t:"three M4 flat-head screws",d:[170,30],h:1},{p:"M4 nuts",a:[-36,-4,3.4],t:"two M4 nuts on the frame base",d:[-170,30],h:1}]},
+ {ch:"4",ti:"Bolt the foot rail to the back jaw",tx:"The foot rail comes in from the SCROD side: its flange slides in under where the jaws will be, its wall stands beside them, and its tab hangs down beside the back jaw. Put an M3 washer between the tab and the back jaw's edge at each hole, then two M3 × 8 button-head screws go through the tab and the washers into the tapped holes in the edge of the back jaw.",
+  cam:[90,380,60,-10,12,0],hw:["2 × M3 × 8 button head","2 × M3 washer"],
+  lab:[{p:"Foot rail",a:[-19,16.4,-6],t:"tab, bolted to the back jaw's edge",d:[-270,130]},{p:"Foot rail",a:[40,16.4,14],t:"wall (4130 steel sheet)",d:[80,-90]},{p:"Foot rail",a:[64,10,1.9],t:"flange: presses the board beside the connector",d:[120,40]},{p:"M3 button-head",a:[-11.5,18,-8.5],t:"two M3 × 8 button-head screws",d:[150,150],h:1}]},
+ {ch:"5",ti:"Build the jaw on the bench",tx:"The hook is brazed or spot-welded to the tip of the front jaw first (a shop job: there is no room for screws). Three M4 inserts go into the carriage block, and three M4 × 12 flat-head screws from below fix the jaw to it. The pad strip is slid in under the lip of the hook and glued. Last, the latch slide and its spring are laid into the guide, and the guide is glued under the jaw.",
+  cam:[230,-400,-90,78,0,6],solo:[5],hw:["3 × M4 insert","3 × M4 × 12 flat head"],
+  lab:[{p:"Front jaw",a:[40,-11,10],t:"front jaw (stainless bar)",d:[60,-130]},{p:"Far hook",a:[87,-10,6],t:"hook, brazed on",d:[90,-70]},{p:"Push pads",a:[60,-11,8.2],t:"pads, glued on",d:[150,40]},{p:"Latch guide",a:[2,1.6,5],t:"guide, glued on",d:[150,60]},{p:"Latch slide",a:[8,3,6.5],t:"latch slide",d:[170,10]},{p:"Latch spring",a:[-30,7,6.0],t:"spring",d:[-150,-10]},{p:"Carriage block",a:[-27,-11,40],t:"carriage block",d:[-140,-50]},{p:"Jaw screws",a:[-36.5,1.6,12],t:"three M4 × 12 screws",d:[-160,10],h:1},{p:"M4 threaded inserts, jaw",a:[-36.5,1.6,14.7],t:"three M4 inserts",d:[-160,20],h:1}]},
+ {ch:"6",ti:"Jaw onto the carriage",B:{tx:"Lower the finished jaw straight down onto the frame until the block rests against the carriage. Then four M3 × 30 screws go through the whole carriage block, into the carriage. Their heads sink into the front face of the block.",hw:["4 × M3 × 30 cap screw"],lab:[{p:"M3 x 30",a:[-13.5,-5.9,34],t:"four M3 × 30 screws",d:[-60,-120],h:1},{p:"Carriage block",a:[-27,-11,40],t:"carriage block with the jaw",d:[-30,-150]},{p:"Rail carriage",a:[-45,-8.4,26],t:"carriage",d:[-150,60]}]},tx:"Lower the finished jaw straight down onto the frame until the block rests against the carriage. Then four M3 × 30 screws go through the whole carriage block, into the carriage. Their heads sink into the front face of the block.",
+  cam:[230,-470,230,12,0,30],hw:["4 × M3 × 30 cap screw"],
+  lab:[{p:"M3 x 30",a:[-13.5,-5.9,34],t:"four M3 × 30 screws",d:[-60,-120],h:1},{p:"Carriage block",a:[-27,-11,40],t:"carriage block with the jaw",d:[-30,-150]},{p:"Rail carriage",a:[-45,-8.4,26],t:"carriage",d:[-150,60]}]},
+ {only:"limiter",ch:"7",ti:"Lever and grip on the bench",tx:"Heat-set the M3 insert into the underside of the finger loop's back wall, 2 mm up its 6.5 mm hole, and turn the M3 × 16 set screw in from below (1.5 mm key) until its end is level with the insert. Drop the printed spring seat (the 9.2 mm disc), then the limiter spring (Acxess Spring PC038-360-9000-MW), into the bore from above. Bring the grip up over the lever bar (spring into the pocket under the bar, hinge plates either side of the pivot boss), push it up against the spring (about 21 N) until its arc lines up with the hole in the bar, and press in the 4 mm × 24 pin. The set screw sets the limit on the finished tool: the grip must give at 7.3 kg on a kitchen scale (72 N at the card; one turn = about 3.9 N).",
+  cam:[-400,-560,-10,-200,0,-22],solo:[7],hw:["1 × M3 insert","1 × M3 × 16 set screw","1 × printed spring seat","1 × limiter spring","1 × 4 mm × 24 pin"],
+  lab:[{p:"Limiter spring",a:[-180.5,7.6,40],t:"limiter spring, into the bore from above",d:[-60,-120],h:1},{p:"M3 threaded insert, limiter",a:[-180.5,7.6,16],t:"M3 insert, from below",d:[210,-50],h:1},{p:"Limiter preload",a:[-180.5,7.6,14],t:"M3 × 16 set screw, from below",d:[210,40],h:1},{p:"Spring seat",a:[-180.5,7.6,29.0],t:"printed seat on the screw tip",d:[200,-170],h:1},{p:"Moving grip",a:[-140,-5.1,40],t:"moving grip with finger loop",d:[330,10]},{p:"Moving grip",a:[-78,-8.3,58],t:"hinge plates",d:[120,-90]},{p:"Grip guide",a:[-168,-5.1,52.5],t:"4 mm guide pin",d:[-40,-110],h:1}]},
+ {ch:"7",ti:"Lever and two pins",B:{ch:"8",ti:"Lever and grip into the frame, two pins",tx:"Bring the lever, with the moving grip on it, up behind the tower, then slide it forward: its arm passes through the channel under the fixed grip and comes to sit between the ears and in the carriage block, and the grip's two hinge plates slide along the outside of the frame ears. Press the 5 mm × 32 dowel pin through the hinge plate, the frame ear, the lever, the other ear and the other plate (it is a press fit in the ears and turns freely in the lever and the plates), then the 4 mm dowel pin through the ears of the carriage block and the slot in the lever.",hw:["1 × 5 mm × 32 pin","1 × 4 mm pin"],lab:[{p:"Lever (",a:[-120,-0.4,52],t:"lever with the grip on it",d:[-40,110]},{p:"Moving grip",a:[-85,-8.3,58],t:"hinge plates outside the ears",d:[-110,-100]},{p:"Lever pivot",a:[-61,-8.4,58.5],t:"pivot pin, 5 × 32 mm",d:[-60,-140],h:1},{p:"Link pin",a:[-27,-2.4,60],t:"link pin, 4 mm",d:[120,-90],h:1}]},tx:"On the bench, glue an M3 washer (3.2 × 7 × 0.5) flush into the pocket in the top of the moving grip, where the grip-stop screw will land. Bring the lever up behind the tower, then slide it forward: its arm passes through the channel under the fixed grip and comes to sit between the ears and in the carriage block. Press the 5 mm dowel pin through the frame ears and the lever (the pivot), then the 4 mm dowel pin through the ears of the carriage block and the slot in the lever.",
+  cam:[-60,-470,150,-100,0,42],hw:["1 × M3 washer (glued in)","1 × 5 mm pin","1 × 4 mm pin"],
+  lab:[{p:"Lever +",a:[-140,-5,50],t:"lever with moving grip",d:[-40,110]},{p:"Stop washer",a:[-183,7.6,56.8],t:"M3 washer, glued in",d:[-90,-110],h:1},{p:"Lever pivot",a:[-61,-5,58.5],t:"pivot pin, 5 mm",d:[-90,-130],h:1},{p:"Link pin",a:[-27,-2.4,60],t:"link pin, 4 mm",d:[120,-90],h:1}]},
+ {ch:"8",ti:"Return spring, cap and cross pin",B:{ch:"9",tx:"With the lever in place, drop the return spring (Acxess Spring PC030-375-8500-SST) from above through the hole in the fixed grip, just behind the tower: its lower end lands in the pocket of the lever. Push the printed cap in after it (the guide pin goes inside the spring) until its top is flush with the grip, then tap the 4 mm cross pin in from the side through the cap into the two holes of the fixed grip. The spring now opens the grips by itself, about 1.8 N at the hand.",cam:[-170,-330,215,-80,0,60],lab:[{p:"Return spring,",a:[-88,3,62],t:"return spring",d:[-150,60]},{p:"Return spring cap",a:[-88,2.6,74],t:"cap, flush with the grip",d:[-120,-80]},{p:"Return spring cross",a:[-88,-2.4,72.6],t:"cross pin, 4 mm",d:[-40,-130],h:1}]},tx:"With the lever in place, drop the return spring (Acxess Spring PC030-375-8500-SST) from above through the hole in the fixed grip: its lower end lands in the pocket of the moving grip. Push the printed cap in after it (the guide pin goes inside the spring) until its top is flush with the grip, then tap the 4 mm cross pin in from the side through the cap into the two holes of the fixed grip. The spring now opens the grips by itself, about 3 N at the hand.",
+  cam:[-210,-330,215,-105,0,60],hw:["1 × return spring","1 × cap","1 × 4 mm pin"],
+  lab:[{p:"Return spring,",a:[-103,3,57],t:"return spring",d:[-150,60]},{p:"Return spring cap",a:[-103,2.8,74],t:"cap, flush with the grip",d:[-120,-80]},{p:"Return spring cross",a:[-103,-2.4,72.6],t:"cross pin, 4 mm",d:[-40,-130],h:1}]},
+ {only:"plain",ch:"9",ti:"Grip stop",tx:"Last of the fixed-grip parts: put the M4 × 16 set screw (ISO 4026, flat point) in from the top of the fixed grip, through the 4.5 mm hole, and thread it into the insert. It sticks 6 mm into the gap the lever slides through, so it goes in only now. Set its height with a 2 mm hex key from the top of the grip so that the moving grip (the washer let into its top) lands on its tip when the card is fully on, then put a drop of thread locker on it. This is the tool's only hard stop on the squeeze.",
+  cam:[-300,-330,220,-175,0,62],hw:["1 × M4 × 16 set screw"],
+  lab:[{p:"Travel stop",a:[-183,7.6,72],t:"set screw M4 × 16, from the top",d:[-60,-120],h:1},{p:"M4 threaded insert, stop",a:[-183,7.6,61],t:"insert (from step 1)",d:[-150,60],h:1},{p:"Lever +",a:[-170,-5,50],t:"moving grip (washer) lands on the tip",d:[-110,90]}]},
+ {ch:"10",ti:"Latch rod",tx:"The 2 mm stainless rod is epoxied into the printed knob on the bench first. Rod and knob then pass through the notch in the tower, under the rail carriage, and the rod end goes into the 2.1 mm hole in the ear of the latch slide (epoxy).",
+  cam:[-200,-430,180,-72,0,26],hw:[],
+  lab:[{p:"Latch rod",a:[-60,13.45,5.1],t:"latch rod, 2 mm",d:[60,120]},{p:"Latch pull knob",a:[-96,10.2,6.6],t:"knob",d:[-110,90]},{p:"Latch slide",a:[-28,15.7,6.6],t:"ear of the latch slide",d:[150,60]}]},
+ {ch:"Done",ti:"Finished",B:{tx:"Opening the grips lifts the jaw 5 mm; the return spring does it by itself when the hand lets go. Squeezing brings it down onto the card; squeezing harder only makes the moving grip give against its spring, so the card gets at most about 84 N, and then the grip lands on the fixed grip. To take a card off, push the thumb up against the thumb loop and pull the finger loop down.",lab:[{p:"Front jaw",a:[60,-11,10],t:"jaw lifts 5 mm",d:[60,-110]},{p:"Moving grip",a:[-146,-5,17],t:"finger loop: pull to open",d:[-30,110]},{p:"Return spring,",a:[-88,3,62],t:"return spring opens the grips",d:[-130,-90]},{p:"Frame +",a:[-146,-5,100],t:"thumb loop: push against",d:[-20,-80]}]},tx:"Opening the grips lifts the jaw 5 mm; the return spring does it by itself when the hand lets go. Squeezing brings it down until it lands on the grip stop screw. To take a card off, push the thumb up against the thumb loop and pull the finger loop down.",
+  cam:[60,-390,170,-45,0,28],hw:[],jaw:1,
+  lab:[{p:"Front jaw",a:[60,-11,10],t:"jaw lifts 5 mm",d:[60,-110]},{p:"Lever +",a:[-146,-5,17],t:"finger loop: pull to open",d:[-30,110]},{p:"Return spring,",a:[-103,3,55],t:"return spring opens the grips",d:[-130,-90]},{p:"Frame +",a:[-146,-5,100],t:"thumb loop: push against",d:[-20,-80]}]}
+].filter(s=>!s.only||s.only===VAR);
+if(VAR==="limiter")STEPS.forEach(s=>{if(s.B)Object.assign(s,s.B);if(s.lab)s.lab.forEach(l=>{if(l.p==="Lever +")l.p="Lever (";});});
+const LAST=STEPS.length-1;
+// ---------------------------------------------------------------- state
+let step=0,t0=0,dur=1400,exv=1,ctg=new THREE.Vector3(),cf=[0,0,0,0,0,0],ctt=[0,0,0,0,0,0],camTween=true,EF=q.has("e")?+q.get("e"):null,jawv=0;
+function ease(x){return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;}
+function kf(K,u){ // position on a key-framed path [u,dx,dy,dz]: straight lines between key frames, eased within each
+  if(u<=K[0][0])return K[0];for(let i=1;i<K.length;i++){if(u<=K[i][0]){const a=K[i-1],b=K[i];let f=b[0]>a[0]?(u-a[0])/(b[0]-a[0]):1;f=f*f*(3-2*f);return [u,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f,a[3]+(b[3]-a[3])*f];}}return K[K.length-1];}
+const Z4=[0,0,0,0];
+function offs(it,k,e){ // k = step, e = progress 0..1 of this step
+  if(k===0)return [it.X[0]*exv,it.X[1]*exv,it.X[2]*exv];
+  const a=kf(it.K,k<it.st?0:(k===it.st?e:1)),b=it.B?kf(it.B,k<it.bs?0:(k===it.bs?e:1)):Z4;
+  return [a[1]+b[1],a[2]+b[2],a[3]+b[3]];}
+function rest(it,k,e){ // the corners of the path still ahead of the part (for the dashed line)
+  const K=it.st===k?it.K:(it.bs===k?it.B:null);if(!K)return [];return K.filter(q=>q[0]>e+1e-6).map(q=>[q[1],q[2],q[3]]);}
+const labs=document.getElementById("labs"),ov=document.getElementById("ov");let LB=[];
+function labels(s){labs.innerHTML="";ov.innerHTML="";LB=(q.has("nolab")?[]:(s.lab||[])).filter(l=>!l.p||items.some(i=>is(i.name,l.p))).map(l=>{const d=document.createElement("div");d.className="lb"+(l.h?" h":"");d.textContent=l.t;labs.appendChild(d);
+  const ln=document.createElementNS("http://www.w3.org/2000/svg","line");ln.setAttribute("stroke",l.h?"#27405f":"#024731");ln.setAttribute("stroke-width",SHOT?2.5:1.5);ov.appendChild(ln);
+  const c=document.createElementNS("http://www.w3.org/2000/svg","circle");c.setAttribute("r",SHOT?5.5:3.5);c.setAttribute("fill",l.h?"#27405f":"#024731");ov.appendChild(c);
+  return {l:l,d:d,ln:ln,c:c,it:items.find(i=>is(i.name,l.p))};});}
+const V3=new THREE.Vector3();
+function drawLabels(k){const w=cv.clientWidth,h=cv.clientHeight,sc=SHOT?w/1000:1;LB.forEach(o=>{V3.set(o.l.a[0],o.l.a[1],o.l.a[2]);if(o.it)V3.applyMatrix4(o.it.m.matrix);V3.project(cam);const x=(V3.x+1)/2*w,y=(1-V3.y)/2*h,lx=x+o.l.d[0]*sc,ly=y+o.l.d[1]*sc;
+  o.d.style.left=lx+"px";o.d.style.top=ly+"px";o.d.style.opacity=k;o.ln.setAttribute("x1",x);o.ln.setAttribute("y1",y);o.ln.setAttribute("x2",lx);o.ln.setAttribute("y2",ly);o.ln.setAttribute("opacity",k);o.c.setAttribute("cx",x);o.c.setAttribute("cy",y);o.c.setAttribute("opacity",k);});}
+function go(i,instant){step=Math.max(0,Math.min(LAST,i));const s=STEPS[step];t0=performance.now();dur=instant?1:600+((S.dur||{})[String(step)]||1700);
+  cf=[cam.position.x,cam.position.y,cam.position.z,ctg.x,ctg.y,ctg.z];ctt=s.cam.slice();if(ZM!==1){for(let j=0;j<3;j++)ctt[j]=ctt[j+3]+(ctt[j]-ctt[j+3])*ZM;}camTween=true;labels(s);
+  document.getElementById("ch").textContent=VN+" · "+(step===0?"all parts":(step===LAST?"done":"step "+step+" of "+(LAST-1)));document.getElementById("ti").textContent=s.ti;document.getElementById("tx").textContent=s.tx;
+  document.getElementById("hw").innerHTML=(s.hw||[]).map(h=>"<li>"+h+"</li>").join("");
+  document.getElementById("ct").textContent=(step+1)+" / "+STEPS.length;document.getElementById("pv").disabled=step===0;document.getElementById("nx").disabled=step===LAST;
+  document.getElementById("sl").style.display="none";document.getElementById("rp").style.display=step===0?"none":"";
+  document.querySelectorAll(".chip[data-i]").forEach(c=>c.classList.toggle("on",+c.dataset.i===step));}
+const Q=new THREE.Matrix4(),AX=new THREE.Vector3();
+function frame(now){const k=Math.min(1,(now-t0)/dur);let e=dur<=1?1:Math.max(0,Math.min(1,(now-t0-600)/(dur-600)));if(EF!==null)e=EF;const ce=ease(Math.min(1,(now-t0)/700));
+  if(camTween){cam.position.set(cf[0]+(ctt[0]-cf[0])*ce,cf[1]+(ctt[1]-cf[1])*ce,cf[2]+(ctt[2]-cf[2])*ce);ctg.set(cf[3]+(ctt[3]-cf[3])*ce,cf[4]+(ctt[4]-cf[4])*ce,cf[5]+(ctt[5]-cf[5])*ce);cam.lookAt(ctg);if(now-t0>=700)camTween=false;}
+  const jt=STEPS[step].jaw?(EF!==null?1:.5-.5*Math.cos(Math.max(0,now-t0-900)/900)):0;jawv=jt;
+  items.forEach(it=>{const vis=step===0||(STEPS[step].solo?STEPS[step].solo.indexOf(it.st)>=0:step>=it.st);it.m.visible=vis;if(!vis){it.ln.visible=false;return;}
+    const o=offs(it,step,e),m=it.m.matrix;let tz=o[2];if(it.motion&&it.motion.type==="translate")tz+=it.motion.vec[2]*jawv;m.makeTranslation(o[0],o[1],tz);
+    SRAMW.apply(m,it,{jaw:jawv,lim:0,latch:0},Q,AX,5);
+    it.m.matrixWorldNeedsUpdate=true;
+    const cur=step===0||step===LAST||it.st===step||it.bs===step;it.m.material.color.copy(it.col);if(!cur)it.m.material.color.lerp(GREY,.5);it.m.material.opacity=1;it.e.material.opacity=cur?.6:.3;
+    const d=Math.hypot(o[0],o[1],o[2]),showLn=step>0&&d>1.5&&(it.st===step||(it.bs===step&&it.bl));it.ln.visible=showLn;
+    if(showLn){const p=it.ln.geometry.attributes.position,r=rest(it,step,e);let n=1;p.setXYZ(0,it.c[0]+o[0],it.c[1]+o[1],it.c[2]+o[2]);
+      r.slice(0,9).forEach(q=>{p.setXYZ(n++,it.c[0]+q[0],it.c[1]+q[1],it.c[2]+q[2]);});it.ln.geometry.setDrawRange(0,n);p.needsUpdate=true;it.ln.computeLineDistances();it.ln.material.opacity=.75;}});
+  R.render(scene,cam);drawLabels(EF!==null?1:Math.max(0,Math.min(1,(now-t0-300)/500)));if(SHOT&&k>=1&&!document.title.startsWith("ready"))document.title="ready"+step;requestAnimationFrame(frame);}
+function size(){const w=SHOT?(+q.get("w")||1600):innerWidth,h=SHOT?(+q.get("h")||900):innerHeight;R.setPixelRatio(SHOT?2:Math.min(2,devicePixelRatio||1));R.setSize(w,h,!SHOT);if(SHOT){cv.style.width=w+"px";cv.style.height=h+"px";}cam.aspect=w/h;
+  cam.setViewOffset(w,h,(!SHOT&&w>900)?-w*0.13:0,(!SHOT&&w<=900)?h*0.12:(SHOT&&!q.has("nocard")?h*0.13:0),w,h);cam.updateProjectionMatrix();}
+// ---------------------------------------------------------------- orbit
+let drag=null;
+cv.addEventListener("pointerdown",e=>{drag=[e.clientX,e.clientY];camTween=false;cv.setPointerCapture(e.pointerId);cv.style.cursor="grabbing";});
+cv.addEventListener("pointerup",e=>{drag=null;cv.style.cursor="grab";});
+cv.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag[0],dy=e.clientY-drag[1];drag=[e.clientX,e.clientY];const qu=new THREE.Quaternion().setFromUnitVectors(cam.up.clone().normalize(),new THREE.Vector3(0,1,0));const o=cam.position.clone().sub(ctg).applyQuaternion(qu),sp=new THREE.Spherical().setFromVector3(o);sp.theta-=dx*.006;sp.phi=Math.max(.08,Math.min(3.06,sp.phi-dy*.006));o.setFromSpherical(sp).applyQuaternion(qu.invert());cam.position.copy(ctg).add(o);cam.lookAt(ctg);});
+cv.addEventListener("wheel",e=>{e.preventDefault();camTween=false;const o=cam.position.clone().sub(ctg);o.multiplyScalar(Math.exp(e.deltaY*.0012));if(o.length()>40&&o.length()<2500)cam.position.copy(ctg).add(o);},{passive:false});
+// ---------------------------------------------------------------- parts list
+const KIND={print:"Printed",esd:"Printed, ESD-safe filament",bar:"Cut from stainless",buy:"Bought",hw:"Fasteners (proposed)"};
+function bom(){let h="<h2>Parts list for one tool: "+VN+"</h2><p>The fasteners are a proposal made for this assembly view: sizes are standard catalogue parts chosen to fit the model, not yet tried on a real tool. Glue, the brazed hook joint and the pressed pins need no extra parts.</p><table><tr><th>Part</th><th>What it is</th><th style='text-align:right'>Qty</th></tr>";
+  ["print","esd","bar","buy","hw"].forEach(k=>{h+="<tr class='g'><td colspan='3'>"+KIND[k]+"</td></tr>";S.bom.filter(b=>b.k===k).forEach(b=>{h+="<tr><td><span class='sw' style='background:"+b.c+"'></span>"+b.n+"</td><td>"+b.d+"</td><td class='q'>"+b.q+"</td></tr>";});});
+  return h+"</table>";}
+const bomEl=document.getElementById("bom");bomEl.innerHTML=bom();
+// ---------------------------------------------------------------- ui
+const topEl=document.getElementById("top");
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.className="chip";b.textContent=i===0?"All parts":(i===LAST?"Done":String(i));b.dataset.i=i;b.onclick=()=>{bomEl.classList.remove("on");go(i);};topEl.appendChild(b);});
+{const b=document.createElement("button");b.className="chip alt";b.textContent="Parts list";b.onclick=()=>bomEl.classList.toggle("on");topEl.appendChild(b);}
+document.getElementById("pv").onclick=()=>go(step-1);document.getElementById("nx").onclick=()=>go(step+1);document.getElementById("rp").onclick=()=>go(step);
+document.getElementById("ex").oninput=e=>{exv=e.target.value/100;};
+addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key===" ")go(step+1);if(e.key==="ArrowLeft")go(step-1);});
+addEventListener("resize",size);
+size();
+const s0=SHOT&&q.get("shot")!=="bom"?+q.get("shot"):0;
+if(SHOT&&q.get("shot")==="bom"){bomEl.classList.add("on");document.getElementById("card").style.display="none";}
+{const c=STEPS[s0].cam;cam.position.set(c[3]+(c[0]-c[3])*ZM,c[4]+(c[1]-c[4])*ZM,c[5]+(c[2]-c[5])*ZM);ctg.set(c[3],c[4],c[5]);cam.lookAt(ctg);}
+if(q.has("x"))exv=+q.get("x");
+go(s0,true);
+requestAnimationFrame(frame);
+</script></body></html>

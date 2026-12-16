@@ -1,0 +1,554 @@
+{
+ "frame": "tool: x=x_kicad-98.3417, y=114.2838-y_kicad, z: underside 5.0, top 6.6",
+ "not_fitted": [
+  "J3",
+  "TP1",
+  "TP10",
+  "TP11",
+  "TP2",
+  "TP3",
+  "TP9"
+ ],
+ "missing_models": [
+  "TP8",
+  "TP6",
+  "TP7",
+  "TP5",
+  "TP4"
+ ],
+ "notes": [
+  "TP1: not fitted (excluded)",
+  "TP3: not fitted (excluded)",
+  "J3: not fitted (excluded)",
+  "TP2: not fitted (excluded)",
+  "TP11: not fitted (excluded)",
+  "J2 pad centres (tool): [(-0.218, -3.496), (-0.218, -6.036), (-0.218, -8.576), (-0.218, -11.116)]"
+ ],
+ "outline": [
+  [
+   -4.9,
+   -1.716
+  ],
+  [
+   -5.9,
+   -2.716
+  ],
+  [
+   -5.9,
+   -11.9
+  ],
+  [
+   -4.9,
+   -12.9
+  ],
+  [
+   84.1,
+   -12.9
+  ],
+  [
+   85.1,
+   -11.9
+  ],
+  [
+   85.1,
+   11.184
+  ],
+  [
+   84.1,
+   12.184
+  ],
+  [
+   13.7,
+   12.184
+  ],
+  [
+   12.7,
+   11.184
+  ],
+  [
+   12.7,
+   0.284
+  ],
+  [
+   10.7,
+   -1.716
+  ]
+ ],
+ "parts": [
+  {
+   "ref": "PCB",
+   "side": "-",
+   "model": "Edge.Cuts extrusion 1.6 mm, 207 drilled holes",
+   "source": "pcb",
+   "bbox_min": [
+    -5.9,
+    -12.9,
+    5.0
+   ],
+   "bbox_max": [
+    85.1,
+    12.184,
+    6.6
+   ]
+  },
+  {
+   "ref": "R1",
+   "side": "F",
+   "model": "R_0603_1608Metric.step",
+   "source": "pcb",
+   "kicad_xy": [
+    146.0417,
+    103.27
+   ],
+   "rot": 0,
+   "bbox_min": [
+    46.9,
+    10.614,
+    6.6
+   ],
+   "bbox_max": [
+    48.5,
+    11.414,
+    7.05
+   ],
+   "z_range": [
+    6.6,
+    7.05
+   ],
+   "top_above_card_top": 0.45,
+   "source_url": null
+  },
+  {
+   "ref": "R3",
+   "side": "F",
+   "model": "R_0805_2012Metric.step",
+   "source": "pcb",
+   "kicad_xy": [
+    108.3,
+    122.85
+   ],
+   "rot": 0,
+   "bbox_min": [
+    8.958,
+    -9.166,
+    6.6
+   ],
+   "bbox_max": [
+    10.958,
+    -7.966,
+    7.05
+   ],
+   "z_range": [
+    6.6,
+    7.05
+   ],
+   "top_above_card_top": 0.45,
+   "source_url": null
+  },
+  {
+   "ref": "R2",
+   "side": "F",
+   "model": "R_0603_1608Metric.step",
+   "source": "pcb",
+   "kicad_xy": [
+    151.4417,
+    103.27
+   ],
+   "rot": 0,
+   "bbox_min": [
+    52.3,
+    10.614,
+    6.6
+   ],
+   "bbox_max": [
+    53.9,
+    11.414,
+    7.05
+   ],
+   "z_range": [
+    6.6,
+    7.05
+   ],
+   "top_above_card_top": 0.45,
+   "source_url": null
+  },
+  {
+   "ref": "R4",
+   "side": "F",
+   "model": "R_0603_1608Metric.step",
+   "source": "pcb",
+   "kicad_xy": [
+    119.4017,
+    113.71
+   ],
+   "rot": 180.0,
+   "bbox_min": [
+    20.26,
+    0.174,
+    6.6
+   ],
+   "bbox_max": [
+    21.86,
+    0.974,
+    7.05
+   ],
+   "z_range": [
+    6.6,
+    7.05
+   ],
+   "top_above_card_top": 0.45,
+   "source_url": null
+  },
+  {
+   "ref": "U2",
+   "side": "F",
+   "model": "LT1963AES8-3.3PBF.step",
+   "source": "override(cad_lib, not in pcb)",
+   "kicad_xy": [
+    117.8679,
+    121.5651
+   ],
+   "rot": 180.0,
+   "bbox_min": [
+    16.529,
+    -9.732,
+    6.6
+   ],
+   "bbox_max": [
+    22.523,
+    -4.83,
+    8.353
+   ],
+   "z_range": [
+    6.6,
+    8.353
+   ],
+   "top_above_card_top": 1.753,
+   "source_url": "https://akizukidenshi.com/goodsaffix/lt1963a.pdf (LT1963A S8 package: height 0.053-0.069 in = 1.346-1.752 mm)"
+  },
+  {
+   "ref": "D1",
+   "side": "F",
+   "model": "LED_0402_1005Metric.step",
+   "source": "pcb",
+   "kicad_xy": [
+    112.7851,
+    113.7286
+   ],
+   "rot": 0,
+   "bbox_min": [
+    13.943,
+    0.305,
+    6.6
+   ],
+   "bbox_max": [
+    14.943,
+    0.805,
+    7.1
+   ],
+   "z_range": [
+    6.6,
+    7.1
+   ],
+   "top_above_card_top": 0.5,
+   "source_url": null
+  },
+  {
+   "ref": "U1",
+   "side": "F",
+   "model": "48L_TSOP-1_12X20_ISI.step",
+   "source": "pcb",
+   "kicad_xy": [
+    165.9417,
+    114.7838
+   ],
+   "rot": 90.0,
+   "bbox_min": [
+    61.504,
+    -10.597,
+    6.6
+   ],
+   "bbox_max": [
+    73.696,
+    9.597,
+    7.796
+   ],
+   "z_range": [
+    6.6,
+    7.796
+   ],
+   "top_above_card_top": 1.196,
+   "source_url": null
+  },
+  {
+   "ref": "C5",
+   "side": "F",
+   "model": "C_0603_1608Metric.step",
+   "source": "pcb",
+   "kicad_xy": [
+    135.3,
+    119.75
+   ],
+   "rot": 0,
+   "bbox_min": [
+    36.158,
+    -5.866,
+    6.6
+   ],
+   "bbox_max": [
+    37.758,
+    -5.066,
+    7.4
+   ],
+   "z_range": [
+    6.6,
+    7.4
+   ],
+   "top_above_card_top": 0.8,
+   "source_url": null
+  },
+  {
+   "ref": "R5",
+   "side": "F",
+   "model": "R_0603_1608Metric.step",
+   "source": "pcb",
+   "kicad_xy": [
+    141.6,
+    122.4
+   ],
+   "rot": 180.0,
+   "bbox_min": [
+    42.458,
+    -8.516,
+    6.6
+   ],
+   "bbox_max": [
+    44.058,
+    -7.716,
+    7.05
+   ],
+   "z_range": [
+    6.6,
+    7.05
+   ],
+   "top_above_card_top": 0.45,
+   "source_url": null
+  },
+  {
+   "ref": "R6",
+   "side": "F",
+   "model": "R_0603_1608Metric.step",
+   "source": "pcb",
+   "kicad_xy": [
+    141.6,
+    120.395
+   ],
+   "rot": 180.0,
+   "bbox_min": [
+    42.458,
+    -6.511,
+    6.6
+   ],
+   "bbox_max": [
+    44.058,
+    -5.711,
+    7.05
+   ],
+   "z_range": [
+    6.6,
+    7.05
+   ],
+   "top_above_card_top": 0.45,
+   "source_url": null
+  },
+  {
+   "ref": "U3",
+   "side": "F",
+   "model": "TSSOP-10_3x3mm_P0.5mm.step",
+   "source": "pcb",
+   "kicad_xy": [
+    136.1,
+    122.3
+   ],
+   "rot": 180.0,
+   "bbox_min": [
+    35.308,
+    -9.516,
+    6.6
+   ],
+   "bbox_max": [
+    40.208,
+    -6.516,
+    7.6
+   ],
+   "z_range": [
+    6.6,
+    7.6
+   ],
+   "top_above_card_top": 1.0,
+   "source_url": null
+  },
+  {
+   "ref": "J2",
+   "side": "B",
+   "model": "molex_conn_ra_4pos_022053041.stp",
+   "source": "override(cad_lib, not in pcb)",
+   "kicad_xy": [
+    98.1234,
+    121.5901
+   ],
+   "rot": -90.0,
+   "bbox_min": [
+    -12.831,
+    -12.31,
+    -1.35
+   ],
+   "bbox_max": [
+    0.097,
+    -2.303,
+    7.6
+   ],
+   "z_range": [
+    -1.35,
+    7.6
+   ],
+   "top_above_card_top": 1.0,
+   "source_url": "https://www.datasheets.com/molex/22-05-3041 (housing 6.35 h, 12.83 overall depth, 10.16 wide) ; https://www.molex.com/en-us/products/part-detail/22053041 (PC tail 3.58 mm, PCB 1.60 mm)"
+  },
+  {
+   "ref": "J1",
+   "side": "B",
+   "model": "A99191CT-ND__CONN_RCPT_80POS_0P8MM.stp",
+   "source": "pcb",
+   "kicad_xy": [
+    144.2417,
+    114.2838
+   ],
+   "rot": 0,
+   "bbox_min": [
+    45.1,
+    -3.0,
+    1.25
+   ],
+   "bbox_max": [
+    82.9,
+    3.0,
+    5.5
+   ],
+   "z_range": [
+    1.25,
+    5.5
+   ],
+   "top_above_card_top": -1.1,
+   "source_url": null
+  },
+  {
+   "ref": "C4",
+   "side": "B",
+   "model": "C_1206_3216Metric.step",
+   "source": "pcb",
+   "kicad_xy": [
+    116.5979,
+    118.0091
+   ],
+   "rot": 0,
+   "bbox_min": [
+    16.656,
+    -4.525,
+    3.4
+   ],
+   "bbox_max": [
+    19.856,
+    -2.925,
+    5.0
+   ],
+   "z_range": [
+    3.4,
+    5.0
+   ],
+   "top_above_card_top": -1.6,
+   "source_url": null
+  },
+  {
+   "ref": "C3",
+   "side": "B",
+   "model": "C_1206_3216Metric.step",
+   "source": "pcb",
+   "kicad_xy": [
+    121.9319,
+    121.89
+   ],
+   "rot": 90.0,
+   "bbox_min": [
+    22.79,
+    -9.206,
+    3.4
+   ],
+   "bbox_max": [
+    24.39,
+    -6.006,
+    5.0
+   ],
+   "z_range": [
+    3.4,
+    5.0
+   ],
+   "top_above_card_top": -1.6,
+   "source_url": null
+  },
+  {
+   "ref": "C1",
+   "side": "B",
+   "model": "C_0603_1608Metric.step",
+   "source": "pcb",
+   "kicad_xy": [
+    165.9417,
+    125.0838
+   ],
+   "rot": 180.0,
+   "bbox_min": [
+    66.8,
+    -11.2,
+    4.2
+   ],
+   "bbox_max": [
+    68.4,
+    -10.4,
+    5.0
+   ],
+   "z_range": [
+    4.2,
+    5.0
+   ],
+   "top_above_card_top": -1.6,
+   "source_url": null
+  },
+  {
+   "ref": "C2",
+   "side": "B",
+   "model": "C_0603_1608Metric.step",
+   "source": "pcb",
+   "kicad_xy": [
+    165.9417,
+    104.33
+   ],
+   "rot": 0,
+   "bbox_min": [
+    66.8,
+    9.554,
+    4.2
+   ],
+   "bbox_max": [
+    68.4,
+    10.354,
+    5.0
+   ],
+   "z_range": [
+    4.2,
+    5.0
+   ],
+   "top_above_card_top": -1.6,
+   "source_url": null
+  }
+ ]
+}
