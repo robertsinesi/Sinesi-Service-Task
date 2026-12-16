@@ -35,7 +35,7 @@ PRICES = os.path.join(HERE, "prices_2026-12.csv")
 CATEGORY = OrderedDict([    # item prefix -> chart category (chart order is by cost)
     ("mgn9", "Linear rails (MGN9H)"),
     ("flatbar", "Metal stock (bar, sheet, rod)"), ("sheet", "Metal stock (bar, sheet, rod)"), ("bar_304", "Metal stock (bar, sheet, rod)"), ("rod", "Metal stock (bar, sheet, rod)"),
-    ("spring", "Springs and dowel pins"), ("dowel", "Springs and dowel pins"),
+    ("spring", "Springs, pins, bearing"), ("dowel", "Springs, pins, bearing"), ("bearing", "Springs, pins, bearing"),
     ("shcs", "Screws, nuts, inserts"), ("washer", "Screws, nuts, inserts"), ("bhcs", "Screws, nuts, inserts"), ("fhcs", "Screws, nuts, inserts"), ("set_", "Screws, nuts, inserts"),
     ("nut", "Screws, nuts, inserts"), ("insert", "Screws, nuts, inserts"),
     ("petg", "Filament (PETG + ESD)"), ("esd_petg", "Filament (PETG + ESD)"),
@@ -85,6 +85,8 @@ def classify(row):
         return "each", "mgn9_rail_carriage", None
     m = re.search(r"(?:Century Spring|Acxess Spring) (\S+)", row["standard_or_catalogue"])
     if m: return "each", "spring_" + m.group(1), None
+    if p.startswith("Ball bearing MR105ZZ"): return "each", "bearing_mr105zz", None
+    if p.startswith("Washer M5"): return "each", "washer_m5_din433", None
     if p.startswith("Washer M4"): return "each", "washer_m4", None
     if p.startswith("Washer M3"): return "each", "washer_m3", None
     m = re.search(r"dowel (\d+) x (\d+)", p)

@@ -255,12 +255,12 @@ def printed_page(pdf):
     fig = plt.figure(figsize=A4L)
     fig.text(0.03, 0.955, "Printed parts: sizes, print orientation, heat-set insert holes", fontsize=13, fontweight="bold", color=GREEN)
     fig.text(0.03, 0.925, "Print from the STL files (stl/). PETG; the push and anvil pads in ESD-safe PETG. Suggested: 0.2 mm layers, 4 perimeters, 40 % gyroid infill, supports only where the slicer insists. "
-             "Lay the frame, lever and grip on their side (the flat y face on the bed) so the layers run along the load.", fontsize=7.5, color=INK, wrap=True)
+             "The frame, lever, grips, slider and carriage block print flat (the -z face on the bed: the plane of the tool's bending), so the layers run along the load.", fontsize=7.5, color=INK, wrap=True)
     rows = []
     for p in PR:
         b = p["solid"].bounding_box()
         side = p["name"].split(",")[0].split(" (")[0]
-        orient = "on its side (y face down)" if any(k in p["name"] for k in ("Frame", "Lever", "Moving grip")) else "largest flat face down"
+        orient = "flat, -z face down (layers along the load)" if any(k in p["name"] for k in ("Frame", "Lever", "Moving grip", "Slider", "Carriage block")) else "largest flat face down"
         rows.append([side, f"{b.size.X:.1f} x {b.size.Y:.1f} x {b.size.Z:.1f}", orient])
     a1 = fig.add_axes([0.03, 0.47, 0.94, 0.42]); a1.axis("off")
     tb = a1.table(cellText=rows, colLabels=["part", "size x, y, z (mm)", "print orientation"], loc="upper left", colWidths=[0.40, 0.22, 0.38], cellLoc="left")
@@ -280,13 +280,14 @@ METAL = [
     ("Back jaw", "Back jaw", ["304 stainless flat bar 3/16 x 1 in (4.76 x 25.4), annealed. Cut to length, square the ends, drill and countersink from the side shown.",
                               "The two 2.5 mm holes in the SCROD-side edge are 6.5 mm deep, tapped M3 (the foot rail's tab screws).",
                               "The anvil pads (printed, ESD-safe) are glued on afterwards: their position is in the assembly page."]),
-    ("Front jaw", "Front jaw", [(f"304 stainless flat bar 3/16 x 1 in (4.76 x 25.4). Cut to length, drill and countersink the three jaw-screw holes; mill the top face down to {T.P['fj_gap_t']:.2f} mm from {T.FJ_STEP_X:g} mm (0.5 mm corner radius) to the tip: that part goes between the boards." if T.FJ_MILLED else "304 stainless flat bar 3/16 x 1 in (4.76 x 25.4). Cut to length, drill and countersink the three jaw-screw holes. Nothing milled."),
+    ("Front jaw", "Front jaw", [(f"304 stainless flat bar 3/16 x 1 in (4.76 x 25.4). Cut to length, drill and countersink the {len(T.JAWX)} jaw-screw holes; mill the top face down to {T.P['fj_gap_t']:.2f} mm from {T.FJ_STEP_X:g} mm (0.5 mm corner radius) to the tip: that part goes between the boards." if T.FJ_MILLED else f"304 stainless flat bar 3/16 x 1 in (4.76 x 25.4). Cut to length, drill and countersink the {len(T.JAWX)} jaw-screw holes. Nothing milled."),
                                 "The far hook is silver-brazed (or spot-welded) to the tip afterwards: a shop job."]),
     ("Far hook", "Far hook", ["Machined 304 stainless (CNC mill or wire EDM). Small part: check the thin sections (tab 1.75, leg 1.5, ledge 0.95 mm) with the machinist before cutting.",
                               "Brazed to the front jaw tip; the push pads go under its lip."]),
     ("Foot rail", "Foot rail (bent, as finished)", [f"{T.FOOT_T:.3f} mm (0.063 in) 4130 steel sheet, normalized, one 90 deg bend (the flange only); cold-blue or oil it. Make it from the flat pattern on the next page.",
                                                      "The tab is bolted to the back jaw's SCROD-side edge by two M3 x 8 button-head screws (3.4 mm holes) with an M3 washer between tab and jaw.",
-                                                     f"File the inside corners round (R{T.TAB_R:g}, R2, R3, as drawn): they carry the pull-off load."]),
+                                                     f"File the inside corners round (R{T.TAB_R:g}, R2, R3, as drawn): they carry the pull-off load.",
+                                                     f"The wall and flange stand {T.FOOT_Z0:g} mm off the board: a {T.SHOE_T:g} mm ESD-PETG shoe (printed) is glued under the flange and is the only part of the foot rail that touches the board."]),
 ]
 
 

@@ -80,16 +80,16 @@ def cylx(y, z, x0, x1, d):
 
 
 
-def round_grip(sol, xmax, ys, r=3.0, name="", rmax=None):
+def round_grip(sol, xmax, ys, r=3.0, name="", rmax=None, ax="Y"):
     """Rounded handles (13 Dec night, for the hand): fillet the long edges (parallel to x) that lie on the outer side faces `ys` of a grip, left
     of `xmax`, and the edges across the grip's far end (x = -190).  One edge at a time, R3 where the kernel allows it, else R2, R1.5 (where an
     edge runs into an ear or a loop).  What each edge got is kept in ROUNDED for the log; an edge that takes no radius at all stops the build."""
     def on_y(e):
-        return any(abs(e.start_point().Y - y) < 1e-3 and abs(e.end_point().Y - y) < 1e-3 for y in ys)
+        return any(abs(getattr(e.start_point(), ax) - y) < 1e-3 and abs(getattr(e.end_point(), ax) - y) < 1e-3 for y in ys)
     def targets(so):
         a = [e for e in so.edges() if e.geom_type == GeomType.LINE and abs(e.tangent_at(0.5).X) > 0.999 and on_y(e)
              and max(e.start_point().X, e.end_point().X) <= xmax + 1e-6 and e.length > 8.0]
-        b = [e for e in so.edges() if e.geom_type == GeomType.LINE and abs(e.tangent_at(0.5).Y) > 0.999 and abs(e.center().X + 190.0) < 1e-3]
+        b = [e for e in so.edges() if e.geom_type == GeomType.LINE and abs(getattr(e.tangent_at(0.5), ax)) > 0.999 and abs(e.center().X + 190.0) < 1e-3]
         return a + b
     sig = [tuple(round(c, 3) for c in (e.center().X, e.center().Y, e.center().Z)) for e in targets(sol)]
     out = sol
@@ -371,84 +371,139 @@ LATCH_T = 5.0         # latch travel
 HOOK_Z = 3.75         # lowest point of the far hook and of the latch tongue (jaws closed)
 LEDGE_TOP = S - 0.3   # hook and tongue sit 0.3 mm under the card
 
-GD = 6.2 if LIM else 0.0                                           # version B: the moving grip's floor and the finger loop sit this much lower than in A (room for the lever bar and the limiter spring above the floor)
-ARM_TOP = 66.0                                                     # top of the load arm (the channel in the frame is 0.8 higher)
-LOOP_Z0 = 11.5 if LIM else 14.0                                    # underside of the finger loop: version B keeps it 0.3 mm above the latch knob (top at 11.2) so that the knob can be slid in under it
-PIV = (-61.0, 58.5)                                                # lever pivot (x, z)
-LEV_ANGLE = -math.degrees(L / 34.0)                                # lever turn (deg, about +y) for the jaw stroke s = 1 (the grips go down)
-YB_C = YC
-# 13 Dec (night), both versions: the handles (lever, pivot ears, fixed grip, moving grip, return spring) sit 6 mm towards the free (SCROD) side of
-# the tool's centre line. In the crate model the RHIC modules below reach y = -8.9 along the whole handle region; the old full-width handles
-# (y down to -11.1) overlapped them by 2.2 mm. Shifted, the handles stay above y = -8.4 (version B's hinge plate too: its grip hangs on the pivot pin
-# with a plate outside each frame ear). The link then sits 6 mm off the jaw's centre: 0.5 N m of roll on the MGN9H at 84 N (rated 17.9 N m).
-H_SHIFT = 6.0
-YH = YC + H_SHIFT                                                  # centre line of the lever and grips
-YHB0, YHB1 = YH - P["bar_w"] / 2, YH + P["bar_w"] / 2              # their 25.4 mm width
+# ---- 15 Dec (evening): vertical handles ------------------------------------------------------------------------
+# Boards 101/102: the old grips swung in z (across the slots) and reached the front section's side wall and post. Now the grips point out of the crate
+# (-x), one above the other (y), and are squeezed up-down; everything stays inside z -22 .. 47 (side wall z 48, its rivets z 47, the post z >= 20 for
+# x -50..-25 and y < 14.5). The squeeze is turned 90 degrees by a wedge: the lever (pivot axis z) pushes a slider along x, a drive pin (with a bearing) on the carriage
+# rolls in a slanted slot of the slider, so the carriage (on the MGN9H rail, now above the post at y 21.5-30.5) moves in z.
+ZG0, ZG1 = -0.7, 24.7               # grips, loops, frame arm: 25.4 mm wide in z, centred on z = 12
+ZM = (ZG0 + ZG1) / 2
+ZL0, ZL1 = 7.0, 17.0                # lever plate (10 mm) and the gap of the slider's fork
+ZE = ((0.4, 6.7), (17.3, 23.6))     # the two frame ears either side of the lever (0.3 mm clear)
+RAIL_Y = 27.5                       # MGN9 rail centre line (y): rail y 23 .. 32, carriage y 17.5 .. 37.5 (above the post's top at 14.5)
+SZ0, SZ1 = ZE[0][0], ZE[1][1]       # slider (z)
+S_TRAV = 8.0                        # slider travel for the 5 mm jaw stroke: wedge 8 : 5
+WEDGE = math.atan2(L, S_TRAV)       # 32.0 deg
+RISER_Y0, RISER_Y1 = 16.7, RAIL_Y + 10.0   # carriage riser beside the jaw (y > 14.5: above the post at board 102; 0.3 mm outside the foot rail's wall, y 16.39)
+SY0 = RISER_Y1 + 0.6                # slider plate (y): 0.35 mm above the carriage screw heads
+SY1 = SY0 + 6.7
+TONGUE = (-38.0, 8.0)               # drive pin in the riser's top (x, z), jaw closed (15 Dec night: a separate 5 mm dowel, pressed in from above through the
+                                    # slider's slot after the jaw is on, so slider and block can go in one after the other; z 8 keeps 1.8 mm to the upper carriage screw)
+TP_D, TP_LEN = 5.0, 18.0            # ISO 8734 dowel 5 x 18
+RB_OD, RB_ID, RB_W = 10.0, 5.0, 4.0 # 15 Dec night: a ball bearing MR105ZZ (5 x 10 x 4) on the drive pin rolls on the slot's walls (a pin sliding there, dry, lost half the squeeze)
+RB_WASH = 1.0                       # an M5 washer DIN 433 (5.3 x 9 x 1) under it, so all 4 mm of it run on the slot's walls
+RB_Y0 = RISER_Y1 + RB_WASH          # the bearing (no axial load: it only rolls)
+TP_Y0 = RISER_Y1 - 9.2             # pressed 9.2 mm into the riser
+TP_Y1 = TP_Y0 + TP_LEN              # its top end stands in the roof's opening over the slider (the bearing cannot ride off it)
+G_W = RB_OD + 0.3                   # slot width: the bearing, 0.15 mm each side
+ARM_R = 22.0                        # short arm: pivot to the slider pin
+SPIN_Y = (SY0 + SY1) / 2            # slider pin height
+PIV = (-80.0, SPIN_Y + ARM_R)       # lever pivot (x, y), axis z
+SPIN_X0 = PIV[0] + S_TRAV / 2       # slider pin x, jaw closed (-76); open -84
+LEV_ANGLE = -2 * math.degrees(math.atan2(S_TRAV / 2, ARM_R))   # lever turn about +z from closed (s = 0) to open (s = 1): -20.6 deg (the grip rises)
+SLIDE = dict(type="translate", vec=[-S_TRAV, 0, 0])
+FG_Y0, FG_Y1 = 20.0, 34.0           # fixed grip (lower, part of the frame), y
+MG_Y0, MG_Y1 = (PIV[1] - 2.0, PIV[1] + 16.0) if LIM else (PIV[1], PIV[1] + 14.0)    # moving grip (upper), jaw closed; B: the grip is a shell round the lever bar
+GRIP_X0, GRIP_X1 = -190.0, -112.0   # grips' full-width part
+LOOP_X = (-172.0, -112.0)           # finger loop (under the fixed grip) and thumb loop (on the moving grip)
+LOOP_IN = (-165.0, -119.0)          # opening 46 mm long
+LOOP_H, LOOP_W = 22.0, 7.0          # opening height, wall thickness
+EAR_V = (-106.0, -95.0)             # the ears' upright part (behind the slider's rear end, open: x -94)
+EAR_UP_Y0 = SY1 + 1.0               # the ears' upper part starts 1 mm above the slider
+EAR_TOP = PIV[1] + 10.0
+HAND_X = -145.0                     # centre of the grips (hand)
 
 
 def rot_lever(pt, s):
-    """(x, z) of a point of the lever when the lever has turned to stroke fraction s (s = 0 seated, 1 open, B overtravel s < 0)."""
+    """(x, y) of a lever point at stroke fraction s (0 closed, 1 open; B overtravel s < 0), turned about the pivot (axis z)."""
     a = math.radians(LEV_ANGLE * s)
-    rx, rz = pt[0] - PIV[0], pt[1] - PIV[1]
-    return (PIV[0] + rx * math.cos(a) + rz * math.sin(a), PIV[1] - rx * math.sin(a) + rz * math.cos(a))
+    rx, ry = pt[0] - PIV[0], pt[1] - PIV[1]
+    return (PIV[0] + rx * math.cos(a) - ry * math.sin(a), PIV[1] + rx * math.sin(a) + ry * math.cos(a))
 
 
-# ---- 13 Dec: grip return spring (both versions) -------------------------------------------------------------
-# Century Spring 71078SCS, 302/304 stainless, closed and ground: OD 9.14, ID 7.52, wire 0.81, free 38.1, rate 0.81 N/mm, solid 8.13, max load 15.12 N, max deflection 18.8 mm.
-# It stands between the two grips at x = RS_X (arm 42 mm from the pivot): lower end in a pocket of the lever's moving grip, upper end against a printed cap that is pushed
-# down from the top through a hole in the fixed grip and held by a 4 mm cross dowel pin (the hole is the way the spring goes in once the lever is in place).
-RS_X = -88.0 if LIM else -103.0                                    # version B (13 Dec, grip limiter): on the lever's drop behind the tower, because the lever bar and the grip limiter take the space at x = -103
-# 14 Dec (night), for cost: Acxess Spring PC030-375-8500-SST (302 stainless): OD 9.53, wire 0.76, free 36.6, 6.5 active coils, 0.66 N/mm, max 16.3 N (about $2.50; was Century 71078SCS, $11.46)
+# ---- return spring (both versions), 15 Dec night: between the frame and the lever's long arm, near the pivot. (At the carriage it would have had
+# to drive the slanted slot backwards: with friction in the slot and in the slider's guide that is not sure to open the jaw.)
+# Acxess Spring PC030-375-8500-SST (302 stainless): OD 9.53, wire 0.76, free 36.6, 6.5 active coils, 0.66 N/mm, max 16.3 N. Axis along y between the two ears;
+# lower end on a boss on top of the fixed grip, upper end under the lever's arm, each round a printed guide pin; the upper end turns with the lever.
 RS_OD, RS_WIRE, RS_FREE, RS_RATE, RS_SOLID, RS_FMAX, RS_DMAX = 9.53, 0.76, 36.6, 0.66, 6.46, 16.3, 24.7
-RS_NT = 8.5                                                        # total coils: 6.5 active + 2 closed ends
+RS_NT = 8.5
 RS_ID = RS_OD - 2 * RS_WIRE
-RS_ARM = abs(RS_X - PIV[0])                                        # 42 mm
-RS_HAND_X = -150.0                                                 # centre of the grips
-RS_F_HAND_OPEN = 1.8 if LIM else 3.0                               # force on the hand at the grip centre, fully open. B: 1.8, because B's spring sits on a 27 mm arm (more spring force for the same hand force) and must stay <= 80 % of its max load seated
-RS_TOP = 59.5 if LIM else 57.0                                     # top face of the lever where the pocket opens (B: top of the lever over the tower; A: top of the moving grip)
-RS_F_OPEN = RS_F_HAND_OPEN * abs(RS_HAND_X - PIV[0]) / RS_ARM      # spring force when the clamp is fully open
-RS_L_OPEN = RS_FREE - RS_F_OPEN / RS_RATE                          # its length then
-RS_ZCAP = 69.2                                                     # underside of the cap (spring top end), both versions
-RS_ZPIN = 72.6                                                     # axis of the cross pin (y direction)
-RS_HOLE_D, RS_STEM_D, RS_GUIDE_D, RS_GUIDE_L = 10.2, 9.6, 5.6, 6.0   # hole in the fixed grip, cap stem, guide pin inside the spring (ID 7.52; 13 Dec: 6.0 x 10 -> 5.6 x 6 so the leaning spring cannot bind on it), its length
-RS_POCKET_W = RS_OD + 0.6                                          # pocket width across the grip (0.3 per side)
-
-
-def _rs_len(zf, s):
-    bx, bz = rot_lever((RS_X, zf), s)
-    return math.hypot(bx - RS_X, RS_ZCAP - bz)
-
-
-_lo, _hi = 30.0, 60.0                                              # floor height in the lever frame so that the open length is RS_L_OPEN
-for _ in range(60):
-    _m = (_lo + _hi) / 2
-    if _rs_len(_m, 1.0) > RS_L_OPEN:
-        _lo = _m
-    else:
-        _hi = _m
-RS_ZF = round((_lo + _hi) / 2, 1)                                  # pocket floor z in the lever frame (seated pose)
-RS_L0 = RS_ZCAP - RS_ZF                                            # spring length at the seated pose
+RS_X = -104.0                       # spring axis x (24 mm behind the pivot), z = ZM, between the ears (0.5 mm clear of each)
+RS_YB = FG_Y1                       # lower seat: the top of the fixed grip (closed 23.5 mm long: about 2.5 N at the hand closed, 1.3 N open)
+RS_YT = PIV[1] - 6.0                # upper seat: underside of the lever's long arm, jaw closed
+RS_GUIDE_D, RS_GUIDE_LB, RS_GUIDE_LT, RS_GUIDE_DT = 5.6, 6.0, 3.0, 5.0   # the upper pin short and thin: it tilts with the lever (21.7 deg open) inside the spring
 
 
 def rs_geometry(s):
-    """Spring at stroke s. Bottom end centre B on the pocket floor (turns with the lever), top end centre T on the cap (fixed). The ends are flat, so the rim of each end touches
-    its plate at one edge when the axis is tilted: the modelled coil is shortened by e = R sin(tilt) at each end. Returns dict(B, T, L true length, u axis bottom->top, e_bot, e_top, tilt)."""
-    bx, bz = rot_lever((RS_X, RS_ZF), s)
-    ln = math.hypot(bx - RS_X, RS_ZCAP - bz)
-    ux, uz = (RS_X - bx) / ln, (RS_ZCAP - bz) / ln
-    a = math.radians(LEV_ANGLE * s)
-    n_floor = (math.sin(a), math.cos(a))                           # normal of the pocket floor in the tool frame
-    t_bot = math.acos(max(-1.0, min(1.0, ux * n_floor[0] + uz * n_floor[1])))
-    t_top = math.acos(max(-1.0, min(1.0, uz)))
-    R = RS_OD / 2
-    return dict(B=(bx, bz), T=(RS_X, RS_ZCAP), L=ln, u=(ux, uz), e_bot=R * math.sin(t_bot), e_top=R * math.sin(t_top), tilt=math.degrees(t_top), tilt_bot=math.degrees(t_bot))
+    """Return spring at stroke fraction s: ends B (fixed) and T (turns with the lever); a tilted flat end touches its seat with one edge (R |sin tilt| shorter)."""
+    B = (RS_X, RS_YB)
+    T = rot_lever((RS_X, RS_YT), s)
+    ln = math.hypot(T[0] - B[0], T[1] - B[1]); u = ((T[0] - B[0]) / ln, (T[1] - B[1]) / ln)
+    a_t = math.radians(LEV_ANGLE * s)
+    tb = math.acos(max(-1.0, min(1.0, u[1])))
+    tt = math.acos(max(-1.0, min(1.0, -u[0] * math.sin(a_t) + u[1] * math.cos(a_t))))
+    eb, et = (RS_OD / 2 + RS_WIRE) * math.sin(tb), (RS_OD / 2 + RS_WIRE) * math.sin(tt)   # outer edge of the end coil, plus a wire for the helix's own lead at the cut end
+    return dict(B=B, T=T, L=ln - eb - et, tilt=math.degrees(tt), tilt_bot=math.degrees(tb), e_bot=eb, e_top=et, u=u)
 
 
-THUMB_X0, THUMB_X1 = -178.0, -114.0                                # thumb loop on the fixed grip: same x range as the finger loop
-THUMB_IN = (-171.0, -121.0)                                        # opening 50 mm long (x) ...
-THUMB_Z0 = 76.0                                                    # top of the fixed grip
-THUMB_H = 22.0                                                     # ... 22 mm high, walls 7 mm (top wall 98..105)
-THUMB_R = 3.0                                                      # inner corners
+def rs_force(s):
+    return RS_RATE * (RS_FREE - rs_geometry(s)["L"])
+
+
+def _grip_rot(pt, psi):
+    """Point of the moving grip (closed pose) after the grip has turned psi rad further closed than the lever (about the pivot)."""
+    return rot_lever(pt, -psi / math.radians(-LEV_ANGLE))
+
+
+RAIL_Z0, RAIL_Z1 = 1.0, 47.0        # 46 mm rail
+RAILZ = (14.0, 34.0)                # its two screws, 20 mm apart
+# ---- version B force limiter ------------------------------------------------------------------------------------------------------------------
+# 15 Dec night: the vertical-handle lever needs more preload than the return spring can give (the return spring now works against the squeeze, and the slider's
+# guide has friction): Acxess Spring PC038-375-12800-MW-1560 (music wire): OD 9.53, wire 0.97, free 39.62, 12.8 coils, 1.269 N/mm, solid 13.31, max 33.4 N / 26.3 mm
+GL_OD, GL_WIRE, GL_FREE, GL_RATE, GL_SOLID, GL_NT = 9.525, 0.965, 39.62, 1.269, 13.31, 12.8
+GL_FMAX, GL_DMAX = 33.4, 26.3
+SPRING_REF = "Acxess Spring PC038-375-12800-MW-1560 (music wire): OD 9.53, wire 0.97, free 39.62, 12.8 coils, 1.269 N/mm, solid 13.31, max 33.4 N"
+MU_SET = 0.15                       # friction the nominal preload is set for (greased); the tool is calibrated on a kitchen scale anyway
+MU_ROLL = 0.01                      # the bearing on the drive pin: rolling, taken high
+
+
+def lever_torque(Fc, mu, s=0.0):
+    """Torque the lever must give (N mm) to put Fc on the card at stroke s: the bearing in the slot (MU_ROLL), the slider's guide (mu, side load Fc and the
+    lever's push across it), the pivot and slider pins turning in printed holes (mu), and the return spring against it. Same chain as docs/fa_calc.py."""
+    dx, dy = SPIN_X0 - S_TRAV * s - PIV[0], abs(SPIN_Y - PIV[1]); r = math.hypot(dx, dy)
+    F_slot = Fc * math.tan(WEDGE + math.atan(MU_ROLL)); Fs = F_slot
+    for _ in range(40):
+        Fs = F_slot + mu * (Fc + abs(Fs * dx / dy))
+    Ft = Fs * r / dy
+    g = rs_geometry(s); Frs = rs_force(s); aRS = PIV[0] - g["T"][0]
+    T = Ft * r + Frs * aRS
+    for _ in range(20):
+        R = math.hypot(Fs, Fs * dx / dy - Frs + T / abs(HAND_X - PIV[0]))
+        T = Ft * r + Frs * aRS + mu * (R * 2.5 + Ft * 2.0)
+    return T
+
+
+GL_GRIND = max(0.0, (GL_NT * GL_WIRE - GL_SOLID) / 2)
+GS_X_REF = -181.0
+GL_ARM_REF = abs(GS_X_REF - PIV[0])
+F_SET = P["f_spec"]                                             # the grip gives at 72 N on the card
+CARD_PER_TORQUE = 1.0 / (ARM_R * L / S_TRAV)                    # card force per lever torque (ideal wedge, no return spring): only a rough figure now
+
+
+def card_of_torque(T, mu=MU_SET):
+    """card force for a lever torque T (N mm), inverse of lever_torque (bisection)"""
+    lo, hi = 0.0, 500.0
+    for _ in range(50):
+        m = (lo + hi) / 2
+        if lever_torque(m, mu) > T: hi = m
+        else: lo = m
+    return (lo + hi) / 2
+GL_SET = lever_torque(F_SET, MU_SET) / GL_ARM_REF                 # spring preload, N: the lever's torque for 72 N on the card, greased, with the return spring against it
+GL_INST = GL_FREE - GL_SET / GL_RATE
+GL_TRAVEL = 1.4                                                 # how far the grip can give at the spring before it lands on the fixed grip's stop boss: 72 -> 84 N (1.269 N/mm)
+PSI = GL_TRAVEL / GL_ARM_REF
+PSI_DEG = math.degrees(PSI)
+STOP_Y = rot_lever((GRIP_X0 + 1.0, MG_Y0), -PSI / math.radians(-LEV_ANGLE))[1]    # B: grip's far bottom corner after the full give
 
 # ---- fixed side: back jaw, anvil, frame, foot rail --------------------------------------------------------
 GLUE = 0.1            # glue gap of bonded parts (pads, anvil, latch guide)
@@ -469,9 +524,6 @@ LEG_TOP = ZF0 - 1.05                                            # top of the foo
 FOOT_LEG_X0 = -33.0 + 6.0 + 1.25 + 1.0                         # = EAR_X0 + ROD_L_IN + EAR_WALL + 1.0 (asserted after those are defined)
 # M4 flat-head (ISO 10642) clamp screws: x, y, length. The screw at x = -36 (was -40) lets its nut clear the rail carriage (nut flats face +-x).
 CLAMP = ((-62, -4.0, 30), (-36, -4.0, 18), (-23.5, -4.0, 18))   # 14 Dec night: 3/16 in back jaw -> 25/16 became 30/18 (nut slot clear of the rail insert, 1.15 mm of thread past the nuts)   # 13 Dec: front screw -18 -> -23.5, its nut clear of the real J2 housing in the deep position
-GSTOP = (-183.0, YH)                                            # version A hard stop (13 Dec): set screw in the fixed grip near its end, the moving grip lands on its tip (was a stop screw under the jaw, which J2 now needs the room for)
-RAIL_Z0, RAIL_Z1 = 2.3, 52.3                                    # the 50 mm rail stands 0.5 mm above the foot rail sheet
-RAILZ = (RAIL_Z0 + 5.0, RAIL_Z1 - 5.0)                          # rail screws: the two end holes of the 50 mm rail
 # 15 Dec: the upright wall moved out of the jaw's width into the free strip on the SCROD side (y 14.3 to the SCROD at 17.1: nothing of the tool
 # or the crate there; Robbie: the motherboard is bare between the SRAM connector and the SCROD) and goes up to 0.9 mm under the next board's
 # stubs. Before, the leg stood inside the jaw's width and had to stay 1.05 mm under the front jaw (7.45 high): factor 0.37 at the pull-off.
@@ -494,7 +546,9 @@ TAB_Z0 = ZB0 - 1.3                                              # tab bottom: 1.
 TAB_SCREWS = ((-33.0, (ZB0 + ZB1) / 2), (-15.0, (ZB0 + ZB1) / 2))   # x, z: the washers (7 mm) end at the tab's ends; 24.5 mm apart (the farther apart, the smaller the screw forces)
 FLANGE_X0 = 44.0                                                # the flat flange (on the board, beside the connector) and the bend run from here to the far end
 FLANGE_REL = 2.5                                                # bend relief at the flange's start: 2.5 mm slot, its end round (R1.25)
-_wall = (box(FOOT_LEG_X0, 84.5, WALL_Y0, WALL_Y1, 0.3, WALL_LOW_TOP) + box(WALL_LOW_X, 84.5, WALL_Y0, WALL_Y1, WALL_LOW_TOP - 0.01, WALL_TOP))
+FOOT_Z0 = 2.0                                                   # 15 Dec evening: the wall's lower edge and the flange's underside (was 0.3): the ESD shoe under the flange (z 1.0 .. 2.0) is the only part that can touch the board
+SHOE_T = 1.0
+_wall = (box(FOOT_LEG_X0, 84.5, WALL_Y0, WALL_Y1, FOOT_Z0, WALL_LOW_TOP) + box(WALL_LOW_X, 84.5, WALL_Y0, WALL_Y1, WALL_LOW_TOP - 0.01, WALL_TOP))
 _ws = [e for e in _wall.edges() if abs(e.tangent_at(0.5).Y) > 0.999 and abs(e.center().X - WALL_LOW_X) < 1e-3]
 _wall = _wall.fillet(WALL_STEP_R, [e for e in _ws if abs(e.center().Z - WALL_LOW_TOP) < 0.02])          # inside corner of the step: R3
 _wt = [e for e in _wall.edges() if abs(e.tangent_at(0.5).Y) > 0.999 and abs(e.center().Z - WALL_TOP) < 1e-3 and e.center().X < 0]
@@ -509,43 +563,63 @@ _wall = _wall.fillet(1.5, _wt)
 from build123d import Polyline as _PL, make_face as _MF, extrude as _EX
 TAB_TOP_X = -5.5                                                # top of the front slope (on the wall's lower edge)
 TAB_BOT_X = -14.0                                               # bottom of the front slope
-_tpts = [(TAB_X0, TAB_Z0), (TAB_BOT_X, TAB_Z0), (TAB_TOP_X, 0.3), (FOOT_LEG_X0, 0.3), (FOOT_LEG_X0 - 3.0, 0.3), (TAB_X0, 0.3)]
-_tab = _EX(Plane.XZ * _MF(_PL(*[(px, pz) for px, pz in [(TAB_X0, TAB_Z0), (TAB_BOT_X, TAB_Z0), (TAB_TOP_X, 0.3), (TAB_X0, 0.3)]], close=True)), amount=FOOT_T)
+_tpts = [(TAB_X0, TAB_Z0), (TAB_BOT_X, TAB_Z0), (TAB_TOP_X, FOOT_Z0), (FOOT_LEG_X0, FOOT_Z0), (FOOT_LEG_X0 - 3.0, FOOT_Z0), (TAB_X0, FOOT_Z0)]
+_tab = _EX(Plane.XZ * _MF(_PL(*[(px, pz) for px, pz in [(TAB_X0, TAB_Z0), (TAB_BOT_X, TAB_Z0), (TAB_TOP_X, FOOT_Z0), (TAB_X0, FOOT_Z0)]], close=True)), amount=FOOT_T)
 _tab = Pos(0, WALL_Y1, 0) * _tab                                # Plane.XZ extrudes toward -y: put it between WALL_Y0 and WALL_Y1
 _tbb = _tab.bounding_box(); assert abs(_tbb.min.Y - WALL_Y0) < 1e-6 and abs(_tbb.max.Y - WALL_Y1) < 1e-6, (_tbb.min.Y, _tbb.max.Y)
 foot = _wall + _tab
 _tf = [e for e in foot.edges() if abs(e.tangent_at(0.5).Y) > 0.999 and abs(e.center().Z - TAB_Z0) < 1e-3]
 foot = foot.fillet(1.5, _tf)                                    # the tab's bottom corners R1.5
-_tf = [e for e in foot.edges() if abs(e.tangent_at(0.5).Y) > 0.999 and abs(e.center().X - TAB_TOP_X) < 1e-3 and abs(e.center().Z - 0.3) < 2e-3]
+_tf = [e for e in foot.edges() if abs(e.tangent_at(0.5).Y) > 0.999 and abs(e.center().X - TAB_TOP_X) < 1e-3 and abs(e.center().Z - FOOT_Z0) < 2e-3]
 assert len(_tf) == 1, len(_tf)
 foot = foot.fillet(3.0, _tf)                                    # top of the front slope: R3 (an obtuse corner; the round stays 1.0 mm in front of the board in the deep position)
-_tf = [e for e in foot.edges() if abs(e.tangent_at(0.5).Y) > 0.999 and abs(e.center().X - FOOT_LEG_X0) < 1e-3 and abs(e.center().Z - 0.3) < 2e-3]
+_tf = [e for e in foot.edges() if abs(e.tangent_at(0.5).Y) > 0.999 and abs(e.center().X - FOOT_LEG_X0) < 1e-3 and abs(e.center().Z - FOOT_Z0) < 2e-3]
 assert len(_tf) == 1, len(_tf)
 foot = foot.fillet(3.0, _tf)                                    # where the wall's rear edge comes down onto the tab: R3 (at x = -26, where the latch slide's ear starts, the round is 0.86 mm high: 2.1 mm under the ear)
 TAB_R = 3.0
 # flange and bend (a brake or a vise: inside radius 1 t, outside 2 t)
 BEND_RI = FOOT_T
 _ro, _ri = BEND_RI + FOOT_T, BEND_RI
-foot += box(FLANGE_X0, 84.5, 4.0, WALL_Y0 + 0.01, 0.3, 0.3 + FOOT_T)            # flange lying on the board, under the card, beside the connector
-foot -= box(FLANGE_X0, 84.5, WALL_Y1 - _ro, WALL_Y1 + 0.1, 0.3 - 0.1, 0.3 + _ro) - cylx(WALL_Y1 - _ro, 0.3 + _ro, FLANGE_X0 - 0.1, 84.6, 2 * _ro)
-foot += box(FLANGE_X0, 84.5, WALL_Y0 - _ri, WALL_Y0, 0.3 + FOOT_T - 0.01, 0.3 + FOOT_T + _ri) - cylx(WALL_Y0 - _ri, 0.3 + FOOT_T + _ri, FLANGE_X0 - 0.1, 84.6, 2 * _ri)
+foot += box(FLANGE_X0, 84.5, 4.0, WALL_Y0 + 0.01, FOOT_Z0, FOOT_Z0 + FOOT_T)            # flange lying on the board, under the card, beside the connector
+foot -= box(FLANGE_X0, 84.5, WALL_Y1 - _ro, WALL_Y1 + 0.1, FOOT_Z0 - 0.1, FOOT_Z0 + _ro) - cylx(WALL_Y1 - _ro, FOOT_Z0 + _ro, FLANGE_X0 - 0.1, 84.6, 2 * _ro)
+foot += box(FLANGE_X0, 84.5, WALL_Y0 - _ri, WALL_Y0, FOOT_Z0 + FOOT_T - 0.01, FOOT_Z0 + FOOT_T + _ri) - cylx(WALL_Y0 - _ri, FOOT_Z0 + FOOT_T + _ri, FLANGE_X0 - 0.1, 84.6, 2 * _ri)
 # bend relief at the flange's start: a 2 mm slot from the wall's lower edge to 0.5 mm past the bend zone, round end (a 2 mm drill)
-FLANGE_REL_Z = 0.3 + FOOT_T + _ri + 0.5
-foot -= (box(FLANGE_X0, FLANGE_X0 + FLANGE_REL, WALL_Y0 - _ri - 0.1, WALL_Y1 + 0.1, 0.0, FLANGE_REL_Z - FLANGE_REL / 2)
+FLANGE_REL_Z = FOOT_Z0 + FOOT_T + _ri + 0.5
+foot -= (box(FLANGE_X0, FLANGE_X0 + FLANGE_REL, WALL_Y0 - _ri - 0.1, WALL_Y1 + 0.1, FOOT_Z0 - 0.3, FLANGE_REL_Z - FLANGE_REL / 2)
          + cyly(FLANGE_X0 + FLANGE_REL / 2, FLANGE_REL_Z - FLANGE_REL / 2, WALL_Y0 - 0.1, WALL_Y1 + 0.1, FLANGE_REL))
 FOOT_RELIEF = (FLANGE_X0, FLANGE_X0 + FLANGE_REL, FLANGE_REL_Z)   # (kept for the drawings)
 for tx, tz in TAB_SCREWS:
     foot -= cyly(tx, tz, WALL_Y0 - 0.1, WALL_Y1 + 0.1, 3.4)    # ISO 273 medium clearance for M3
+TOWER_X = (-66.0, -52.0)            # tower: carries the rail on its front face (x = -52) and guides the slider in a tunnel
+TOWER_TOP = 47.0                    # 1.0 mm under the front section's side wall at board 102 (z 48)
+TOWER_YTOP = SY1 + 0.3 + 3.0        # 3 mm over the slider's tunnel
+# slider guide (15 Dec night): the slider's side load (the card force, in z, at the drive pin 15 mm in front of the tower) is taken right there by a U-channel
+# over the slider (two walls and a roof), so the tunnel does not have to take it as a couple (that would pinch the slider: about 3 x the friction)
+CH_X1 = -27.5                       # channel's front end (the carriage screw heads start at x = -26.7, the block's column at -25)
+CH_T, CH_R = 4.0, 3.0               # wall thickness (z), roof thickness (y)
+CH_Y0 = RISER_Y1 + 0.3              # walls' lower edge, 0.3 mm over the riser
 frame = (box(-70, BX, YB0, YB1, ZB1, 0.3)                      # base between the back jaw and the foot rail
          + box(-70, -66, YB0, YB1, 0.3, 0.3 + FOOT_T)           # back wall: joins the base to the tower
-         + box(-66, BX, YB0, YB1, 0.3, 0.3 + FOOT_T)            # 15 Dec: the old foot-rail slot filled in (the rail is bolted to the back jaw now); the clamp nuts sit on it
-         + box(-70, -52, YB0, YB1, 0.3 + FOOT_T, 52)            # tower carrying the rail
-         + box(-70, -52, YB1 - 0.01, YHB1, 14.0, 52)             # widened above the latch rod's notch, under the shifted SCROD-side pivot ear
-         + box(-70, -52, YHB0, YHB0 + 6.2, 52, 65) + box(-70, -52, YHB1 - 6.2, YHB1, 52, 65)   # pivot ears (13.0 mm apart: lever 12.4 mm, 0.3 mm each side)
-         + box(-190, -70, YHB0, YHB1, 63, 76)                   # fixed upper grip
-         + box(-78, -66, YHB0, YHB0 + 6.2, 52, 76) + box(-78, -66, YHB1 - 6.2, YHB1, 52, 76)   # ears into the grip
-         - box(-135, -69.9, YH - 6.6, YH + 6.6, 62.9, ARM_TOP + 0.8))    # channel under the fixed grip: the lever arm is slid in through it from behind (assembly); 15 Dec: from x -135 (was -126), the lever's raised neck passes it on the way in
-# notch around the card's Molex J2 (housing 6.35 mm under the card, to x = -12.83): in the deep position the tool is DEEP further in, so J2 sits at x - DEEP in the tool frame.
+         + box(-66, BX, YB0, YB1, 0.3, 0.3 + FOOT_T)            # the clamp nuts sit on it
+         + box(TOWER_X[0], TOWER_X[1] - 1.0, YB0, TOWER_YTOP, 0.3, TOWER_TOP)        # below y 14.5 its front stays 0.8 mm behind the post at board 102 even at the deep stop
+         + box(TOWER_X[1] - 1.01, TOWER_X[1], RAIL_Y - 6.0, TOWER_YTOP, 0.3, TOWER_TOP)   # the rail's seat
+         + box(TOWER_X[1] - 0.01, CH_X1, CH_Y0, TOWER_YTOP, SZ0 - 0.3 - CH_T, SZ0 - 0.3)              # slider guide: wall on the board's side
+         + box(TOWER_X[1] - 0.01, CH_X1, CH_Y0, TOWER_YTOP, SZ1 + 0.3, SZ1 + 0.3 + CH_T)              # wall on the far side
+         + box(TOWER_X[1] - 0.01, CH_X1, SY1 + 0.3, TOWER_YTOP, SZ0 - 0.3 - CH_T, SZ1 + 0.3 + CH_T)   # roof
+         + cyly(RS_X, ZM, RS_YB - 0.01, RS_YB + RS_GUIDE_LB, RS_GUIDE_D)   # return spring: its guide pin on the fixed grip
+         + box(GRIP_X0, TOWER_X[0] + 0.01, FG_Y0, FG_Y1, ZG0, ZG1))   # fixed (lower) grip: from the tower straight back
+frame -= box(TOWER_X[0] - 0.1, TOWER_X[1] + 0.1, SY0 - 0.3, SY1 + 0.3, SZ0 - 0.3, SZ1 + 0.3)   # tunnel for the slider (0.3 mm all round)
+for z0, z1 in ZE:                                               # two ears either side of the lever: upright part behind the slider, upper part over it, joined to the tower top
+    frame += box(EAR_V[0], EAR_V[1], FG_Y1 - 0.01, EAR_TOP, z0, z1) + box(EAR_V[1] - 0.01, TOWER_X[0] + 6.0, EAR_UP_Y0, EAR_TOP, z0, z1)
+_fl = box(LOOP_X[0], LOOP_X[1], FG_Y0 - LOOP_H - LOOP_W, FG_Y0 + 0.01, ZG0, ZG1)
+_fli = box(LOOP_IN[0], LOOP_IN[1], FG_Y0 - LOOP_H, FG_Y0, ZG0 - 1, ZG1 + 1)
+_fli = _fli.fillet(3.0, _fli.edges().filter_by(Axis.Z))
+frame += _fl - _fli                                             # finger loop under the fixed grip (fingers through it pull the grips apart: pulling a card off)
+frame -= cylz(PIV[0], PIV[1], ZE[0][0] - 1, ZE[1][1] + 1, 4.9)  # lever pivot: 5 mm dowel pin pressed into the ears (hole = d - 0.1)
+frame -= box(TOWER_X[1] - 0.1, CH_X1 + 0.1, SY0 - 0.3, SY1 + 0.3, SZ0 - 0.3, SZ1 + 0.3)   # inside of the channel (the tunnel's continuation)
+_rw = RB_OD + 0.6
+frame -= cyly(TONGUE[0], TONGUE[1], SY1, TOWER_YTOP + 1, _rw) + cyly(TONGUE[0], TONGUE[1] + L, SY1, TOWER_YTOP + 1, _rw) \
+    + box(TONGUE[0] - _rw / 2, TONGUE[0] + _rw / 2, SY1, TOWER_YTOP + 1, TONGUE[1], TONGUE[1] + L)      # opening in the roof over the drive pin: bearing and pin go in through it, grease too
 J2_NOTCH = box(J2_BOX[0] - DEEP - 1.0, BX + 0.1, YB0 - 1, J2_BOX[3] + 1.0, ZB1 - 0.1, 2.0)    # >= 1.0 mm clear of J2 in the deep position; right through the base (13 Dec) so the card can be put into the jaw from below on the bench (J2 hangs 6.35 mm under it)
 frame -= J2_NOTCH
 foot -= J2_NOTCH
@@ -561,106 +635,134 @@ for tx, tz in TAB_SCREWS:                                        # 15 Dec: the f
     back_bar -= cyly(tx, tz, YB1 - 6.5, YB1 + 0.1, 2.5)
 NUT_Z = ZB0 + HEAD_IN + CLAMP[0][2] - 3.2 - 1.5                          # long clamp screw: nut 3.2 high, 1.5 mm of thread stands out above it; nut sits in a side slot of the tower
 frame -= box(CLAMP[0][0] - 3.65, CLAMP[0][0] + 3.65, YB0 - 0.1, CLAMP[0][1] + 4.04 + 0.4, NUT_Z, NUT_Z + 3.2 + 0.3)   # slot: across flats 7.0 + 0.3, height 3.2 + 0.3, nut rests on its floor
-GS_ZB = 63.0                                                    # underside of the fixed grip
+ROD_Y, ROD_Z = 13.45, 5.1                                       # latch rod: 1.057 mm from the corner of the rail carriage, 2.25 mm over the foot rail sheet; the ear around it has 1.25 mm walls (13 Dec: was 12.7, 4.3 with a 0.45 mm wall)
+frame -= box(-71, -51, ROD_Y - 2.0, ROD_Y + 2.0, 0.3 + FOOT_T, ROD_Z + 1.0 + LIFT["vec"][2] + 1.0)   # notch for the latch rod (it rises 5 mm with the jaw): 1.0 mm clear all round
+STOP_X = (-189.0, -176.0)           # behind the loops (1 mm in from the grips' rounded far end): A's grip-stop screw / B's landing boss
 if not LIM:
-    ihd4s, ihdep4s = ins_hole(4, 8.1)                           # M4 x 8.1 insert, heat-set from the underside of the fixed grip (the stop load pushes it further in)
-    frame -= cylz(GSTOP[0], GSTOP[1], GS_ZB - 0.01, GS_ZB + ihdep4s, ihd4s)
-    frame -= cylz(GSTOP[0], GSTOP[1], GS_ZB + ihdep4s - 0.01, 76.1, 4.5)   # hex-key access from the top of the grip (outside the thumb loop)
+    GSTOP = (-182.5, ZM)            # version A hard stop: M4 set screw standing up out of a boss on the fixed grip; the moving grip lands on it (on a washer let into its underside)
+    GS_BOSS_TOP = MG_Y0 - 10.0      # boss top 10 mm under the moving grip; the screw stands 10 mm out of it
+    frame += box(STOP_X[0], STOP_X[1], FG_Y1 - 0.01, GS_BOSS_TOP, ZG0 + 5, ZG1 - 5)
+    ihd4s, ihdep4s = ins_hole(4, 8.1)
+    frame -= cyly(GSTOP[0], GSTOP[1], GS_BOSS_TOP - ihdep4s, GS_BOSS_TOP + 0.01, ihd4s)   # M4 x 8.1 insert, heat-set from the top of the boss
+    frame -= cyly(GSTOP[0], GSTOP[1], FG_Y0 - LOOP_W - 0.1, GS_BOSS_TOP - ihdep4s + 0.01, 4.5)   # hex-key access from below (2 mm key, through the grip)
+else:
+    frame += box(STOP_X[0], STOP_X[1], FG_Y1 - 0.01, STOP_Y, ZG0 + 5, ZG1 - 5)   # version B: the moving grip lands here when the limiter has given GL_TRAVEL
 ihd3, ihdep3 = ins_hole(3, 5.7)                                 # M3 x 5.7 inserts for the rail screws
 for rz in RAILZ:
-    frame -= cylx(YC, rz, -52.0 - ihdep3, -51.9, ihd3)
-frame -= cyly(-61.0, 58.5, min(YB0, YHB0) - 1, max(YB1, YHB1) + 1, 4.9)   # lever pivot: 5 mm dowel pin pressed in (hole = d - 0.1)
-# return spring: hole from the top of the fixed grip down into the lever channel (spring and cap go in from above), cross-pin holes (4 mm dowel, press fit 3.9) from both sides
-frame -= cylz(RS_X, YH, ARM_TOP + 0.8 - 0.5, THUMB_Z0 + 0.1, RS_HOLE_D)
-frame -= cyly(RS_X, RS_ZPIN, YH + 4.0, YHB1 + 1, 3.9) + cyly(RS_X, RS_ZPIN, YHB0 - 1, YH - 4.0, 3.9)
-# thumb loop (13 Dec): mirrors the finger loop on top of the fixed grip, opening 50 x 22, walls 7, inner corners R3, printed as part of the frame
-_th_in = box(THUMB_IN[0], THUMB_IN[1], YHB0 - 1, YHB1 + 1, THUMB_Z0, THUMB_Z0 + THUMB_H)
-_th_in = _th_in.fillet(THUMB_R, _th_in.edges().filter_by(Axis.Y))
-THUMB_Y0 = -8.4                                                    # loop stops 0.5 mm short of the RHIC modules in the crate model (they reach y = -8.9); the grip below it keeps the full 25.4 mm
-frame += box(THUMB_X0, THUMB_X1, max(THUMB_Y0, YHB0), YHB1, THUMB_Z0, THUMB_Z0 + THUMB_H + 7.0) - _th_in
-ROD_Y, ROD_Z = 13.45, 5.1                                       # latch rod: 1.057 mm from the corner of the rail carriage, 2.25 mm over the foot rail sheet; the ear around it has 1.25 mm walls (13 Dec: was 12.7, 4.3 with a 0.45 mm wall)
-frame -= box(-71, -51, ROD_Y - 2.0, YB1 + 0.1, 0.3 + FOOT_T, ROD_Z + 1.0 + LIFT["vec"][2] + 1.0)   # notch for the latch rod (it rises 5 mm with the jaw): 1.0 mm clear all round
-frame = round_grip(frame, -70.0, (YHB0, YHB1, max(THUMB_Y0, YHB0)), name="frame",
-                   rmax=None if LIM else (lambda sg: 1.0 if abs(sg[0] + 190.0) < 1e-3 and sg[2] < 70 else 3.0))   # A: R1 on the end's lower edge, so the grip-stop insert keeps its 2.1 mm wall
-add("Frame + fixed grip (printed)", frame, FRAME, G, "print", None, "One piece: joins the back jaw and the foot rail, carries the linear rail and the lever pivot. The thumb loop on top of the fixed grip (opening 50 x 22 mm, walls 7 mm, R3 inner corners, same x range as the finger loop) gives the thumb something to push against when the finger loop pulls a card off. A 10.2 mm hole and two 3.9 mm pin holes take the return spring and its cap.")
+    frame -= cylx(RAIL_Y, rz, TOWER_X[1] - ihdep3, TOWER_X[1] + 0.1, ihd3)
+frame = round_grip(frame, TOWER_X[0], (ZG0, ZG1), name="frame", ax="Z")
+add("Frame + fixed grip (printed)", frame, FRAME, G, "print", None, "One piece: joins the back jaw and the foot rail, carries the linear rail on its tower, guides the slider in the tower's tunnel and the channel in front of it, holds the lever pivot in two ears, and is the fixed (lower) grip with the finger loop under it; a guide pin on the grip's top holds the return spring's lower end.")
 add("Back jaw: 3/16 x 1 in stainless bar", back_bar, STEEL, G, "metal", None, "156.5 mm long, behind the board. Three countersunk holes, nothing else.")
 add("Foot rail, 1/16 in 4130 steel sheet (bent)", foot, "#6f8fb3", G, "metal", None,
     "Lies on the front of the board beside the connector, under the card. When a card is pulled off, this is what holds the board back. "
     f"0.063 in 4130 steel sheet, normalized (AMS 6345). No laser needed: an outline of straight cuts with rounded corners, one notch (round the card's J2), two 3.4 mm holes, a 2 mm relief slot and one 90 degree bend of the flange only (inside radius 1.6 mm, from x = {FLANGE_X0:g}); shop-made with saw, file, drill and a brake or vise, "
     f"or cut and bent by a sheet-metal service. The wall stands beside the front jaw, outside its width, {WALL_TOP - 0.3:.1f} mm tall, with a tab below the board plane in front of the board, bolted to the back jaw's edge (15 Dec: was a {LEG_TOP - 0.3:.1f} mm leg under the jaw).")
 stop = box(BX, -DEEP, 1.0, 4.0, ZB1, 0.3) + box(BX, -DEEP, 10.0, YB1, ZB1, 0.3)   # two fingers either side of the latch tooth (1.2 mm clear), at board height
+add("Foot rail shoe, ESD plastic (printed)", box(FLANGE_X0 + FLANGE_REL + 0.5, 84.0, 4.5, WALL_Y0 - _ri - 0.3, FOOT_Z0 - SHOE_T, FOOT_Z0 - GLUE), ESD, G, "print", None,
+    f"Glued under the foot rail's flange (0.1 mm glue gap): {SHOE_T:g} mm of ESD PETG. It is the only part of the foot rail that can touch the board (pressing it while a card is pulled off); "
+    f"the steel stays {FOOT_Z0:g} mm above the board and the shoe {FOOT_Z0 - SHOE_T:g} mm when the tool sits on the board.")
 add("Deep stop (part of the frame)", stop, FRAME, G, "print", None, "Where the board edge stops when the latch is pulled: 2.5 mm deeper than the working position.")
-# MGN9 rail as the maker draws it: 3.5 mm through hole, 6.0 mm counterbore 3.5 mm deep from the top face (x = -45.5)
-rail = box(-52, -45.5, YC - 4.5, YC + 4.5, RAIL_Z0, RAIL_Z1)
+# MGN9 rail as the maker draws it: 3.5 mm through hole, 6.0 mm counterbore 3.5 mm deep from the top face (x = -45.5). 15 Dec evening: on the tower's front face
+# above the post (y 21.5-30.5), z 1-47: 46 mm long (cut from a longer rail), screws 20 mm apart.
+rail = box(TOWER_X[1], TOWER_X[1] + 6.5, RAIL_Y - 4.5, RAIL_Y + 4.5, RAIL_Z0, RAIL_Z1)
 for rz in RAILZ:
-    rail -= cylx(YC, rz, -52.1, -45.4, 3.5) + cylx(YC, rz, -45.5 - 3.5, -45.4, 6.0)
-add("Linear rail MGN9, 50 mm", rail, STEEL, G, "buy")
+    rail -= cylx(RAIL_Y, rz, TOWER_X[1] - 0.1, TOWER_X[1] + 6.6, 3.5) + cylx(RAIL_Y, rz, TOWER_X[1] + 6.5 - 3.5, TOWER_X[1] + 6.6, 6.0)
+add(f"Linear rail MGN9, {RAIL_Z1 - RAIL_Z0:.0f} mm", rail, STEEL, G, "buy")
 HW = "#3d6fb0"
 GOLD = "#c9a227"
 if not LIM:
     def _gstop(sm):
         from bd_warehouse.fastener import SetScrew
-        return put(SetScrew("M4-0.7", 16, "iso4026", simple=sm), GSTOP[0], GSTOP[1], GS_ZB - 6.0 + 16.0, "+z")   # tip 6.0 below the fixed grip = on the moving grip when the card is fully on
+        return put(SetScrew("M4-0.7", 16, "iso4026", simple=sm), GSTOP[0], MG_Y0 - 0.5 - 16.0, GSTOP[1], "-y")   # hex socket at the bottom, tip on the washer let into the moving grip (0.5 deep) when the card is fully on
     addf("Travel stop: grip stop set screw M4 x 16 (adjustable)", _gstop, "#5fa8d3", G, "buy", None,
-         "Version A hard stop. ISO 4026 flat-point set screw in an M4 insert near the end of the fixed grip; the moving grip lands on its tip when the card is fully on, so squeezing harder cannot press the card further. "
-         "At 122 mm from the pivot (the jaw is at 34 mm), one turn (0.7 mm) moves the stop 0.2 mm at the card. Set on the bench with a 2 mm hex key from the top of the grip, then a drop of thread locker.")
+         f"Version A hard stop. ISO 4026 flat-point set screw in an M4 insert in a boss on the fixed grip behind the loops; the moving grip lands on its tip when the card is fully on, so squeezing harder cannot press the card further. "
+         f"At {abs(GSTOP[0] - PIV[0]):.0f} mm from the pivot, one turn (0.7 mm) moves the stop {0.7 * ARM_R / abs(GSTOP[0] - PIV[0]) * L / S_TRAV:.2f} mm at the card. Set on the bench with a 2 mm hex key from below (through the fixed grip), then a drop of thread locker.")
 addf("M4 flat-head screws, frame clamp (1 x 30, 2 x 18)", lambda sm: many(put(fast("csk", 4, ln, sm), hx, hy, ZB0 + HEAD_IN, "-z") for hx, hy, ln in CLAMP), HW, G, "buy", None,
      "ISO 10642 from behind, heads 0.1 mm below the surface of the back jaw: clamp back jaw, frame and foot rail together.")
 addf("M4 nuts, frame clamp (2)", lambda sm: many(put(fast("nut", 4, None, sm), hx, hy, 0.3 + FOOT_T, "+z", 30) for hx, hy, ln in CLAMP[1:]), HW, G, "buy", None,
-     "ISO 4032, lying on the foot rail sheet, flats facing +-x (clear of the rail carriage).")
+     "ISO 4032, lying on the base, flats facing +-x.")
 addf("M4 nut in the tower slot (1)", lambda sm: put(fast("nut", 4, None, sm), CLAMP[0][0], CLAMP[0][1], NUT_Z, "+z", 30), HW, G, "buy", None, "ISO 4032. Slid in from the side before the long clamp screw goes in.")
 if not LIM:
-    addf("M4 threaded insert, stop screw (1)", lambda sm: put(fast("ins", 4, 8.1, sm), GSTOP[0], GSTOP[1], GS_ZB, "+z"), GOLD, G, "buy", None, "CNC Kitchen M4 x 8.1, heat-set from the underside of the fixed grip (grip stop).")
-addf("M3 threaded inserts, rail (2)", lambda sm: many(put(fast("ins", 3, 5.7, sm), -52.0 - 5.7, YC, rz, "+x") for rz in RAILZ), GOLD, G, "buy", None, "CNC Kitchen M3 x 5.7, heat-set into the front face of the tower.")
+    addf("M4 threaded insert, stop screw (1)", lambda sm: put(fast("ins", 4, 8.1, sm), GSTOP[0], GS_BOSS_TOP, GSTOP[1], "-y"), GOLD, G, "buy", None, "CNC Kitchen M4 x 8.1, heat-set from the top of the stop boss on the fixed grip.")
+addf("M3 threaded inserts, rail (2)", lambda sm: many(put(fast("ins", 3, 5.7, sm), TOWER_X[1] - 5.7, RAIL_Y, rz, "+x") for rz in RAILZ), GOLD, G, "buy", None, "CNC Kitchen M3 x 5.7, heat-set into the front face of the tower.")
 addf("M3 button-head screws, foot rail tab (2)", lambda sm: many(put(fast("btn", 3, 8, sm), tx, WALL_Y1, tz, "+y") for tx, tz in TAB_SCREWS), HW, G, "buy", None,
      "ISO 7380-1 M3 x 8, through the foot rail's tab into M3 threads tapped in the SCROD-side edge of the back jaw: they carry the pull-off moment from the wall into the back jaw.")
 add("M3 washers, foot rail tab spacers (2)", many(cyly(tx, tz, YB1, WALL_Y0, 7.0) - cyly(tx, tz, YB1 - 0.1, WALL_Y0 + 0.1, 3.2) for tx, tz in TAB_SCREWS), "#9aa3ad", G, "buy", None,
     "ISO 7089 M3 washers (3.2 x 7 x 0.5) between the tab and the back jaw's edge: the wall stands 0.5 mm outside the jaws, the washer fills that gap.")
-addf("M3 x 8 cap screws, rail (2)", lambda sm: many(put(fast("cap", 3, 8, sm), -49.0, YC, rz, "+x") for rz in RAILZ), HW, G, "buy", None, "ISO 4762 in the rail's counterbores, into the inserts.")
+addf("M3 x 8 cap screws, rail (2)", lambda sm: many(put(fast("cap", 3, 8, sm), TOWER_X[1] + 3.0, RAIL_Y, rz, "+x") for rz in RAILZ), HW, G, "buy", None, "ISO 4762 in the rail's counterbores, into the inserts.")
 
 # ---- moving side: carriage, front jaw, pads, far hook, latch ----------------------------------------------
-carr = box(-49.8, -42, YC - 10, YC + 10, 6, 46) - box(-52.1, -45.0, YC - 4.8, YC + 4.8, 5, 47)    # saddle over the rail (H 10, H1 2.2): 0.3 mm beside the rail, 0.5 mm over it, 1.0 mm over the rail screw heads
+MZ0 = 2.0                                                       # MGN9H carriage block, jaw closed: z 2.0 .. 41.9 (on the 1..47 rail; open 7.0 .. 46.9)
+MZ1 = MZ0 + 39.9
+MZC = (MZ0 + MZ1) / 2
+carr = box(TOWER_X[1] + 2.2, TOWER_X[1] + 10.0, RAIL_Y - 10, RAIL_Y + 10, MZ0, MZ1) - box(TOWER_X[1] - 0.1, TOWER_X[1] + 7.0, RAIL_Y - 4.8, RAIL_Y + 4.8, MZ0 - 1, MZ1 + 1)   # saddle over the rail (H 10, H1 2.2)
+CAR_FACE = TOWER_X[1] + 10.0                                    # its mounting face (x = -42)
 FJ_MILLED = P["fj_gap_t"] < P["bar_t"] - 1e-6                    # 15 Dec: False (plain bar, no milling)
-if FJ_MILLED:
-    front_bar = box(-42, FJ_STEP_X, YB0, YB1, ZF0, ZF1) + box(FJ_STEP_X - 0.01, 88.5, YB0, YB1, ZF0, ZF1G)   # 3/16 in bar, milled to fj_gap_t between the boards
-    _fjs = [e for e in front_bar.edges() if abs(e.tangent_at(0.5).Y) > 0.999 and abs(e.center().X - FJ_STEP_X) < 1e-3 and abs(e.center().Z - ZF1G) < 1e-3]
-    assert len(_fjs) == 1, len(_fjs)
-    front_bar = front_bar.fillet(0.5, _fjs)                     # inside corner of the milled step: R0.5 (1 mm end mill corner)
-else:
-    front_bar = box(-42, 88.5, YB0, YB1, ZF0, ZF1)              # plain 3/16 in bar: nothing milled (the 0.6 mm relief over J2 went on 14 Dec: J2's pins clear the jaw by 1.05 mm without it)
-BLK_X1 = -11.0                                                  # end of the carriage block (was -12): 2.2 mm of plastic behind the M4 insert at x = -16
-CB_EAR = 6.5          # carriage block ears stand 6.5 mm either side of the centre line: 13.0 mm apart, lever 12.4 mm (0.3 mm each side)
-cblock = (box(-42, BLK_X1, YB0, YB1, ZF1, 49)
-          + box(-33, -21, YH - 10, YH - CB_EAR, 49, 68) + box(-33, -21, YH + CB_EAR, YH + 10, 49, 68)     # ears for the link pin (on the lever's centre line)
-          + box(-33, -21, YB1 - 0.01, YH + 10, ZF1, 49.01))     # 14 Dec night: the +y ear overhangs the block since the 6 mm handle shift: the block is filled in under it (it hung on a 0.2 mm strip)
+front_bar = box(-42, 88.5, YB0, YB1, ZF0, ZF1)                  # plain 3/16 in bar: nothing milled
+BLK_X1 = -3.0                                                   # front end of the carriage block (2.5 mm in front of the board edge in the deep position)
+BLK_TOP = 44.0                                                  # top of the block over the jaw (open: 49, under the crate's rack column at z 50)
+RISER_X1 = -25.0                                                # the riser ends where the post (x -50.2 .. -25.2) ends; in front of it the block may sit on the jaw
+# Carriage block, 15 Dec evening. The post at board 102 (x -50.2..-25.2, y < 14.5, z >= 20) leaves only the bar under it, so the block is in two parts joined
+# in front of the post: the riser beside the jaw (y > 14.6, bolted to the MGN9H) and the part that clamps the jaw (x -25 .. -3), with a bridge
+# over the neighbour board's SCROD connectors (they reach z 29.3 at x > -20, y > 18.5) and over the foot rail's wall.
+BLK_NOSE = (-9.0, 21.8)                                         # in front of x = -9 the block stays under z 21.8: an installed card on the next board reaches x = -5.9 at z 27.3 (open +5, deep +2.5)
+cblock = (box(CAR_FACE, RISER_X1, RISER_Y0, RISER_Y1, MZ0, MZ1 + 0.1)                 # riser on the MGN9H
+          + box(RISER_X1 - 0.01, RISER_X1 + 2.0, RISER_Y0, RISER_Y1, ZF1, BLK_TOP)      # column: joins the riser to the front part (stays at x < -23: the neighbour's SCROD connectors start at x = -20, deep -22.5)
+          + box(RISER_X1, BLK_NOSE[0], YB0, YB1, ZF1, BLK_TOP)                         # on the jaw
+          + box(BLK_NOSE[0] - 0.01, BLK_X1, YB0, YB1, ZF1, BLK_NOSE[1])                # its nose
+          + box(RISER_X1, -17.5 - WALL_STEP_R - 0.6, YB1 - 0.01, 18.4, ZF1, BLK_TOP)   # beside the jaw, over the low part of the foot rail's wall (top 12.8, then its R3 step)
+          + box(-17.5 - WALL_STEP_R - 0.61, BLK_NOSE[0], YB1 - 0.01, 18.4, WALL_TOP + 0.6, BLK_TOP))   # over its tall part (top 17.8)
+cblock -= cyly(TONGUE[0], TONGUE[1], TP_Y0 - 0.5, RISER_Y1 + 0.1, TP_D - 0.1)   # drive pin: press fit, 9.2 mm deep
 SPR_G = 69e3                                                    # shear modulus of 302 stainless wire, N/mm2
-LINK = (-27.0, 60.0)                                            # link pin axis (x, z)
-cblock -= cyly(LINK[0], LINK[1], min(YB0, YH - 10) - 1, max(YB1, YH + 10) + 1, 3.9)         # 4 mm dowel pin pressed in (hole = d - 0.1)
-JAWX = (-36.5, -24.8, -16.8)                                    # countersunk M4 on the centre line (both versions since the 13 Dec grip limiter: the carriage block of B is the same as A's)
-# 13 Dec, CNC Kitchen minimum wall 2.1 mm round an M4 insert hole: x = -16 -> -16.8 (plastic to the head stub of the carriage screws), A middle -24.5 -> -24.8 (plastic between the two
-# insert holes), B first -36.5 -> -37.0 (plastic to the limiter bore). The first one was moved from -38 earlier: its head would have reached the end of the jaw bar.
+JAWX = (-20.0, -8.0)                                            # countersunk M4 on the centre line, into inserts in the front part of the block
 NJ = len(JAWX)
-HEAD_IN_JAW = 0.2     # these heads sit 0.2 below the underside of the jaw: 0.3 mm clear of the glued-on latch guide
-ihd4, ihdep4 = ins_hole(4, 8.1)                                 # M4 x 8.1 inserts in the block
+HEAD_IN_JAW = 0.2
+ihd4, ihdep4 = ins_hole(4, 8.1)
 for hx in JAWX:
     cblock -= cylz(hx, YC, ZF1 - 0.05, ZF1 + ihdep4, ihd4)
     front_bar -= cylz(hx, YC, ZF0 - 1, ZF1 + 1, 4.5) + csk_cut(hx, YC, ZF0, +1, HEAD_IN_JAW)
-CAR_HEAD = -14.7                                                # x of the carriage screw head seat: the tip then ends 2.7 mm into the carriage (its threads are 3.0 deep)
-CAR_LEN = 30                                                    # both versions (A used M3 x 10 with a 23 mm long access tunnel until 13 Dec: it came within 1.7 mm of the jaw inserts)
+CAR_LEN = 18                                                    # heads at x -26.7 .. -23.7: 0.8 mm behind the neighbour's SCROD connectors at the deep stop
+CAR_HEAD = CAR_FACE - 2.7 + CAR_LEN                             # head seat: the tip ends 2.7 mm into the carriage's 3.0 mm threads
 CAR_SCREWS = []
-for cy in (YC - 7.5, YC + 7.5):                                 # MGN9H: four M3 x 3 deep threads, 15 x 16 mm apart
-    for cz in (18.0, 34.0):
-        carr -= cylx(cy, cz, -45.0, -41.9, 2.5)                 # tapped M3: 3.0 mm deep from the mounting face (x = -42)
-        cblock -= cylx(cy, cz, -42.1, CAR_HEAD, 3.4) + cylx(cy, cz, CAR_HEAD, BLK_X1 + 0.1, 6.0)   # clearance hole, then the head / hex key access hole
+for cy in (RAIL_Y - 7.5, RAIL_Y + 7.5):                         # MGN9H: four M3 x 3 deep threads, 15 x 16 mm apart
+    for cz in (MZC - 8.0, MZC + 8.0):
+        carr -= cylx(cy, cz, CAR_FACE - 3.0, CAR_FACE + 0.1, 2.5)
+        cblock -= cylx(cy, cz, CAR_FACE - 0.1, CAR_HEAD, 3.4) + cylx(cy, cz, CAR_HEAD, BLK_X1 + 0.1, 6.0)   # clearance hole, then the head / hex key tunnel
         CAR_SCREWS.append((cy, cz))
 add("Rail carriage MGN9H", carr, "#7d8590", G, "buy", LIFT)
-addf("M3 x 30 cap screws, carriage (4)", lambda sm: many(put(fast("cap", 3, CAR_LEN, sm), CAR_HEAD, cy, cz, "+x") for cy, cz in CAR_SCREWS), HW, G, "buy", LIFT,
-     "ISO 4762 through the whole carriage block into the carriage, heads in the counterbores at the back face of the block.")
+addf(f"M3 x {CAR_LEN} cap screws, carriage (4)", lambda sm: many(put(fast("cap", 3, CAR_LEN, sm), CAR_HEAD, cy, cz, "+x") for cy, cz in CAR_SCREWS), HW, G, "buy", LIFT,
+     "ISO 4762 through the riser into the carriage; heads in the riser, reached with the hex key through the tunnels in the block.")
 N_INS_JAW, N_JAW_SCR = f"M4 threaded inserts, jaw ({NJ})", f"Jaw screws, M4 x 12 flat head ({NJ})"
 addf(N_INS_JAW, lambda sm: many(put(fast("ins", 4, 8.1, sm), hx, YC, ZF1 + 8.1, "-z") for hx in JAWX), GOLD, G, "buy", LIFT, "CNC Kitchen M4 x 8.1, heat-set into the underside of the carriage block.")
 addf(N_JAW_SCR, lambda sm: many(put(fast("csk", 4, 12, sm), hx, YC, ZF0 + HEAD_IN_JAW, "-z") for hx in JAWX), HW, G, "buy", LIFT, "ISO 10642 from below, heads 0.2 mm below the underside of the front jaw.")
-add("Front jaw: 3/16 x 1 in stainless bar", front_bar, STEEL, G, "metal", LIFT, "130.5 mm long, in front of the card. Three countersunk holes" + (f". Milled from {P['bar_t']:.2f} to {P['fj_gap_t']:.2f} mm over the part that goes between the boards (x > {FJ_STEP_X:g}), R0.5 inside corner." if FJ_MILLED else "; plain bar, nothing milled."))
-add("Carriage block (printed)", cblock, "#c4622d", G, "print", LIFT, "Clamps the front jaw to the rail carriage. The lever is pinned to it, so the lever can push and pull.")
+add("Front jaw: 3/16 x 1 in stainless bar", front_bar, STEEL, G, "metal", LIFT, "130.5 mm long, in front of the card. Two countersunk holes; plain bar, nothing milled.")
+add("Carriage block (printed)", cblock, "#c4622d", G, "print", LIFT,
+    "Bolted to the rail carriage (riser beside the jaw) and to the front jaw (front part, on the jaw); a bridge joins the two in front of the crate's post. "
+    "The 5 mm drive pin pressed into the riser's top carries a small ball bearing that rolls in the slider's slanted slot: the slider moving 8 mm along the tool moves the jaw 5 mm.")
+# ---- slider (15 Dec evening): moves along x in the tower's tunnel; the lever's short arm drives it through a 4 mm pin in its fork ------------------
+SL_X0, SL_X1 = SPIN_X0 - 10.0, -22.85                           # jaw closed; the front end is 2.85 mm behind the neighbour's SCROD connectors even in the deep position
+slider = box(SL_X0, SL_X1, SY0, SY1, SZ0, SZ1)
+slider -= box(SL_X0 - 0.1, SPIN_X0 + 10.0, SY0 - 0.1, SY1 + 0.1, ZL0 - 0.3, ZL1 + 0.3)   # fork for the lever's short arm
+_gc = (TONGUE[0] + S_TRAV / 2, TONGUE[1] + L / 2)               # slot centre (closed frame of the slider): the drive pin goes from one end (closed) to the other (open)
+_gl = math.hypot(S_TRAV, L) + 1.0                               # centre-to-centre length: the stroke plus 0.5 mm over each end
+_gu = (math.cos(WEDGE), math.sin(WEDGE))
+GROOVE = (Pos(_gc[0], (SY0 + SY1) / 2, _gc[1]) * Rot(0, -math.degrees(WEDGE), 0) * Box(_gl, SY1 - SY0 + 0.2, G_W)
+          + cyly(_gc[0] - _gl / 2 * _gu[0], _gc[1] - _gl / 2 * _gu[1], SY0 - 0.1, SY1 + 0.1, G_W)
+          + cyly(_gc[0] + _gl / 2 * _gu[0], _gc[1] + _gl / 2 * _gu[1], SY0 - 0.1, SY1 + 0.1, G_W))
+slider -= GROOVE                                                # slanted slot right through the slider, round ends
+slider -= cylz(SPIN_X0, SPIN_Y, SZ0 - 1, SZ1 + 1, 3.9)           # 4 mm dowel pin pressed into the fork's cheeks
+add("Slider (printed)", slider, "#b5651d", G, "print", SLIDE,
+    f"Runs {S_TRAV:g} mm along the tool in the tower's tunnel and the guide channel in front of it (two walls and a roof). The lever pushes it in (jaw closes) and pulls it back (jaw opens); its groove, slanted {math.degrees(WEDGE):.1f} degrees, "
+    "drives the carriage through the bearing on the 5 mm drive pin in its slot. Grease its sides where it runs in the guide.")
+
+add("Drive pin (5 mm)", cyly(TONGUE[0], TONGUE[1], TP_Y0, TP_Y1, TP_D), "#9aa3ad", G, "buy", LIFT,
+    f"ISO 8734 dowel {TP_D:g} x {TP_LEN:g}, pressed from above through the bearing into the riser (9.2 mm deep, hole {TP_D - 0.1:.1f}).")
+_rb = cyly(TONGUE[0], TONGUE[1], RB_Y0, RB_Y0 + RB_W, RB_OD) - cyly(TONGUE[0], TONGUE[1], RB_Y0 - 0.1, RB_Y0 + RB_W + 0.1, RB_ID)
+add("Drive pin washer, M5 DIN 433", cyly(TONGUE[0], TONGUE[1], RISER_Y1, RB_Y0, 9.0) - cyly(TONGUE[0], TONGUE[1], RISER_Y1 - 0.1, RB_Y0 + 0.1, 5.3), "#9aa3ad", G, "buy", LIFT,
+    "Small M5 washer (DIN 433, 5.3 x 9 x 1) on the riser's top under the bearing: it lifts the bearing so all of its width runs on the slot's walls.")
+add("Drive pin bearing, MR105ZZ", _rb, "#b9c2cc", G, "buy", LIFT,
+    f"Miniature ball bearing MR105ZZ ({RB_ID:g} x {RB_OD:g} x {RB_W:g} mm, static load rating about 170 N), loose on the drive pin, on an M5 washer on the riser's top. It rolls on the slot's walls. "
+    "Washer and bearing go in from above through the opening in the guide's roof, before the drive pin.")
 
 pads = (box(46.5, 58.5, -7.0, 4.3, S + T, ZF0 - GLUE)           # A: bare board over the connector, near end
         + box(75.5, 84.0, -7.5, 4.5, S + T, ZF0 - GLUE)         # B: bare board over the connector, far end
@@ -765,257 +867,176 @@ for x0, x1 in ((0.5, 5.0),):                                     # strap under t
 guide += cylx(LS_Y, LS_Z, LS_X0 - 0.2, LS_X0 + LS_PIN_L, LS_PIN_D)   # printed pin for the spring (1.6 mm: 0.32 mm radial clearance in the 2.24 ID)
 add("Latch guide (printed)", guide, "#7a4a2a", G, "print", LIFT, "One piece, glued under the front jaw (0.1 mm glue gap) with the latch slide and its spring already inside: two walls, one strap and a seat for the spring with a 1.6 mm x 12 mm pin that centres it.")
 
-# ---- lever -------------------------------------------------------------------------------------------------
-PIV = (-61.0, 58.5)
-LEV_ANGLE = -math.degrees(L / 34.0)
-LEV = dict(type="rotate", point=[PIV[0], 0, PIV[1]], axis=[0, 1, 0], angle=LEV_ANGLE)
-LW = 6.2
-# 13 Dec (night): the lever was only 12.4 x 5 mm (z 54.5-59.5) from x = -76 to -70, where it passes over the tower under the fixed grip:
-# about 29 x the card force in bending there, 40-48 MPa in PETG. Now deeper everywhere the lever's swing allows (0.6 mm or more from the tower
-# in every pose, worked out by turning the lever through its whole stroke): the drop comes forward to x = -74, a step under the strip
-# reaches down to z 50.5 / 52.5, the pivot boss goes down to z 53.8, and the top of the strip rises to z 62 (1.0 mm under the fixed grip).
-LEV_TOP = 65.0                                                     # 15 Dec: 62 -> 65 (factor 3 at x = -70): the strip runs in the assembly channel under the fixed grip (roof 66.8); 1.2 mm under it in the seated pose, 0.6 at B's overtravel
-lever = (box(-61, -22, YH - LW, YH + LW, 55.5, ARM_TOP)             # load arm, between the ears of the carriage block
-         + box(-66, -56, YH - LW, YH + LW, 53.8, LEV_TOP)          # pivot boss, between the ears of the frame (they stand to z 65)
-         + box(-71.6, -61, YH - LW, YH + LW, 54.5, LEV_TOP)
-         + box(-72.2, -71.6, YH - LW, YH + LW, 52.5, LEV_TOP)       # steps down beside the tower's back edge
-         + box(-74, -72.2, YH - LW, YH + LW, 50.5, LEV_TOP)
-         + box(-81, -74, YH - LW, YH + LW, 54.5, LEV_TOP)
-         + box(-96, -81, YH - LW, YH + LW, 54.5, 59.5)              # over the return spring (B), under the fixed grip
-         + box(-96, -74, YH - LW, YH + LW, 43 - GD, 59.5))          # drop behind the tower
-if not LIM:
-    lever += (box(-190, -84, YHB0, YHB1, 43 - GD, 57 - GD)          # moving lower grip
-              + (box(-178, -114, YHB0, YHB1, LOOP_Z0, 43 - GD) - box(-171, -121, YHB0 - 1, YHB1 + 1, 21 - GD, 43.1 - GD)))   # finger loop: lets the hand open the jaws with force
-
-# ---- version B force limiter in the grip (13 Dec) --------------------------------------------------------------
-# The lower grip with the finger loop is a separate part (the "moving grip"). It turns about the lever pivot like the lever, guided on the lever's bar by two
-# 4 mm pins in short arcs (circles about the pivot), so the only thing it can pass to the lever while squeezing is a torque about the pivot, through one spring:
-# card force = spring force x 119.5 / 34, wherever the hand squeezes. Pulling a card off goes through the pins (the arc ends), rigid.
-# Spring (until 14 Dec): Century Spring 71153SCS; now an Acxess stock spring with an adjustable preload (below).
-# solid 18.54, total coils 17.4, suggested max load 32.47 N, suggested max deflection 24.13 mm.
-# 14 Dec (night): the preload is now set by an M3 set screw under the spring's lower seat, so an ordinary (cheap) spring of about the right size works:
-# set it on the bench so that the grip gives at 72 N on the card (7.3 kg on a kitchen scale under the jaw). The spring below is the reference spring used
-# for the geometry and the force analysis (SPRING_REF); a different spring is fine if the set screw can reach 20.5 N with it (see the range printed below).
-GL_OD, GL_WIRE, GL_FREE, GL_RATE, GL_SOLID, GL_NT = 9.14, 0.97, 35.05, 2.24, 9.7, 9.0
-GL_FMAX = 37.9                                                  # maker's maximum load
-GL_DMAX = GL_FMAX / GL_RATE
-SPRING_REF = "Acxess Spring PC038-360-9000-MW (music wire): OD 9.14, wire 0.97, free 35.05, 7 active coils, 2.24 N/mm, solid 9.7, max 37.9 N"
-GL_GRIND = max(0.0, (GL_NT * GL_WIRE - GL_SOLID) / 2)
-GS_X = -180.5                                                   # spring axis (vertical, y = YC), in the back wall of the finger loop
-GL_ARM = abs(GS_X - PIV[0])                                     # 119.5 mm: lever arm of the spring force about the pivot
-F_SET = P["f_spec"]                                             # the grip gives at 72 N on the card
-GL_SET = F_SET * 34.0 / GL_ARM                                  # spring preload, N
-GL_INST = GL_FREE - GL_SET / GL_RATE                            # installed length
-GL_TRAVEL = 1.5                                                 # how far the grip can give (vertical, at the spring) before it lands on the fixed grip (14 Dec night: 2.5 -> 1.5 with the stiffer 2.24 N/mm spring: same ~84 N at most)
-PSI = GL_TRAVEL / GL_ARM                                        # the grip's turn relative to the lever then (rad)
-PSI_DEG = math.degrees(PSI)
-KB_W, KB_Z0, KB_Z1 = 8.0, 47.0, 58.0                            # lever bar inside the grip: 16 wide, z 47..58
-GS_ZTOP = KB_Z1 - 2.0                                           # upper spring seat: pocket roof in the lever bar (2 mm of plastic over it)
-GS_ZBOT = GS_ZTOP - GL_INST                                     # lower seat: top of the washer on the preload set screw
-SS_WASH_T, SS_WASH_OD = 2.0, 9.2                                # printed spring seat: a solid disc (no hole: a washer's hole would let the set screw through), 2.0 thick, 9.2 in the 9.74 bore
-SS_LEN = 16                                                     # ISO 4026 M3 x 16 set screw, 1.5 mm hex key from below (the spring is at most ~24 N: M3 is plenty)
-SS_INS_L = 5.7                                                  # M3 x 5.7 heat-set insert, pressed in from the underside of the finger loop
-SS_REC = 2.0                                                    # the insert sits 2 mm up a 6.5 mm access hole, so the set screw's end stays inside the grip
-SS_TIP = GS_ZBOT - SS_WASH_T - 0.02                             # set screw tip at the nominal preload (0.02: washer just under the spring's end, so the touching faces are not counted as overlap)
-SS_INS_TOP = LOOP_Z0 + SS_REC + SS_INS_L                        # top of the insert = floor of the spring bore
-SS_TIP_MAX = SS_INS_TOP + SS_LEN - 3.0                          # at least 3 mm (6 threads) in the insert
-SS_TIP_MIN = LOOP_Z0 + SS_LEN                                   # screw end flush with the underside of the grip
-assert not LIM or SS_TIP_MIN <= SS_TIP <= SS_TIP_MAX, (SS_TIP, SS_TIP_MIN, SS_TIP_MAX)
-GP_KD = 11.6                                                    # pocket in the lever bar: 1.23 mm radial room, because the lower end moves 0.9 mm sideways as the grip gives
-GP_HD = GL_OD + 0.6                                             # pocket in the grip: 0.3 mm radial
-HF_Z0, HF_TOP = 43 - GD, KB_Z0 - (GL_TRAVEL * 129.0 / GL_ARM + 1.0)    # grip floor: 1.0 mm under the lever bar even when the grip has given (2.7 mm at its end)
-HW_IN = KB_W + 0.3                                              # grip side walls start 0.3 mm outside the lever bar
+# ---- lever (15 Dec evening): pivot axis z, short arm down to the slider pin, long arm back to the moving (upper) grip ---------------------------
+LEV = dict(type="rotate", point=[PIV[0], PIV[1], 0], axis=[0, 0, 1], angle=LEV_ANGLE)
+_ux, _uy = (SPIN_X0 - PIV[0]) / math.hypot(SPIN_X0 - PIV[0], SPIN_Y - PIV[1]), (SPIN_Y - PIV[1]) / math.hypot(SPIN_X0 - PIV[0], SPIN_Y - PIV[1])
+_al = math.hypot(SPIN_X0 - PIV[0], SPIN_Y - PIV[1]) + 4.5
+LW = ZL1 - ZL0
+lever = cylz(PIV[0], PIV[1], ZL0, ZL1, 15.0)                                               # pivot boss
+lever += Pos(PIV[0] + _ux * _al / 2, PIV[1] + _uy * _al / 2, (ZL0 + ZL1) / 2) * Rot(0, 0, math.degrees(math.atan2(_uy, _ux))) * Box(_al, 10.0, LW)   # short arm
+lever += box(GRIP_X1 - 0.01, PIV[0], PIV[1] - 6.0, PIV[1] + 7.0, ZL0, ZL1)                                # long arm, between the ears
+lever -= cylz(PIV[0], PIV[1], ZL0 - 1, ZL1 + 1, 5.3)                                     # pivot pin hole: running fit (d + 0.3)
+lever += cyly(RS_X, ZM, RS_YT - RS_GUIDE_LT, RS_YT + 0.01, RS_GUIDE_DT)                    # guide pin for the return spring's upper end, under the arm
 
 
-def _grip_rot(pt, psi):
-    """Point of the moving grip (seated pose) after the grip has turned psi rad further closed than the lever (about the pivot)."""
-    return rot_lever(pt, -psi / math.radians(-LEV_ANGLE))
+def pin_in_lever(s):
+    """Where the slider pin (it only moves along x) is in the lever's own frame at stroke fraction s."""
+    return rot_lever((SPIN_X0 - S_TRAV * s, SPIN_Y), -s)
 
 
-_rx, _rz0 = -190.0 - PIV[0], 63.0 - PIV[1]
-HW_TOP = PIV[1] + (_rz0 + _rx * math.sin(PSI)) / math.cos(PSI)  # grip walls: their back corner (x -190) reaches the fixed grip (z 63) exactly when the grip has given GL_TRAVEL
-# 13 Dec (night): the grip hangs on the pivot pin (hinge plates, below). One guide pin is left, in a slot with 0.75 mm of radial play so it can
-# never carry a radial load: it only holds the grip at rest against the spring's preload and pulls the lever when a card is pulled off. (With two
-# pins in tight arcs nearly level with the pivot, the grip's vertical load turned into 50-400 N of radial pin load and the friction locked the limiter.)
-HINGE_ZTOP = 70.5                                               # top of the hinge plates (13 Dec night: 62 -> 68; 15 Dec: 70.5 for a factor of 3 in the over-squeeze case, see the force analysis)
-GPINS = ((-168.0, 52.5),)                                       # the guide pin (x, z), in the lever bar
-GSLOT_R = 2.0 + 0.75                                            # its slot in the grip: 0.75 mm radial play
-HINGE_T, HINGE_R = 2.9, 5.5                                     # hinge plates: thickness, boss radius round the pivot
-HINGE_Y = ((YHB0 - 0.3 - HINGE_T, YHB0 - 0.3), (YHB1 + 0.3, YHB1 + 0.3 + HINGE_T))   # outside the frame ears, 0.3 mm clear
-if LIM:
-    lever += box(-190, -96, YH - KB_W, YH + KB_W, KB_Z0, KB_Z1)    # lever bar inside the moving grip, joined to the drop
-    lever -= cylz(GS_X, YH, KB_Z0 - 0.1, GS_ZTOP, GP_KD)        # upper spring seat
-    for gx, gz in GPINS:
-        lever -= cyly(gx, gz, YH - KB_W - 0.1, YH + KB_W + 0.1, 3.9)   # guide pin pressed in (hole = d - 0.1)
-lever -= cyly(PIV[0], PIV[1], YB0 - 1, YB1 + 1, 5.3)           # pivot pin hole: running fit (d + 0.3)
-# return spring pocket in the lever: stadium (RS_POCKET_W wide across the grip, long enough in x for the spring to lean as the lever turns, 0.3 mm to the coil all round)
-RS_SAMPLES = [k / 10.0 for k in range(0, 11)]
-_xs = []
-for _s in RS_SAMPLES:
-    _g = rs_geometry(_s)
-    for _k in range(0, 41):
-        _t = _g["L"] * _k / 40
-        _px, _pz = _g["B"][0] + _g["u"][0] * _t, _g["B"][1] + _g["u"][1] * _t
-        _lx, _lz = rot_lever((_px, _pz), -_s)                         # back into the lever frame
-        if RS_ZF - 0.01 <= _lz <= RS_TOP + 0.01:
-            _xs.append(_lx)
-RS_PK_X0 = min(_xs) - RS_OD / 2 - 0.4
-RS_PK_X1 = max(_xs) + RS_OD / 2 + 0.4
-_r = RS_POCKET_W / 2
-_xa, _xb = RS_PK_X0 + _r, RS_PK_X1 - _r
-RS_POCKET = cylz(_xa, YH, RS_ZF, RS_TOP + 0.1, RS_POCKET_W) + cylz(_xb, YH, RS_ZF, RS_TOP + 0.1, RS_POCKET_W) + box(_xa, _xb, YH - _r, YH + _r, RS_ZF, RS_TOP + 0.1)
-lever -= RS_POCKET
-
-
-def link_in_lever(s):
-    """Where the link pin (fixed in the carriage block, rising straight with it) is in the lever's own frame at stroke fraction s."""
-    th = math.radians(LEV_ANGLE * s)
-    px, pz = LINK[0] - PIV[0], LINK[1] + L * s - PIV[1]
-    return PIV[0] + px * math.cos(-th) + pz * math.sin(-th), PIV[1] - px * math.sin(-th) + pz * math.cos(-th)
-
-
-# 13 Dec: the pin's distance from the pivot changes by 0.58 mm over the stroke (34.03 -> 34.62 mm), so the hole is a short slot along the lever.
-# It is made for strokes from -20 % to 130 % so that the pin never bears on the slot's ends (print tolerance, wear): 1.17 mm long, 4.3 wide.
-_lp = [link_in_lever(-0.2 + 1.5 * k / 15.0) for k in range(16)]
-SLOT_X = (min(p[0] for p in _lp), max(p[0] for p in _lp))
-SLOT_Z = (min(p[1] for p in _lp), max(p[1] for p in _lp))
-SLOT_R = 2.15                                                   # pin 4.0 in a 4.3 slot: running fit
+_pp = [pin_in_lever(-0.3 + 1.6 * k / 16.0) for k in range(17)]   # strokes -30 % .. 130 %: the pin never bears on the slot's ends
 _sl = None
-for zc in (SLOT_Z[0], SLOT_Z[1]):
-    for xc in SLOT_X:
-        c_ = cyly(xc, zc, YB0 - 1, YB1 + 1, 2 * SLOT_R)
-        _sl = c_ if _sl is None else _sl + c_
-_sl = _sl + box(SLOT_X[0], SLOT_X[1], YB0 - 1, YB1 + 1, SLOT_Z[0] - SLOT_R, SLOT_Z[1] + SLOT_R) + box(SLOT_X[0] - SLOT_R, SLOT_X[1] + SLOT_R, YB0 - 1, YB1 + 1, SLOT_Z[0], SLOT_Z[1])
+for i in range(len(_pp) - 1):
+    (ax_, ay_), (bx_, by_) = _pp[i], _pp[i + 1]
+    seg = cylz(ax_, ay_, ZL0 - 1, ZL1 + 1, 4.3)
+    _sl = seg if _sl is None else _sl + seg
+_sl += cylz(_pp[-1][0], _pp[-1][1], ZL0 - 1, ZL1 + 1, 4.3)
+SLOT_SPAN = math.hypot(_pp[-1][0] - _pp[0][0], _pp[-1][1] - _pp[0][1])
 lever -= _sl
 LEVER_NAME = "Lever (printed)" if LIM else "Lever + moving grip (printed)"
-GRIP_NAME = "Moving grip with finger loop (printed)"
-if not LIM:
-    lever = round_grip(lever, -84.0, (YHB0, YHB1), name="lever A")
-    lever -= cylz(GSTOP[0], GSTOP[1], RS_TOP - 0.5, RS_TOP + 0.1, 7.4)      # 14 Dec night: pocket for an M3 washer where the grip-stop screw lands (its 3.2 hole is smaller than the M4 thread, so the screw bears on steel)
-    add(LEVER_NAME, lever, LEVER, G, "print", LEV,
-        "Pinned to the carriage block, 2.6 : 1. Squeeze the grips: the front jaw pushes. When the hand lets go the return spring between the grips opens them by itself. To pull a card off, pull the finger loop down while the thumb pushes up against the thumb loop on the fixed grip: the link pin pulls the jaw up. Pocket for the return spring in the top of the moving grip.")
-    add("Stop washer, M3 (let into the moving grip)", cylz(GSTOP[0], GSTOP[1], RS_TOP - 0.5, RS_TOP, 7.0) - cylz(GSTOP[0], GSTOP[1], RS_TOP - 1, RS_TOP + 1, 3.2), "#9aa3ad", G, "buy", LEV,
-        "Version A. ISO 7089 M3 washer (3.2 x 7 x 0.5) let flush into the top of the moving grip where the grip-stop screw lands: the M4 screw's thread bears on its steel ring and spreads the load (glue it in).")
-else:
-    add(LEVER_NAME, lever, LEVER, G, "print", LEV,
-        f"Pinned to the carriage block. Behind the tower it carries the return spring, and a bar ({2 * KB_W:g} x {KB_Z1 - KB_Z0:g} mm) runs back inside the moving grip: "
-        f"the two guide pins are pressed into it and the limiter spring pushes up into a pocket in its underside, {GL_ARM:.1f} mm from the pivot.")
-    grip = (box(-190, -97, YHB0, YHB1, HF_Z0, HF_TOP)                                 # floor under the lever bar (the old lower grip)
-            + box(-190, -97, YHB0, YH - HW_IN, HF_TOP - 0.01, HW_TOP) + box(-190, -97, YH + HW_IN, YHB1, HF_TOP - 0.01, HW_TOP)   # side walls either side of the lever bar
-            + box(-190, -171, YHB0, YHB1, LOOP_Z0, HF_Z0 + 0.01)                      # back wall of the finger loop, down to its bottom: holds the limiter spring
-            + (box(-178, -114, YHB0, YHB1, LOOP_Z0, HF_Z0 + 0.01) - box(-171, -121, YHB0 - 1, YHB1 + 1, 21 - GD, HF_Z0 + 0.1)))   # finger loop
-    # hinge plates (13 Dec night): from the side walls forward along the outside of the frame ears to a boss round the pivot pin. The grip now turns
-    # on the 5 mm pivot pin itself, so its radial load costs only pin friction (about 0.2 % of the spring's torque).
-    for (hy0, hy1), wy in zip(HINGE_Y, ((YHB0, YH - HW_IN), (YH + HW_IN, YHB1))):
-        grip += box(-112, -97, min(hy0, wy[0]), max(hy1, wy[1]), HW_TOP - 6.0, HW_TOP)   # joins the plate to the side wall
-        grip += box(-112, PIV[0], hy0, hy1, 54.0, HINGE_ZTOP) + cyly(PIV[0], PIV[1], hy0, hy1, 2 * HINGE_R)
-        grip -= cyly(PIV[0], PIV[1], hy0 - 0.1, hy1 + 0.1, 5.3)  # running fit on the pivot pin
-    grip -= cylz(GS_X, YH, SS_INS_TOP, HF_TOP + 0.1, GP_HD)     # spring bore down to the insert; the washer on the set screw is the lower seat
-    _ihd, _ihdep = ins_hole(3, SS_INS_L)
-    grip -= cylz(GS_X, YH, LOOP_Z0 - 0.01, LOOP_Z0 + SS_REC, 6.5)    # access hole (6.5: room for the soldering iron tip): the insert passes through it, the hex key reaches the screw
-    grip -= cylz(GS_X, YH, LOOP_Z0 + SS_REC - 0.01, SS_INS_TOP + 0.01, _ihd)  # M3 insert, heat-set from below; the hole opens into the spring bore (melt overflow goes there)
-    GSLOTS = []
-    for gx, gz in GPINS:                                        # arcs about the pivot: from where the pin bears (the grip cannot open further than the lever) to 0.6 mm past the full give
-        rp = math.hypot(gx - PIV[0], gz - PIV[1])
-        a0, a1 = -(GSLOT_R - 2.0) / rp, PSI + (0.6 + GSLOT_R - 2.15) / rp   # the pin touches the rest end (end circle round it); 0.6 mm spare past the full give
-        pts = [_grip_rot((gx, gz), -a) for a in (a0, (a0 + a1) / 2, a1)]   # pin centre seen from the grip: it turns the other way
-        cut = None
-        for (px_, pz_) in (pts[0], pts[2]):
-            c_ = cyly(px_, pz_, YHB0 - 1, YHB1 + 1, 2 * GSLOT_R)
-            cut = c_ if cut is None else cut + c_
-        dx_, dz_ = pts[2][0] - pts[0][0], pts[2][1] - pts[0][1]
-        cut += Pos((pts[0][0] + pts[2][0]) / 2, YH, (pts[0][1] + pts[2][1]) / 2) * Rot(0, math.degrees(math.atan2(-dz_, dx_)), 0) * Box(math.hypot(dx_, dz_), P["bar_w"] + 2, 2 * GSLOT_R)
-        grip -= cut
-        GSLOTS.append((gx, gz, rp, pts[0], pts[2]))
-    GRIP_LIM = dict(type="rotate", point=[PIV[0], 0, PIV[1]], axis=[0, 1, 0], angle=LEV_ANGLE, lim=PSI_DEG)
-    grip = round_grip(grip, -112.0, (YHB0, YHB1), name="moving grip B", rmax=lambda sg: 1.5 if sg[2] < 21 - GD + 0.5 else 3.0)   # the loop's bottom wall is 3.3 mm (it clears the latch knob)
-    add(GRIP_NAME, grip, "#e8c35a", G, "print", GRIP_LIM,
-        f"Version B. The part the fingers squeeze: lower grip, side walls either side of the lever bar, finger loop, and a hinge plate on each side outside the frame ears: it turns on the lever's pivot pin, "
-        f"and pushes the lever only through the limiter spring in its back wall ({GL_SET:.1f} N preload = {F_SET:.0f} N on the card). Beyond that it gives up to {GL_TRAVEL} mm at the spring and then lands on the fixed grip. "
-        f"A guide pin in a loose slot holds it at rest against the spring and pulls the lever when a card is pulled off.")
+GRIP_NAME = "Moving grip with thumb loop (printed)"
 PIN = "#9aa3ad"
-PIV_LEN = 32 if LIM else 24                                     # B: the pin also carries the grip's hinge plates outside the ears
-add("Lever pivot pin (5 mm)", cyly(PIV[0], PIV[1], YH - PIV_LEN / 2, YH + PIV_LEN / 2, 5.0), PIN, G, "buy", None,
+
+
+def thumb_loop(y0):
+    lp = box(LOOP_X[0], LOOP_X[1], y0 - 0.01, y0 + LOOP_H + LOOP_W, ZG0, ZG1)
+    li = box(LOOP_IN[0], LOOP_IN[1], y0, y0 + LOOP_H, ZG0 - 1, ZG1 + 1)
+    return lp - li.fillet(3.0, li.edges().filter_by(Axis.Z))
+
+
+if not LIM:
+    lever += box(GRIP_X0, GRIP_X1, MG_Y0, MG_Y1, ZG0, ZG1) + thumb_loop(MG_Y1)              # moving (upper) grip with the thumb loop
+    lever -= cyly(GSTOP[0], GSTOP[1], MG_Y0 - 0.1, MG_Y0 + 0.5, 7.4)                       # pocket for the M3 washer the stop screw lands on
+    lever = round_grip(lever, GRIP_X1, (ZG0, ZG1), name="lever A", ax="Z")
+    add(LEVER_NAME, lever, LEVER, G, "print", LEV,
+        f"Turns on a 5 mm pin in the frame's ears. Its short arm ({ARM_R:g} mm) moves the slider; the grip is {abs(HAND_X - PIV[0]):.0f} mm from the pivot at the hand: about "
+        f"{abs(HAND_X - PIV[0]) / ARM_R * S_TRAV / L:.1f} : 1 from the hand to the card. Squeeze the grips: the front jaw pushes. The return spring opens it by itself. "
+        "To pull a card off, push the thumb loop up while the fingers in the finger loop pull down.")
+    add("Stop washer, M3 (let into the moving grip)", cyly(GSTOP[0], GSTOP[1], MG_Y0, MG_Y0 + 0.5, 7.0) - cyly(GSTOP[0], GSTOP[1], MG_Y0 - 1, MG_Y0 + 1, 3.2), "#9aa3ad", G, "buy", LEV,
+        "Version A. ISO 7089 M3 washer (3.2 x 7 x 0.5) glued flush into the underside of the moving grip where the stop screw lands.")
+else:
+    # ---- version B: force limiter in the grip. The grip (a shell round the lever's bar) hangs on the pivot pin by two hinge plates outside the frame's ears
+    # and pushes the lever only through the limiter spring; a guide pin in a loose arc slot holds it at rest and pulls the lever when a card is pulled off.
+    KB_Y0, KB_Y1, KB_Z0, KB_Z1 = PIV[1] + 1.0, PIV[1] + 8.0, 4.0, 20.0                                    # lever bar inside the grip
+    lever += box(GRIP_X0, GRIP_X1 + 0.01, KB_Y0, KB_Y1, KB_Z0, KB_Z1)
+    GS_X = -181.0                                                                          # limiter spring axis (along y), behind the thumb loop
+    GL_ARM = abs(GS_X - PIV[0])
+    GS_YBOT = KB_Y0 + 2.0                                                                   # its lower end: pocket floor in the lever bar (2 mm under it)
+    GP_KD = GL_OD + 2.4                                                                     # pocket in the bar: room for the upper end's sideways shift as the grip gives
+    lever -= cyly(GS_X, ZM, GS_YBOT, KB_Y1 + 0.1, GP_KD)
+    GS_YTOP = GS_YBOT + GL_INST                                                             # upper end: on the printed seat under the set screw
+    GPINS = ((-160.0, PIV[1] + 4.5),)                                                               # guide pin (x, y), in the lever bar
+    lever -= cylz(GPINS[0][0], GPINS[0][1], KB_Z0 - 0.1, KB_Z1 + 0.1, 3.9)
+    add(LEVER_NAME, lever, LEVER, G, "print", LEV,
+        f"Turns on a 5 mm pin in the frame's ears; its short arm ({ARM_R:g} mm) moves the slider. A bar ({KB_Z1 - KB_Z0:g} x {KB_Y1 - KB_Y0:g} mm) runs back inside the moving grip: "
+        f"the guide pin is pressed into it and the limiter spring pushes down on it, {GL_ARM:.0f} mm from the pivot.")
+    HW_IN = 0.3
+    CEIL_Y0 = KB_Y1 + 1.0 + (GRIP_X1 - GRIP_X0 + abs(GRIP_X1 - PIV[0])) * PSI           # grip ceiling: 1 mm over the bar even when the grip has given at its far end
+    grip = (box(GRIP_X0, GRIP_X1, MG_Y0, MG_Y1, ZG0, KB_Z0 - HW_IN) + box(GRIP_X0, GRIP_X1, MG_Y0, MG_Y1, KB_Z1 + HW_IN, ZG1)   # side walls either side of the bar
+            + box(GRIP_X0, GRIP_X1, CEIL_Y0, MG_Y1, ZG0, ZG1)                               # ceiling over the bar (the palm's side)
+            + box(GRIP_X0, LOOP_X[0] + 0.01, MG_Y1 - 0.01, MG_Y1 + LOOP_H + LOOP_W, ZG0, ZG1)   # solid block behind the loop: holds the limiter spring and its set screw
+            + thumb_loop(MG_Y1))
+    HINGE_T, HINGE_R = 2.9, 5.5
+    HINGE_Z = ((ZE[0][0] - 0.3 - HINGE_T, ZE[0][0] - 0.3), (ZE[1][1] + 0.3, ZE[1][1] + 0.3 + HINGE_T))
+    HINGE_Y = (PIV[1] - 8.0, PIV[1] + 8.0)
+    for hz0, hz1 in HINGE_Z:
+        grip += box(GRIP_X1 - 6.0, PIV[0], HINGE_Y[0], HINGE_Y[1], hz0, hz1) + cylz(PIV[0], PIV[1], hz0, hz1, 2 * HINGE_R)
+        grip -= cylz(PIV[0], PIV[1], hz0 - 0.1, hz1 + 0.1, 5.3)
+    grip += box(GRIP_X1 - 6.0, GRIP_X1 + 0.01, HINGE_Y[0], MG_Y1, HINGE_Z[0][0], ZG0 + 0.01) + box(GRIP_X1 - 6.0, GRIP_X1 + 0.01, HINGE_Y[0], MG_Y1, ZG1 - 0.01, HINGE_Z[1][1])
+    GP_HD = GL_OD + 0.6
+    SS_LEN, SS_INS_L, SS_REC, SS_WASH_T, SS_WASH_OD = 10, 5.7, 2.0, 2.0, 9.2
+    LOOP_TOP = MG_Y1 + LOOP_H + LOOP_W
+    SS_INS_BOT = LOOP_TOP - SS_REC - SS_INS_L                                               # the insert sits 2 mm down its access hole from the top
+    SS_TIP = GS_YTOP + SS_WASH_T + 0.02
+    SS_TIP_MIN, SS_TIP_MAX = SS_INS_BOT + 3.0 - SS_LEN, LOOP_TOP - SS_LEN                   # (tip y) at least 3 mm in the insert .. screw end flush with the top
+    grip -= cyly(GS_X, ZM, CEIL_Y0 - 0.1, SS_INS_BOT + 0.01, GP_HD)                       # spring bore up to the insert
+    _ihd, _ihdep = ins_hole(3, SS_INS_L)
+    grip -= cyly(GS_X, ZM, SS_INS_BOT - 0.01, LOOP_TOP - SS_REC + 0.01, _ihd) + cyly(GS_X, ZM, LOOP_TOP - SS_REC, LOOP_TOP + 0.1, 6.5)
+    GSLOT_R = 2.0 + 0.75
+    GSLOTS = []
+    for gx, gy in GPINS:
+        rp = math.hypot(gx - PIV[0], gy - PIV[1])
+        a0, a1 = -(GSLOT_R - 2.0) / rp, PSI + (0.6 + GSLOT_R - 2.15) / rp
+        pts = [_grip_rot((gx, gy), -a) for a in (a0, (a0 + a1) / 2, a1)]
+        cut = cylz(pts[0][0], pts[0][1], ZG0 - 1, ZG1 + 1, 2 * GSLOT_R) + cylz(pts[2][0], pts[2][1], ZG0 - 1, ZG1 + 1, 2 * GSLOT_R)
+        dx_, dy_ = pts[2][0] - pts[0][0], pts[2][1] - pts[0][1]
+        cut += Pos((pts[0][0] + pts[2][0]) / 2, (pts[0][1] + pts[2][1]) / 2, ZM) * Rot(0, 0, math.degrees(math.atan2(dy_, dx_))) * Box(math.hypot(dx_, dy_), 2 * GSLOT_R, ZG1 - ZG0 + 2)
+        grip -= cut
+        GSLOTS.append((gx, gy, rp, pts[0], pts[2]))
+    GRIP_LIM = dict(type="rotate", point=[PIV[0], PIV[1], 0], axis=[0, 0, 1], angle=LEV_ANGLE, lim=PSI_DEG)
+    grip = round_grip(grip, GRIP_X1 - 6.0, (ZG0, ZG1), name="moving grip B", ax="Z")
+    add(GRIP_NAME, grip, "#e8c35a", G, "print", GRIP_LIM,
+        f"Version B. The part the hand squeezes: upper grip (a shell round the lever's bar), thumb loop, and a hinge plate each side outside the frame ears: it turns on the lever's pivot pin "
+        f"and pushes the lever only through the limiter spring ({GL_SET:.1f} N preload = {F_SET:.0f} N on the card). Beyond that it gives up to {GL_TRAVEL} mm at the spring and then lands on the stop boss of the fixed grip. "
+        "A guide pin in a loose slot holds it at rest against the spring and pulls the lever when a card is pulled off.")
+PIV_LEN = 32 if LIM else 24
+add("Lever pivot pin (5 mm)", cylz(PIV[0], PIV[1], ZM - PIV_LEN / 2, ZM + PIV_LEN / 2, 5.0), PIN, G, "buy", None,
     f"ISO 8734 dowel pin 5 x {PIV_LEN}, pressed into the two frame ears (hole 4.9), turning in the lever (hole 5.3)" + (" and in the moving grip's two hinge plates (5.3)." if LIM else "."))
-add("Link pin (4 mm)", cyly(LINK[0], LINK[1], YH - 10, YH + 10, 4.0), PIN, G, "buy", LIFT,
-    "ISO 8734 dowel pin 4 x 20, pressed into the two ears of the carriage block (hole 3.9); the lever hole is a slot (4.3 wide) so the lever can swing on its arc.")
+SPIN_LEN = 20.0                                                 # ISO 8734 4 x 20, centred: 4.7 mm in each cheek of the fork, ends 1.6 mm inside the holes
+add("Slider pin (4 mm)", cylz(SPIN_X0, SPIN_Y, ZM - SPIN_LEN / 2, ZM + SPIN_LEN / 2, 4.0), PIN, G, "buy", SLIDE,
+    f"ISO 8734 dowel pin 4 x {SPIN_LEN:g}, pressed into the slider's fork (hole 3.9, through); the lever's hole is a short slot (4.3 wide) so the lever can swing on its arc.")
 if LIM:
-    add("Grip guide pin (4 mm, 1)", Compound(children=[cyly(gx, gz, YH - 12, YH + 12, 4.0) for gx, gz in GPINS]), PIN, G, "buy", LEV,
-        "ISO 8734 dowel pin 4 x 24, pressed into the lever bar (hole 3.9), in a 5.5 mm arc slot in the moving grip's side walls: holds the grip at rest against the limiter spring and pulls the lever when a card is pulled off; it never carries a radial load.")
+    add("Grip guide pin (4 mm, 1)", Compound(children=[cylz(gx, gy, ZG0 + 0.2, ZG1 - 0.2, 4.0) for gx, gy in GPINS]), PIN, G, "buy", LEV,
+        "ISO 8734 dowel pin 4 x 24, pressed into the lever bar (hole 3.9), in a 5.5 mm arc slot in the moving grip's side walls.")
 
 
 def lim_spring(s, give, sm):
-    """Limiter spring at stroke s with the grip given `give` (0..1 of GL_TRAVEL): upper end on the lever (turns with it), lower end on the grip (turns PSI * give further).
-    Rebuilt at its real length between the two seats, leaning with the sideways shift of the lower seat."""
-    tx, tz = rot_lever((GS_X, GS_ZTOP), s)
-    bx, bz = rot_lever(_grip_rot((GS_X, GS_ZBOT), PSI * give), s)
-    ln = math.hypot(tx - bx, tz - bz)
-    ux, uz = (tx - bx) / ln, (tz - bz) / ln
-    a_t = math.radians(LEV_ANGLE * s)                            # the seats' normals: the lever's and the grip's
-    a_b = a_t + PSI * give
-    tilt = lambda a: math.acos(max(-1.0, min(1.0, ux * math.sin(a) + uz * math.cos(a))))
-    e_t, e_b = GL_OD / 2 * math.sin(tilt(a_t)), GL_OD / 2 * math.sin(tilt(a_b))   # a tilted flat end touches its seat with one edge: the coil is that much shorter at each end
-    loc = Plane(origin=(bx + ux * e_b, YH, bz + uz * e_b), x_dir=(uz, 0, -ux), z_dir=(ux, 0, uz)).location
+    """Limiter spring at stroke s with the grip given `give` (0..1 of GL_TRAVEL): lower end on the lever bar, upper end on the grip's seat (turns PSI * give further)."""
+    bx, by = rot_lever((GS_X, GS_YBOT), s)
+    tx, ty = rot_lever(_grip_rot((GS_X, GS_YTOP), PSI * give), s)
+    ln = math.hypot(tx - bx, ty - by)
+    ux, uy = (tx - bx) / ln, (ty - by) / ln
+    a_b = math.radians(LEV_ANGLE * s)                             # the seats' normals: the lever bar's and the grip's
+    a_t = a_b + PSI * give
+    tilt = lambda a: math.acos(max(-1.0, min(1.0, -ux * math.sin(a) + uy * math.cos(a))))
+    e_b, e_t = GL_OD / 2 * math.sin(tilt(a_b)), GL_OD / 2 * math.sin(tilt(a_t))   # a tilted flat end touches its seat with one edge: the coil is that much shorter at each end
+    loc = Plane(origin=(bx + ux * e_b, by + uy * e_b, ZM), x_dir=(uy, -ux, 0), z_dir=(ux, uy, 0)).location
     if sm == "spec":
-        return (GL_OD, GL_WIRE, GL_NT, GL_GRIND, ln - e_t - e_b, loc, "top")
-    return loc * helix_spring(GL_OD, GL_WIRE, GL_NT, GL_GRIND, ln - e_t - e_b, sm)
+        return (GL_OD, GL_WIRE, GL_NT, GL_GRIND, ln - e_b - e_t, loc, "bot")
+    return loc * helix_spring(GL_OD, GL_WIRE, GL_NT, GL_GRIND, ln - e_b - e_t, sm)
 
 
 def gl_len(give):
-    tx, tz = GS_X, GS_ZTOP
-    bx, bz = _grip_rot((GS_X, GS_ZBOT), PSI * give)
-    return math.hypot(tx - bx, tz - bz)
+    bx, by = GS_X, GS_YBOT
+    tx, ty = _grip_rot((GS_X, GS_YTOP), PSI * give)
+    return math.hypot(tx - bx, ty - by)
 
 
 if LIM:
-    add_spring("Limiter spring, Acxess PC038-360-9000-MW", lambda sm: lim_spring(0.0, 0.0, sm), "#5fa8d3", G, "buy", web_spec=lim_spring(0.0, 0.0, "spec"), motion=
-               dict(type="spring", bot=[GS_X, GS_ZBOT], top=[GS_X, GS_ZTOP], point=[PIV[0], 0, PIV[1]], axis=[0, 1, 0], angle=LEV_ANGLE, trot=1, blim=PSI_DEG, r=GL_OD / 2),
-               note=f"Any compression spring of about OD 9 (fits a {GP_HD:.2f} mm bore), wire about 1 mm, free length about 33-40 mm, rate about 2 N/mm. Reference: {SPRING_REF}. "
-               f"Its preload is set with the M3 set screw under it: with the reference spring {GL_SET:.1f} N at {GL_INST:.1f} mm long ({F_SET:.0f} N on the card); "
-               f"the set screw can move its lower end from {SS_TIP_MIN - SS_TIP:+.1f} to {SS_TIP_MAX - SS_TIP:+.1f} mm, i.e. {GL_RATE * (GL_FREE - (GS_ZTOP - SS_TIP_MIN - SS_WASH_T)) * GL_ARM / 34:.0f} to {GL_RATE * (GL_FREE - (GS_ZTOP - SS_TIP_MAX - SS_WASH_T)) * GL_ARM / 34:.0f} N on the card. Stands in the back wall of the finger loop, upper end in a pocket under the lever bar.")
+    add_spring("Limiter spring, Acxess PC038-375-12800-MW", lambda sm: lim_spring(0.0, 0.0, sm), "#5fa8d3", G, "buy", web_spec=lim_spring(0.0, 0.0, "spec"),
+               motion=dict(type="rspring", bot=[GS_X, GS_YBOT], top=[GS_X, GS_YTOP], point=[PIV[0], PIV[1], 0], axis=[0, 0, 1], angle=LEV_ANGLE, tlim=PSI_DEG),
+               note=f"Any compression spring of about OD 9.5, rate about 1.1-1.4 N/mm and free length 35-45 mm works. Reference: {SPRING_REF}. "
+               f"Preload set with the M3 set screw above it: {GL_SET:.1f} N at {GL_INST:.1f} mm long ({F_SET:.0f} N on the card); "
+               f"the set screw can move its upper end from {SS_TIP_MIN - SS_TIP:+.1f} to {SS_TIP_MAX - SS_TIP:+.1f} mm.")
     def _ss(sm):
         from bd_warehouse.fastener import SetScrew
-        return put(SetScrew("M3-0.5", SS_LEN, "iso4026", simple=sm), GS_X, YH, SS_TIP - SS_LEN, "-z")
+        return put(SetScrew("M3-0.5", SS_LEN, "iso4026", simple=sm), GS_X, SS_TIP + SS_LEN, ZM, "+y")
     addf(f"Limiter preload set screw M3 x {SS_LEN}", _ss, "#3d6fb0", G, "buy", GRIP_LIM,
-         f"ISO 4026 flat point, in an M3 insert in the bottom of the finger loop's back wall; 1.5 mm hex key from below. Turning it in raises the spring's lower seat: one turn (0.5 mm) "
-         f"changes the give-way force by about {GL_RATE * 0.5 * GL_ARM / 34:.1f} N at the card (reference spring). Set on the bench, then a drop of thread locker.")
-    add("Spring seat, limiter (printed)", cylz(GS_X, YH, SS_TIP, SS_TIP + SS_WASH_T, SS_WASH_OD), "#c4622d", G, "print", GRIP_LIM,
-        f"Printed solid disc, {SS_WASH_OD} x {SS_WASH_T} mm, loose in the spring bore on top of the set screw: the spring's lower end sits on it (the screw's flat point presses on PETG in compression, about 8 MPa).")
-    addf("M3 threaded insert, limiter set screw (1)", lambda sm: put(fast("ins", 3, SS_INS_L, sm), GS_X, YH, LOOP_Z0 + SS_REC, "+z"), GOLD, G, "buy", GRIP_LIM,
-         "CNC Kitchen M3 x 5.7, heat-set from the underside of the finger loop's back wall, 2 mm up its access hole.")
+         f"ISO 4026 flat point, in an M3 insert at the top of the grip's block behind the thumb loop; 1.5 mm hex key from above. Turning it in lowers the spring's upper seat: one turn (0.5 mm) "
+         f"changes the give-way force by about {GL_RATE * 0.5 * GL_ARM / (lever_torque(F_SET + 1.0, MU_SET) - lever_torque(F_SET, MU_SET)):.1f} N at the card. Set on the bench, then a drop of thread locker.")
+    add("Spring seat, limiter (printed)", cyly(GS_X, ZM, GS_YTOP, GS_YTOP + SS_WASH_T, SS_WASH_OD), "#c4622d", G, "print", GRIP_LIM,
+        f"Printed solid disc, {SS_WASH_OD} x {SS_WASH_T} mm, loose in the spring bore under the set screw: the spring's upper end sits against it.")
+    addf("M3 threaded insert, limiter set screw (1)", lambda sm: put(fast("ins", 3, SS_INS_L, sm), GS_X, LOOP_TOP - SS_REC, ZM, "-y"), GOLD, G, "buy", GRIP_LIM,
+         "CNC Kitchen M3 x 5.7, heat-set from the top of the grip's block, 2 mm down its access hole.")
 
-# ---- grip return spring parts ----------------------------------------------------------------------------------
+# ---- return spring (both versions): between the frame's boss and the lever's arm, near the pivot ---------------------------------------------------------
 RS_GRIND = max(0.0, (RS_NT * RS_WIRE - RS_SOLID) / 2)
 
 
 def ret_spring(s, sm):
-    """The return spring at stroke fraction s, rebuilt at its real length between the pocket floor (turns with the lever) and the cap; it leans as the lever turns."""
-    g = rs_geometry(s)
-    ln = g["L"] - g["e_bot"] - g["e_top"]
-    ux, uz = g["u"]
-    o = (g["B"][0] + ux * g["e_bot"], YH, g["B"][1] + uz * g["e_bot"])
-    loc = Plane(origin=o, x_dir=(uz, 0, -ux), z_dir=(ux, 0, uz)).location
+    g = rs_geometry(s); ux, uy = g["u"]
+    loc = Plane(origin=(RS_X + ux * g["e_bot"], RS_YB + uy * g["e_bot"], ZM), x_dir=(uy, -ux, 0), z_dir=(ux, uy, 0)).location
     if sm == "spec":
-        return (RS_OD, RS_WIRE, RS_NT, RS_GRIND, ln, loc, "top")
-    return loc * helix_spring(RS_OD, RS_WIRE, RS_NT, RS_GRIND, ln, sm)
+        return (RS_OD, RS_WIRE, RS_NT, RS_GRIND, g["L"], loc, "bot")
+    return loc * helix_spring(RS_OD, RS_WIRE, RS_NT, RS_GRIND, g["L"], sm)
 
 
-def rs_force(s):
-    return RS_RATE * (RS_FREE - rs_geometry(s)["L"])
-
-
-add_spring("Return spring, Acxess PC030-375-8500-SST", lambda sm: ret_spring(0.0, sm), "#5fa8d3", G, "buy", web_spec=ret_spring(0.0, "spec"), motion=dict(type="spring", bot=[RS_X, RS_ZF], top=[RS_X, RS_ZCAP], point=[PIV[0], 0, PIV[1]], axis=[0, 1, 0], angle=LEV_ANGLE),
+_hand = lambda s: rs_force(s) * abs(rs_geometry(s)["T"][0] - PIV[0]) / abs(HAND_X - PIV[0])
+add_spring("Return spring, Acxess PC030-375-8500-SST", lambda sm: ret_spring(0.0, sm), "#5fa8d3", G, "buy", web_spec=ret_spring(0.0, "spec"),
+           motion=dict(type="rspring", bot=[RS_X, RS_YB], top=[RS_X, RS_YT], point=[PIV[0], PIV[1], 0], axis=[0, 0, 1], angle=LEV_ANGLE, bfix=1, r=RS_OD / 2 + RS_WIRE),
            note=f"Acxess Spring PC030-375-8500-SST, 302 stainless: OD {RS_OD}, wire {RS_WIRE}, free {RS_FREE}, rate {RS_RATE} N/mm, max {RS_FMAX} N (any spring of about this size works). "
-           f"Opens the clamp by itself: between the grips at x = {RS_X:g} ({RS_ARM:.0f} mm from the pivot), lower end in a pocket of the {'lever (behind the tower)' if LIM else 'moving grip'}, upper end against the cap, guide pin inside. "
-           f"Seated {rs_geometry(0)['L']:.1f} mm ({rs_force(0):.1f} N), open {rs_geometry(1)['L']:.1f} mm ({rs_force(1):.1f} N)"
-           + ". Modelled as a coil rebuilt at its real length in every pose (it leans a little as the lever turns).")
-_cap = cylz(RS_X, YH, RS_ZCAP, THUMB_Z0, RS_STEM_D) + cylz(RS_X, YH, RS_ZCAP - RS_GUIDE_L, RS_ZCAP + 0.01, RS_GUIDE_D)
-_cap -= cyly(RS_X, RS_ZPIN, YH - 6, YH + 6, 4.3)               # running fit for the 4 mm cross pin
-add("Return spring cap (printed)", _cap, "#c4622d", G, "print", None,
-    f"Plug in the {RS_HOLE_D} mm hole of the fixed grip (stem {RS_STEM_D}, flush with the grip top): its underside is the upper seat of the return spring, its {RS_GUIDE_D} mm x {RS_GUIDE_L:g} mm guide pin stands inside the spring (ID {RS_ID:.2f}). "
-    "Held against the spring by the 4 mm cross pin through the 4.3 mm cross hole. Dropped in from the top after the spring.")
-add("Return spring cross pin (4 mm)", cyly(RS_X, RS_ZPIN, YH - 10, YH + 10, 4.0), PIN, G, "buy", None,
-    "ISO 8734 dowel pin 4 x 20, pressed into the 3.9 mm holes of the fixed grip on both sides, through the cap's 4.3 mm cross hole: keeps the cap down against the spring.")
+           f"Opens the clamp by itself: it stands between the ears, on a boss of the fixed grip, and pushes the lever's arm up, {abs(RS_X - PIV[0]):g} mm behind the pivot. "
+           f"Closed {rs_geometry(0)['L']:.1f} mm ({rs_force(0):.1f} N, about {_hand(0):.1f} N at the hand), open {rs_geometry(1)['L']:.1f} mm ({rs_force(1):.1f} N, about {_hand(1):.1f} N at the hand).")
 
 # ----------------------------------------------------------------- checks
 def moved(p, s, design="d2", key="solid"):
@@ -1062,21 +1083,21 @@ DESIGNED = {frozenset(p) for p in (
     (N_INS_JAW, N_JAW_SCR),
     ("M4 threaded insert, stop screw (1)", "Frame + fixed grip (printed)"),
     ("M4 threaded insert, stop screw (1)", "Travel stop: grip stop set screw M4 x 16 (adjustable)"),
-    ("Travel stop: grip stop set screw M4 x 16 (adjustable)", "Lever + moving grip (printed)"),                   # tip on the moving grip when the card is fully on (the stop)
-    ("Travel stop: grip stop set screw M4 x 16 (adjustable)", "Stop washer, M3 (let into the moving grip)"),       # tip on the washer
+    ("Travel stop: grip stop set screw M4 x 16 (adjustable)", "Stop washer, M3 (let into the moving grip)"),       # tip on the washer when the card is fully on (the stop)
     ("Grip guide pin (4 mm, 1)", "Lever (printed)"),                            # press fit, hole = d - 0.1
     ("M4 flat-head screws, frame clamp (1 x 30, 2 x 18)", "M4 nuts, frame clamp (2)"),
     ("M4 flat-head screws, frame clamp (1 x 30, 2 x 18)", "M4 nut in the tower slot (1)"),
-    ("M3 x 10 cap screws, carriage (4)", "Rail carriage MGN9H"),                  # screw in the carriage's tapped holes
-    ("M3 x 30 cap screws, carriage (4)", "Rail carriage MGN9H"),
+    (f"M3 x {CAR_LEN} cap screws, carriage (4)", "Rail carriage MGN9H"),          # screw in the carriage's tapped holes
     ("Lever pivot pin (5 mm)", "Frame + fixed grip (printed)"),                   # press fit, hole = d - 0.1
-    ("Link pin (4 mm)", "Carriage block (printed)"),                              # press fit, hole = d - 0.1
-    ("Return spring cross pin (4 mm)", "Frame + fixed grip (printed)"),           # press fit, hole = d - 0.1
+    ("Slider pin (4 mm)", "Slider (printed)"),
+    ("Drive pin (5 mm)", "Carriage block (printed)"),
+    ("Drive pin (5 mm)", "Drive pin bearing, MR105ZZ"),                       # the bearing's bore on the pin
+    ("Drive pin washer, M5 DIN 433", "Drive pin bearing, MR105ZZ"),                          # press fit, hole = d - 0.1
     ("Latch slide (printed)", "Latch rod, 2 mm 304 stainless"),                   # rod end glued into the slide's ear
     ("Latch pull knob (printed)", "Latch rod, 2 mm 304 stainless"),               # rod end glued into the knob
-    ("M3 threaded insert, limiter set screw (1)", "Moving grip with finger loop (printed)"),   # knurled insert melted into its hole
-    ("M3 threaded insert, limiter set screw (1)", f"Limiter preload set screw M3 x {SS_LEN}"),
-    ("Limiter spring, Acxess PC038-360-9000-MW", "Spring seat, limiter (printed)"),        # the spring's lower end sits on the washer
+    ("M3 threaded insert, limiter set screw (1)", GRIP_NAME),                     # knurled insert melted into its hole
+    ("M3 threaded insert, limiter set screw (1)", "Limiter preload set screw M3 x 10"),
+    ("Limiter spring, Acxess PC038-375-12800-MW", "Spring seat, limiter (printed)"),        # the spring's upper end sits against the seat
 )}
 
 
@@ -1145,7 +1166,7 @@ def check_limiter():
     sol = []
     for p in tool:
         if p["name"] == GRIP_NAME or p["name"].startswith(("Spring seat, limiter", "Limiter preload set screw", "M3 threaded insert, limiter")):
-            so = p["chk"].rotate(Axis((PIV[0], 0, PIV[1]), (0, 1, 0)), PSI_DEG)   # these ride in the moving grip and turn with it
+            so = p["chk"].rotate(Axis((PIV[0], PIV[1], 0), (0, 0, 1)), PSI_DEG)   # these ride in the moving grip and turn with it
         elif p["name"].startswith("Limiter spring"):
             so = lim_spring(0.0, 1.0, not THREADS)
         else:
@@ -1174,14 +1195,14 @@ def insert_walls():
     FR, BL = "Frame + fixed grip (printed)", "Carriage block (printed)"
     reg = []                                                                     # (part, label, M, x, y, z mouth, axis, hole d, hole depth)
     for rz in RAILZ:
-        reg.append((FR, f"rail insert z={rz:g}", 3, -52.0, YC, rz, "-x", ihd3, ihdep3))
+        reg.append((FR, f"rail insert z={rz:g}", 3, TOWER_X[1], RAIL_Y, rz, "-x", ihd3, ihdep3))
     if not LIM:
-        reg.append((FR, "grip-stop insert", 4, GSTOP[0], GSTOP[1], GS_ZB, "+z", ihd4s, ihdep4s))
+        reg.append((FR, "grip-stop insert (through: key access below)", 4, GSTOP[0], GS_BOSS_TOP, GSTOP[1], "-y", ihd4s, ihdep4s))
     for hx in JAWX:
         reg.append((BL, f"jaw insert x={hx:g}", 4, hx, YC, ZF1, "+z", ihd4, ihdep4))
     if LIM:
         _h, _d = ins_hole(3, SS_INS_L)
-        reg.append((GRIP_NAME, "limiter set-screw insert", 3, GS_X, YH, LOOP_Z0 + SS_REC, "+z", _h, SS_INS_L + 0.01))
+        reg.append((GRIP_NAME, "limiter set-screw insert", 3, GS_X, LOOP_TOP - SS_REC, ZM, "-y", _h, SS_INS_L + 0.01))
     rows = []
     for pn, lab, d, x, y, z, ax, hd, dep in reg:
         part = next(p for p in PARTS if p["name"] == pn)["solid"]
@@ -1191,6 +1212,8 @@ def insert_walls():
                 return cylx(y, z, x - dep - extra, x, dia)
             if ax == "-z":
                 return cylz(x, y, z - dep - extra, z, dia)
+            if ax == "-y":
+                return cyly(x, z, y - dep - extra, y, dia)
             return cylz(x, y, z, z + dep + extra, dia)
         hole = cyl(hd, 0.0)
 
@@ -1200,8 +1223,10 @@ def insert_walls():
             dd.Perform()
             if dd.IsDone() and dd.Value() > 1e-4:
                 fb = f.bounding_box()                                            # faces wholly on the mouth side (an access hole leading to the mouth) are not walls
-                if (ax == "+z" and fb.max.Z <= z + 1e-3) or (ax == "-z" and fb.min.Z >= z - 1e-3) or (ax == "-x" and fb.min.X >= x - 1e-3):
+                if (ax == "+z" and fb.max.Z <= z + 1e-3) or (ax == "-z" and fb.min.Z >= z - 1e-3) or (ax == "-x" and fb.min.X >= x - 1e-3) or (ax == "-y" and fb.min.Y >= y - 1e-3):
                     continue
+                if "through" in lab and ax == "-y" and math.hypot((fb.min.X + fb.max.X) / 2 - x, (fb.min.Z + fb.max.Z) / 2 - z) < 2.4 and fb.max.Y <= y - dep + 0.02:
+                    continue                                                     # the coaxial key-access hole under a through insert hole is not a wall
                 wall = min(wall, dd.Value())
         lo = wall
         rows.append((pn.split(" (")[0], lab, f"M{d}", hd, dep, lo, INS_WALL_MIN[d]))
@@ -1220,15 +1245,16 @@ def print_fastener_table():
         rows.append((f"clamp x={hx:g}", f"M4x{ln} ISO 10642", f"back jaw + frame + foot sheet{' + tower' if hx == CLAMP[0][0] else ''} = {nz - ZB0:.1f} (to the nut face)",
                      f"nut 3.2 full, {tip - (nz + 3.2):.2f} mm of thread out of the nut (need >= 1.05)", "-"))
     if not LIM:
-        top, tip = GS_ZB - 6.0 + 16.0, GS_ZB - 6.0
-        eng = min(top, GS_ZB + 8.1) - GS_ZB
-        rows.append(("grip stop", "M4x16 ISO 4026", "set screw, tip 6.0 below the fixed grip (on the moving grip when the card is fully on)", f"{eng:.2f} in the M4x8.1 insert (1.5 d = 6.0)", f"top {76.0 - top:.2f} below the grip's top face (hex key from above)"))
+        tip, bot = MG_Y0 - 0.5, MG_Y0 - 0.5 - 16.0                                   # set screw: tip on the washer, hex socket at the bottom
+        eng = min(tip, GS_BOSS_TOP) - max(bot, GS_BOSS_TOP - 8.1)
+        rows.append(("grip stop", "M4x16 ISO 4026", f"set screw standing {tip - GS_BOSS_TOP:.1f} mm out of the stop boss (tip on the washer in the moving grip when the card is fully on)",
+                     f"{eng:.2f} in the M4x8.1 insert (1.5 d = 6.0)", f"bottom {bot - (GS_BOSS_TOP - 8.1):.2f} above the insert's bottom"))
     tip = ZF0 + HEAD_IN_JAW + 12
     rows.append((f"jaw screws ({NJ})", "M4x12 ISO 10642", f"front jaw {P['bar_t']:.3f}", f"{tip - ZF1:.2f} in the M4x8.1 insert (8.1 long)", f"{ZF1 + ihdep4 - tip:.2f} to hole bottom"))
     rows.append(("rail screws (2)", "M3x8 ISO 4762", "rail floor 3.0 (head in 3.5 counterbore)", f"{-49.0 - 8 - (-52.0 - 5.7) + 5.7 - 0:.2f} in the M3x5.7 insert".replace(f"{-49.0 - 8 - (-52.0 - 5.7) + 5.7:.2f}", f"{-52.0 - (-49.0 - 8):.2f}"), f"{(-49.0 - 8) - (-52.0 - ihdep3):.2f} to hole bottom"))
     rows.append(("foot rail tab (2)", "M3x8 ISO 7380-1", f"tab {FOOT_T:.2f} + washer 0.5 = {FOOT_T + 0.5:.2f}", f"{8 - FOOT_T - 0.5:.2f} in the tapped edge of the back jaw (hole 6.5 deep)", f"{6.5 - (8 - FOOT_T - 0.5):.2f} to the hole bottom"))
     tip = CAR_HEAD - CAR_LEN
-    rows.append(("carriage screws (4)", f"M3x{CAR_LEN} ISO 4762", f"carriage block {CAR_HEAD + 42:.1f}", f"{-42 - tip:.2f} in the MGN9H thread (3.0 deep)", f"{tip - (-45.0):.2f} to the 3.0 mm limit"))
+    rows.append(("carriage screws (4)", f"M3x{CAR_LEN} ISO 4762", f"carriage riser {CAR_HEAD - CAR_FACE:.1f}", f"{CAR_FACE - tip:.2f} in the MGN9H thread (3.0 deep)", f"{tip - (CAR_FACE - 3.0):.2f} to the 3.0 mm limit"))
     w = [max(len(r[i]) for r in rows) for i in range(5)]
     print("FASTENERS (version %s)" % ("B" if LIM else "A"))
     for r in rows:
@@ -1274,19 +1300,30 @@ if __name__ == "__main__":
     print(f"front jaw top, open: {top_open:.2f}  limit {lim:.2f}  clearance {lim - top_open:.2f}")
     print(f"far hook over a mounted card, jaws open: hook bottom {HOOK_Z + L:.2f}, tallest part {S + T + P['tallest']:.2f}")
     print(f"behind the board: back jaw reaches {-T - ZB0:.2f} mm from the board back")
+    # ---- mechanism (15 Dec evening): wedge, lever, hand force
+    _ma = abs(HAND_X - PIV[0]) / ARM_R * S_TRAV / L
+    _pin_r = [math.hypot(SPIN_X0 - S_TRAV * s_ - PIV[0], SPIN_Y - PIV[1]) for s_ in (0.0, 0.5, 1.0)]
+    print(f"mechanism: wedge {S_TRAV:g} : {L:g} ({math.degrees(WEDGE):.1f} deg), lever short arm {ARM_R:g} mm (pin distance {_pin_r[0]:.2f}/{_pin_r[1]:.2f}/{_pin_r[2]:.2f} closed/mid/open), "
+          f"turn {abs(LEV_ANGLE):.1f} deg; hand at x = {HAND_X:g} ({abs(HAND_X - PIV[0]):.0f} mm from the pivot): ideal {_ma:.2f} : 1 -> {84.0 / _ma:.1f} N at the hand for 84 N on the card "
+          f"(without friction); lever slot {SLOT_SPAN:.2f} mm long; hand travel at x = {HAND_X:g}: {abs(HAND_X - PIV[0]) * math.radians(abs(LEV_ANGLE)):.1f} mm")
+    print(f"layout: tower x {TOWER_X[0]:g}..{TOWER_X[1]:g}, z top {TOWER_TOP:g}; rail y {RAIL_Y - 4.5:g}..{RAIL_Y + 4.5:g}, z {RAIL_Z0:g}..{RAIL_Z1:g}; carriage z {MZ0:g}..{MZ1:.1f} (open +{L:g}); "
+          f"block top {BLK_TOP:g} (open {BLK_TOP + L:g}); slider x {SL_X0:g}..{SL_X1:g} closed, y {SY0:.2f}..{SY1:.2f}, z {SZ0:g}..{SZ1:g}; pivot ({PIV[0]:g}, {PIV[1]:.2f}); "
+          f"grips: fixed y {FG_Y0:g}..{FG_Y1:g}, moving y {MG_Y0:.2f}..{MG_Y1:.2f} (closed), z {ZG0:g}..{ZG1:g}")
     if LIM:
         _g0, _g1 = gl_len(0.0), gl_len(1.0)
         _f0, _f1 = GL_RATE * (GL_FREE - _g0), GL_RATE * (GL_FREE - _g1)
-        _hand = lambda F: F * GL_ARM / abs(RS_HAND_X - PIV[0])
-        print(f"limiter (grip): reference spring at x = {GS_X:g} ({GL_ARM:.1f} mm from the pivot); installed {_g0:.2f} mm = {_f0:.2f} N -> gives at {_f0 * GL_ARM / 34:.1f} N on the card "
-              f"(hand at the grip centre {_hand(_f0):.1f} N); given {GL_TRAVEL} mm: {_g1:.2f} mm = {_f1:.2f} N -> at most {_f1 * GL_ARM / 34:.1f} N on the card; "
-              f"maker's suggested max {GL_FMAX} N / {GL_DMAX} mm: load {_f1 / GL_FMAX * 100:.0f} %, deflection {GL_FREE - _g1:.2f} mm = {(GL_FREE - _g1) / GL_DMAX * 100:.0f} %; "
-              f"{_g1 - GL_SOLID:.1f} mm above solid; grip turn {PSI_DEG:.3f} deg; grip walls top {HW_TOP:.2f} (fixed grip 63.0), floor top {HF_TOP:.2f} (lever bar {KB_Z0}); "
-              f"lower seat z {GS_ZBOT:.2f} ({GS_ZBOT - LOOP_Z0:.2f} mm of floor), sideways shift of the lower seat {abs(_grip_rot((GS_X, GS_ZBOT), PSI)[0] - GS_X):.2f} mm (upper pocket {GP_KD} for {GL_OD})")
-        for gx, gz, rp, p0, p1 in GSLOTS:
-            print(f"  guide pin x {gx:g} z {gz:g}: radius {rp:.1f} about the pivot, arc {math.hypot(p1[0] - p0[0], p1[1] - p0[1]):.2f} mm between end centres (pin bears at the rest end)")
-        print(f"  grip side walls {YB1 - YC - HW_IN:.1f} mm thick (lever bar {2 * KB_W:g} wide); lever bar bending at the drop with the full spring force: "
-              f"{_f1 * (abs(GS_X) - 96) * ((KB_Z1 - KB_Z0) / 2) / (2 * KB_W * (KB_Z1 - KB_Z0) ** 3 / 12):.1f} MPa")
+        _card = lambda F: card_of_torque(F * GL_ARM)              # greased (MU_SET), return spring against it
+        print(f"limiter (grip): spring at x = {GS_X:g} ({GL_ARM:.1f} mm from the pivot); installed {_g0:.2f} mm = {_f0:.2f} N -> gives at {_card(_f0):.1f} N on the card; "
+              f"given {GL_TRAVEL} mm: {_g1:.2f} mm = {_f1:.2f} N -> at most {_card(_f1):.1f} N on the card; maker's max {GL_FMAX} N: {_f1 / GL_FMAX * 100:.0f} %; "
+              f"{_g1 - GL_SOLID:.1f} mm above solid; grip turn {PSI_DEG:.3f} deg; stop boss top y {STOP_Y:.2f}; ceiling {CEIL_Y0:.2f} (bar top {KB_Y1:.2f}); set screw tip {SS_TIP:.2f} "
+              f"(range {SS_TIP_MIN:.2f}..{SS_TIP_MAX:.2f}: {_card(_f0 + GL_RATE * (SS_TIP - SS_TIP_MIN)) - _card(_f0):+.0f} / {_card(_f0 - GL_RATE * (SS_TIP_MAX - SS_TIP)) - _card(_f0):+.0f} N at the card)")
+        for gx, gy, rp, p0, p1 in GSLOTS:
+            print(f"  guide pin x {gx:g} y {gy:.2f}: radius {rp:.1f} about the pivot, arc {math.hypot(p1[0] - p0[0], p1[1] - p0[1]):.2f} mm between end centres")
+    # ---- return spring
+    print(f"return spring: Acxess PC030-375-8500-SST between the fixed grip's top (y {RS_YB:g}) and the lever's arm (y {RS_YT:g}) at x {RS_X:g}, {abs(RS_X - PIV[0]):g} mm behind the pivot; rate {RS_RATE} N/mm, maker's max {RS_FMAX} N")
+    for _s, _nm in [(0.0, "closed"), (1.0, "open")]:
+        _g = rs_geometry(_s); _F = rs_force(_s)
+        print(f"  {_nm:7s} length {_g['L']:.2f} mm (solid + {_g['L'] - RS_SOLID:.1f}), force {_F:.2f} N = {_F / RS_FMAX * 100:.0f} % of max, tilt top {_g['tilt']:.1f} deg / bottom {_g['tilt_bot']:.1f} deg; at the hand (ideal) {_F * abs(_g['T'][0] - PIV[0]) / abs(HAND_X - PIV[0]):.2f} N")
     # ---- springs (helical coils)
     ls_b = next(p for p in PARTS if p["name"].startswith("Latch spring"))["solid"].bounding_box()
     print(f"latch spring: Acxess PC015-125-18000-MW, {LS_NT} coils (estimated), rate {LS_RATE} N/mm (formula with {LS_N:.1f} active coils: {SPR_G * LS_WIRE ** 4 / (8 * (LS_OD - LS_WIRE) ** 3 * LS_N):.2f}), "
@@ -1305,36 +1342,6 @@ if __name__ == "__main__":
     print(f"latch slide ear: box y {_ey0}..{_ey1:.2f}, z {_ez0:.2f}..{ZF0 - 0.3:.2f}, x {EAR_X0:g}..{EAR_X1:.1f}; rod hole 2.1 at y {ROD_Y}, z {ROD_Z}, 6 mm deep from x = {EAR_X0:g}; walls: below {ROD_Z - 1.05 - _ez0:.2f}, "
           f"outer side {_ey1 - (ROD_Y + 1.05):.2f}, inner side {ROD_Y - 1.05 - _ey0:.2f}, above {ZF0 - 0.3 - (ROD_Z + 1.05):.2f}, end {EAR_OUT_X1 - (EAR_X0 + ROD_L_IN):.2f} mm (inner half on to x = {EAR_X1:.1f}, y <= {EAR_IN_Y1:.1f}); foot rail leg starts x = {FOOT_LEG_X0:g}; rod to the rail carriage corner "
           f"{math.hypot(ROD_Y - (YC + 10), ROD_Z - 6.0) - 1.0:.3f} mm clear, to the foot rail sheet {ROD_Z - 1.0 - (0.3 + FOOT_T):.2f} mm clear, ear to the foot rail sheet {_ez0 - (0.3 + FOOT_T):.2f} mm")
-    # ---- return spring
-    _fh = abs(RS_HAND_X - PIV[0])
-    print(f"return spring: Acxess PC030-375-8500-SST at x = {RS_X:g} (arm {RS_ARM:.0f} mm from the pivot), pocket floor z = {RS_ZF} (depth {RS_TOP - RS_ZF:.1f} mm in the {'lever' if LIM else 'moving grip'}), cap underside z = {RS_ZCAP}; free {RS_FREE}, solid {RS_SOLID}, "
-          f"rate {RS_RATE} N/mm, maker's max {RS_FMAX} N / {RS_DMAX} mm; pocket {RS_PK_X1 - RS_PK_X0:.1f} x {RS_POCKET_W:.1f} mm")
-    for _s, _nm in [(0.0, "seated (closed)"), (1.0, "open")]:
-        _g = rs_geometry(_s)
-        _F = rs_force(_s)
-        print(f"  {_nm:16s} length {_g['L']:.2f} mm (solid + {_g['L'] - RS_SOLID:.1f}, free - {RS_FREE - _g['L']:.1f}), force {_F:.2f} N = {_F / RS_FMAX * 100:.0f} % of the maker's max load, "
-              f"deflection {RS_FREE - _g['L']:.1f} mm = {(RS_FREE - _g['L']) / RS_DMAX * 100:.0f} % of max; hand at x = {RS_HAND_X:g}: {_F * RS_ARM / _fh:.2f} N; at the jaw: {_F * RS_ARM / 34.0:.1f} N (card pull-off 40 N); tilt {_g['tilt']:.1f} deg")
-    # ---- thumb loop strength: 18 N through the loop, PETG
-    _F, _w = 18.0, 25.4
-    _L = (THUMB_IN[1] - THUMB_IN[0]) + 7.0                       # span between the centre lines of the two side walls (50 + 7)
-    _M = _F * _L / 4                                             # top wall as a simply supported beam, force in the middle (worst case)
-    _sig_top = 6 * _M / (_w * 7.0 ** 2)
-    # grip beam next to the loop: moment of the force at the loop centre about the section where the channel starts (x = -126) and about the tower (x = -70)
-    _xc = (THUMB_X0 + THUMB_X1) / 2
-    def _sec(x):
-        ceil_ = ARM_TOP + 0.8
-        hb = 76 - 63.0
-        ch = (ceil_ - 63.0) if -126 <= x <= -70 else 0.0
-        wch = 13.2 if ch else 0.0
-        A1 = _w * hb; y1 = hb / 2; I1 = _w * hb ** 3 / 12
-        A2 = wch * ch; y2 = ch / 2; I2 = wch * ch ** 3 / 12
-        yc = (A1 * y1 - A2 * y2) / (A1 - A2)
-        I = I1 + A1 * (y1 - yc) ** 2 - (I2 + A2 * (y2 - yc) ** 2)
-        return I, max(hb - yc, yc)
-    _sig_grip = max(_F * abs(xx - _xc) * _sec(xx)[1] / _sec(xx)[0] for xx in (-125.0, -75.0))
-    print(f"thumb loop: opening {THUMB_IN[1] - THUMB_IN[0]:g} x {THUMB_H:g} mm, walls 7 mm, R{THUMB_R:g} inner corners, x {THUMB_X0:g}..{THUMB_X1:g} (finger loop: same), top z = {THUMB_Z0 + THUMB_H + 7:g}; "
-          f"18 N on the top wall (PETG): top wall bending {_sig_top:.1f} MPa, side walls tension {_F / 2 / (7.0 * _w):.2f} MPa; grip beam (worst of x = -125 and x = -75, channel section) bending {_sig_grip:.1f} MPa "
-          f"(PETG tensile about 40 MPa, layers across the load about half that)")
     # ---- stiffness: pushing a card on (front and back jaw bars), pulling one off (front jaw bar and foot rail)
     I = P["bar_w"] * P["bar_t"] ** 3 / 12
     E = 193e3

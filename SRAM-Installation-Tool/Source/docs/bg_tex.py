@@ -14,6 +14,9 @@ except Exception as e:                      # the force analysis inputs are bein
     _m = re.search(r"gives at ([\d.]+) N on the card \(hand at the grip centre ([\d.]+) N\).*?at most ([\d.]+) N on the card", _lb)
     _f0, _h0, _f1 = (float(x) for x in _m.groups())
     C = {"B": dict(Fc0=_f0, Fc1=_f1, hands=[None, dict(Fh0=_h0, Fh1=_h0 * _f1 / _f0)]), "ratio": dict(seated=_f0 / _h0)}
+else:                                       # 15 Dec night: the vertical-handle calculation's keys
+    C["B"]["Fc0"] = C["IN"]["F_mate"]
+    C["ratio"] = dict(seated=C["IN"]["F_mate"] / C["A"]["rows"][C["IN"]["F_mate"]][1]["Fh"])      # greased
 ITEMS = json.load(open(os.path.join(HERE, "bg", "items.json")))
 NUM = {r["part"]: r["n"] for r in ITEMS}
 STEPS = {v: json.loads(subprocess.check_output(["node", os.path.join(HERE, "steps_asm.js"), os.path.join(ROOT, "asm", "asm_template.html"), var]))
@@ -64,11 +67,11 @@ w(r"""{\sffamily\color{brand}\Large\bfseries SRAM installation tool: build guide
 \vspace{2pt}{\sffamily\footnotesize\color{dim}Every drawing, size and quantity here is taken from the 3D model (\texttt{sram\_tool.py}) and its parts lists; the pictures are hidden-line views of the model.}\par\medskip""")
 B = C["B"]
 w(f"""The tool pushes an SRAM card onto its 80-pin connector on the KLM motherboard, inside the 19.7\\,mm gap between boards in the crate, and pulls it off again.
-A hand squeezes two grips; a lever drives a jaw down a small linear rail onto the card, and the board is held between that jaw and a back jaw under it.
+A hand squeezes two grips, which stand out of the crate one above the other; a lever pushes a slider along the tool, and a slanted slot in the slider drives a jaw across on a small linear rail onto the card. The board is held between that jaw and a back jaw under it.
 There are two versions, which share all but the handle parts:
 \\begin{{itemize}}
 \\item \\textbf{{Version A}} (hard stop): the moving grip is one piece with the lever; an adjustable set screw ends the stroke when the card is seated. It limits travel, not force.
-\\item \\textbf{{Version B}} (force limiter): the moving grip is a part of its own, hung on the lever's pivot pin, and drives the lever only through a spring. The card gets {B['Fc0']:.0f}\\,N when the grip starts to give and at most {B['Fc1']:.0f}\\,N, however hard the hand squeezes. An M3 set screw under the spring sets the give-way force on the bench (Section~\\ref{{sec:tests}}).
+\\item \\textbf{{Version B}} (force limiter): the moving grip is a part of its own, hung on the lever's pivot pin, and drives the lever only through a spring. The card gets {B['Fc0']:.0f}\\,N when the grip starts to give and at most {B['Fc1']:.0f}\\,N, however hard the hand squeezes. An M3 set screw over the spring sets the give-way force on the bench (Section~\\ref{{sec:tests}}).
 \\end{{itemize}}
 Text and steps that apply to one version only are marked \\tagA{{}} or \\tagB{{}}; everything else is the same for both. The force analysis (\\texttt{{force\\_analysis.pdf}}) checks every part.""")
 w(r"{\small\setlength{\parskip}{0pt}\tableofcontents}")
@@ -88,9 +91,9 @@ w(r"""{\footnotesize\setlength{\tabcolsep}{3.5pt}
 """ + "\n".join(" & ".join(c) + r" \\" for c in rows) + r"""
 \bottomrule
 \end{longtable}}""")
-CAPB = (f"the lever with moving grip ({NUM['Lever + moving grip']}), the grip-stop insert ({NUM['Heat-set insert M4 x 8.1 (grip stop)']}), set screw ({NUM['Set screw M4 x 16 (grip stop)']}) "
-        f"and washer ({NUM['Washer M3 (grip-stop landing)']}) and the 24\\,mm pivot pin ({NUM['Lever pivot pin, dowel 5 x 24']}) by the lever ({NUM['Lever']}), the moving grip ({NUM['Moving grip with finger loop']}), "
-        f"the limiter spring ({NUM['Limiter spring']}) with its preload set screw ({NUM['Set screw M3 x 16 (limiter preload)']}), insert ({NUM['Heat-set insert M3 x 5.7 (limiter set screw)']}) "
+CAPB = (f"the lever with moving grip ({NUM['Lever + moving grip (with thumb loop)']}), the grip-stop insert ({NUM['Heat-set insert M4 x 8.1 (grip stop)']}), set screw ({NUM['Set screw M4 x 16 (grip stop)']}) "
+        f"and washer ({NUM['Washer M3 (grip-stop landing)']}) and the 24\\,mm pivot pin ({NUM['Lever pivot pin, dowel 5 x 24']}) by the lever ({NUM['Lever']}), the moving grip ({NUM['Moving grip with thumb loop']}), "
+        f"the limiter spring ({NUM['Limiter spring']}) with its preload set screw ({NUM['Set screw M3 x 10 (limiter preload)']}), insert ({NUM['Heat-set insert M3 x 5.7 (limiter set screw)']}) "
         f"and printed spring seat ({NUM['Spring seat (limiter)']}), the guide pin ({NUM['Grip guide pin, dowel 4 x 24']}) and the 32\\,mm pivot pin ({NUM['Lever pivot pin, dowel 5 x 32']})")
 w(r"""\begin{landscape}\begin{figure}[p]\centering\includegraphics[width=\linewidth,height=0.86\textheight,keepaspectratio]{bg/fig_A_exploded.pdf}
 \caption{Version A, all parts pulled apart. Balloons: item numbers. Version B replaces """ + CAPB + r""" (Fig.~\ref{fig:explB}).}\label{fig:explA}\end{figure}
@@ -104,8 +107,8 @@ w(r"""\begin{itemize}
 \item Hex keys 1.5\,mm (limiter set screw, \tagB{}), 2, 2.5 and 3\,mm (grip-stop set screw, M3 and M4 screws); small wrench or pliers for the M4 nuts.
 \item For the metal parts (or a machine shop): hacksaw or bandsaw, files, drill press with 2, 2.5, 3.4, 4.5\,mm drills and a 90\textdegree{} countersink, M3 tap (back jaw's edge), a small brake or a vise with a hardwood block for the foot rail's bend; silver brazing for the far hook.
 \item Abrasive cut-off wheel (angle grinder or rotary tool) for the hardened linear rail.
-\item Arbor press or vise with soft jaws for the dowel pins; a small hammer for the cross pin.
-\item Two-part epoxy (pads, latch guide, latch rod and knob; the grip-stop washer, \tagA{}); medium-strength thread locker (grip-stop set screw \tagA{}, limiter preload set screw \tagB{}).
+\item Arbor press or vise with soft jaws for the dowel pins.
+\item Two-part epoxy (pads, latch guide, latch rod and knob; the grip-stop washer, \tagA{}); medium-strength thread locker (grip-stop set screw \tagA{}, limiter preload set screw \tagB{}); a light grease (PTFE or lithium) for the slider's sides, its slot and the pins.
 \item Force gauge or luggage scale (tests); a kitchen scale reading to at least 10\,kg and a small wooden block (setting the force limiter, \tagB{}).
 \end{itemize}""")
 
@@ -121,7 +124,7 @@ for nm, how in (("Back jaw", "3/16 $\\times$ 1\\,in 304 flat bar (4.76\\,mm): cu
     mrows.append([nm, sz, how])
 w(r"""{\small\begin{tabularx}{\textwidth}{l l X}\toprule part & size (mm) & how \\ \midrule """ + "\n".join(" & ".join(r) + r" \\" for r in mrows) + r"""\bottomrule\end{tabularx}}""")
 w("The fabrication drawings (Appendix~\\ref{app:drawings}) give three views of each part, every hole from a datum corner, and the foot rail's flat pattern; STEP files of each part and the flat pattern as DXF are in \\texttt{drawings/}. The metal parts are the same in both versions. Both jaws are the same 3/16 $\\times$ 1\\,in bar, plain: nothing is milled.")
-w("\\textbf{Linear rail.} The rail (item %d) is an unbranded MGN9 rail, bought 200\\,mm long with its MGN9H block (item %d). Cut it to 50\\,mm with an abrasive cut-off wheel (the rail is hardened; a hacksaw will not cut it), keeping the block on the rail and away from the cut: if it slides off the end, its balls fall out. Grind the cut end square, deburr it and wipe off the grit." % (NUM["Linear rail MGN9, 50 mm"], NUM["Rail carriage MGN9H"]))
+w("\\textbf{Linear rail.} The rail (item %d) is an unbranded MGN9 rail, bought 200\\,mm long with its MGN9H block (item %d). Cut it to 46\\,mm with an abrasive cut-off wheel (the rail is hardened; a hacksaw will not cut it), keeping the block parked on the long offcut, away from the cut: if it slides off a rail end, its balls fall out. Grind the cut end square, deburr it and wipe off the grit; the block is moved across onto the 46\\,mm piece in assembly step 2." % (NUM["Linear rail MGN9, 46 mm"], NUM["Rail carriage MGN9H"]))
 
 # ------------------------------------------------------------------------------------------------ 4. printing
 w(r"\section{Printed parts}")
@@ -131,18 +134,18 @@ for r in DNB["printed"]:
 prow = []
 onlyB, onlyA = {r[0] for r in DNB["printed"]} - {r[0] for r in DN["printed"]}, {r[0] for r in DN["printed"]} - {r[0] for r in DNB["printed"]}
 for nm, r in pr.items():
-    mat = "ESD-PETG" if nm.startswith(("Push pads", "Anvil pad")) else "PETG"
+    mat = "ESD-PETG" if nm.startswith(("Push pads", "Anvil pad", "Foot rail shoe")) else "PETG"
     tag = "\\tagB{}" if nm in onlyB else "\\tagA{}" if nm in onlyA else ""
     prow.append([esc(nm) + (" " + tag if tag else ""), esc(r[1]), esc(r[2]), mat])
 w(r"""{\small\begin{tabularx}{\textwidth}{X l l l}\toprule part & size $x \times y \times z$ (mm) & orientation on the bed & material \\ \midrule """ + "\n".join(" & ".join(r) + r" \\" for r in prow) + r"""\bottomrule\end{tabularx}}""")
-w(r"""\textbf{Settings:} 0.2\,mm layers, 4 perimeters, 40\,\% gyroid infill, PETG at its maker's temperatures. Print the frame, the lever and the moving grip lying on their side, so that the layers run along the bending in the plane of the tool (the force analysis assumes this). The latch guide goes on the bed with its glue face (the top, which goes against the jaw) down, so that this face and its two glue flanges come out flat. The push pads and anvil pads are ESD-safe PETG: they are the only printed parts that touch the boards.""")
+w(r"""\textbf{Settings:} 0.2\,mm layers, 4 perimeters, 40\,\% gyroid infill, PETG at its maker's temperatures. Print the frame, the lever, the moving grip, the slider and the carriage block flat, the $-z$ face on the bed: the tool bends in the $x$--$y$ plane, so the layers run along the load (the force analysis assumes this). The latch guide goes on the bed with its glue face (the top, which goes against the jaw) down, so that this face and its two glue flanges come out flat. The push pads, the anvil pads and the foot rail's shoe are ESD-safe PETG: they are the only parts that touch the boards.""")
 w(r"\subsection{Heat-set inserts}")
 irows = [[esc(r[0]), esc(r[1]), esc(r[2]), esc(r[3]), esc(r[4]), esc(r[5])] for r in DN["inserts"]]
 for r in DNB["inserts"]:                   # inserts that only version B has
     if not any(r[0] == q[0] and r[1] == q[1] for q in DN["inserts"]):
         irows.append([esc(r[0]), esc(r[1]) + " \\tagB{}", esc(r[2]), esc(r[3]), esc(r[4]), esc(r[5])])
 w(r"""{\small\begin{tabularx}{\textwidth}{X X l r r r}\toprule part & where & insert & hole d & depth & wall \\ \midrule """ + "\n".join(" & ".join(r) + r" \\" for r in irows) + r"""\bottomrule\end{tabularx}}""")
-w(r"""Press each insert in with the iron square to the hole, to flush, without forcing it; let it cool before loading it. The grip-stop insert (\tagA{}) goes into the underside of the fixed grip near its end. The limiter insert (\tagB{}) goes into the underside of the finger loop's back wall, 2\,mm up its 6.5\,mm access hole (wide enough for the iron tip); it is fitted in assembly step 7. The walls listed are the thinnest plastic around each hole; all meet CNC Kitchen's minimums.""")
+w(r"""Press each insert in with the iron square to the hole, to flush, without forcing it; let it cool before loading it. The grip-stop insert (\tagA{}) goes into the top of the stop boss on the fixed grip. The limiter insert (\tagB{}) goes into the top of the moving grip behind the thumb loop, 2\,mm down its 6.5\,mm access hole (wide enough for the iron tip); it is fitted in assembly step 9. The walls listed are the thinnest plastic around each hole; all meet CNC Kitchen's minimums.""")
 
 # ------------------------------------------------------------------------------------------------ 5. assembly
 w(r"\section{Assembly}")
@@ -150,7 +153,7 @@ w(r"""Each picture shows the step at its start: parts already fitted are grey; t
 SA, SB = STEPS["A"], STEPS["B"]
 def stepA(n): return next(s for s in SA if str(s.get("ch")) == str(n))
 def stepB(n): return next(s for s in SB if str(s.get("ch")) == str(n))
-PLAN = [(1, 1, 1), (2, 2, 2), (3, 3, 3), (4, 4, 4), (5, 5, 5), (6, 6, 6), (7, None, 7), (8, 7, 8), (9, 8, 9), (10, 9, None), (11, 10, 10)]
+PLAN = [(1, 1, 1), (2, 2, 2), (3, 3, 3), (4, 4, 4), (5, 5, 5), (6, 6, 6), (7, 7, 7), (8, 8, 8), (9, None, 9), (10, 9, 10), (11, 10, None), (12, 11, 11)]
 def figure(path, cap, width="\\textwidth", h="0.42\\textheight"):
     return f"\\begin{{center}}\\begin{{minipage}}{{\\linewidth}}\\centering\\includegraphics[width={width},height={h},keepaspectratio]{{{path}}}\\par{{\\sffamily\\scriptsize\\color{{dim}}{cap}}}\\end{{minipage}}\\end{{center}}"
 for n, a, b in PLAN:
@@ -158,7 +161,7 @@ for n, a, b in PLAN:
         sa, sb = stepA(a), stepB(b)
         same = sa["tx"] == sb["tx"]
         w(f"\\subsection{{Step {n}: {esc(sa['ti'])}}}")
-        if n <= 6:
+        if n <= 8:
             w(figure(f"bg/fig_A_step{a:02d}.pdf", ""))
             w(esc(sa["tx"]))
             if sa["hw"]:
@@ -199,11 +202,11 @@ w(r"\section{Adjust and test}\label{sec:tests}")
 ratio = C["ratio"]["seated"]
 tests = [
     "The jaw slides down and up the rail over the whole 5\\,mm stroke without catching; the return spring opens the grips by itself from any position.",
-    "The link pin turns freely in its slot over the whole stroke (no point where the lever binds).",
+    "With the slider's sides, its slot and the pins greased, the slider pin and the drive pin's bearing run freely over the whole stroke (no point where the lever binds), and the return spring opens the jaw by itself.",
     "Latch: pull the knob; it moves about 5\\,mm and springs back. With a card in the tool, the latch holds it. Slid onto a spare board, the tool stops with the latch tooth on the board edge and the card over the connector (the tooth only sets where the card lines up; it is not a stop on the squeeze).",
     f"On a spare board: put a card on and measure the hand force with a gauge on the finger loop (card force = hand force $\\times$ {ratio:.2f}). Pull it off and measure that too. If the pull-off is above about 35\\,N, tell whoever checks the foot rail (force analysis, section on the foot rail).",
     "\\tagA{} Set the grip-stop screw (2\\,mm key, from the top of the fixed grip) so that the moving grip, on its washer, lands on it just as the card is fully seated (check the seating by eye under a light), then lock it with thread locker. This is the tool's only hard stop on the squeeze.",
-    f"\\tagB{{}} \\textbf{{Set the force limiter.}} Put a small block on a kitchen scale, zero it, and stand the jaw's push pads on the block. Squeeze slowly and read the scale at the moment the grip gives (the moving grip goes on moving while the jaw stops). Turn the M3 set screw under the spring with a 1.5\\,mm key from below the finger loop, in for a stiffer limiter or out for a softer one, until the grip gives at 7.3\\,kg ({C['B']['Fc0']:.0f}\\,N). One turn is 0.5\\,mm, about 3.9\\,N at the card; the screw's range is about 58--95\\,N. Then put a drop of thread locker on it. Squeezed on until the grip lands on the fixed grip, the scale should show about {C['B']['Fc1'] / 9.81:.1f}\\,kg ({C['B']['Fc1']:.0f}\\,N). At the middle of the finger loop the hand pushes about {C['B']['hands'][1]['Fh0']:.1f}\\,N at the give and {C['B']['hands'][1]['Fh1']:.1f}\\,N at the landing; the card force does not depend on where the fingers are.",
+    f"\\tagB{{}} \\textbf{{Set the force limiter.}} Put a small block on a kitchen scale, zero it, and stand the jaw's push pads on the block. Squeeze slowly and read the scale at the moment the grip gives (the moving grip goes on moving while the jaw stops). Grease the slider first (the setting depends on the friction). Turn the M3 set screw over the spring with a 1.5\\,mm key from above the thumb loop, in for a stiffer limiter or out for a softer one, until the grip gives at 7.3\\,kg ({C['B']['Fc0']:.0f}\\,N). One turn is 0.5\\,mm, about 3.4\\,N at the card; the screw's range is about 54--86\\,N (greased). Then put a drop of thread locker on it. Squeezed on until the grip lands on the fixed grip, the scale should show {min(c_['Fc1'] for c_ in C['B']['cal'].values()) / 9.81:.1f} to {max(c_['Fc1'] for c_ in C['B']['cal'].values()) / 9.81:.1f}\\,kg ({min(c_['Fc1'] for c_ in C['B']['cal'].values()):.0f} to {max(c_['Fc1'] for c_ in C['B']['cal'].values()):.0f}\\,N, more with less friction). At the middle of the grips the hand pushes about {C['B']['hands'][1]['Fh0']:.1f}\\,N at the give and {C['B']['hands'][1]['Fh1']:.1f}\\,N at the landing; the card force does not depend on where the fingers are.",
     "After 20 on/off cycles on the spare board: no cracks at the pivot ears, the hinge plates (B) or the inserts; screws still tight; card and connector undamaged under a magnifier.",
 ]
 w(r"\begin{itemize}[label=$\square$]" + "\n".join("\\item " + t for t in tests) + r"\end{itemize}")

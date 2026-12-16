@@ -68,10 +68,10 @@ loc = ib.doflocs                                  # (3, ndof): location of each 
 vert = np.zeros(ndof, bool); vert[ib.nodal_dofs.ravel()] = True     # corner-node dofs
 x, y, z = loc
 tol = 1e-3
-bottom = np.abs(z - 0.3) < tol
-top = np.abs(z - (0.3 + ST.FOOT_T)) < tol
+bottom = np.abs(z - ST.FOOT_Z0) < tol                 # 15 Dec evening: the wall's lower edge and the flange's underside are at FOOT_Z0 (was 0.3)
+top = np.abs(z - (ST.FOOT_Z0 + ST.FOOT_T)) < tol
 # load: upward pressure on the flange underside over the connector length
-fb = skfem.FacetBasis(m, e, facets=m.facets_satisfying(lambda p: (np.abs(p[2] - 0.3) < tol) & (p[0] > 45.1) & (p[0] < 82.9) & (p[1] > 4.0 - tol), boundaries_only=True), intorder=4)
+fb = skfem.FacetBasis(m, e, facets=m.facets_satisfying(lambda p: (np.abs(p[2] - ST.FOOT_Z0) < tol) & (p[0] > 45.1) & (p[0] < 82.9) & (p[1] > 4.0 - tol), boundaries_only=True), intorder=4)
 area = skfem.asm(skfem.Functional(lambda w: 1.0 + 0 * w.x[0]), fb)
 q = F / area
 @skfem.LinearForm
@@ -112,7 +112,7 @@ elif CASE == "contact":
         fix |= (np.abs(rr - 1.7) < 0.05) & (comp != 1)
     # nodal areas of the base contact (P1 lumping on the bottom facets behind the frame edge)
     vb = vert & (comp == 2) & bottom & (x <= ST.BX + tol) & ~foot_pr
-    fbb = skfem.FacetBasis(m, skfem.ElementTetP1(), facets=m.facets_satisfying(lambda p: (np.abs(p[2] - 0.3) < tol) & (p[0] <= ST.BX + tol), boundaries_only=True))
+    fbb = skfem.FacetBasis(m, skfem.ElementTetP1(), facets=m.facets_satisfying(lambda p: (np.abs(p[2] - ST.FOOT_Z0) < tol) & (p[0] <= ST.BX + tol), boundaries_only=True))
     area_n = skfem.asm(skfem.LinearForm(lambda v, w: v), fbb)          # per mesh node
     node_of = {}                                                         # z dof of a vertex -> its mesh node
     for k_node in range(m.p.shape[1]):
@@ -204,7 +204,7 @@ res = dict(case=CASE, F=F, mesh_mm=H, nodes=int(m.p.shape[1]), tets=int(m.t.shap
            regions={k: peak_in(*v) for k, v in dict(tail_behind_front_nut=(-70, -23.5), front_nut_to_frame_edge=(-23.5, -12.5),
                                                        bridge=(-12.5, 1.0), flange_start=(1.0, 12.0), flange=(12.0, 90)).items()},
            peak_away=float(vm[peak_away]), peak_away_at=[round(float(c), 2) for c in m.p[:, peak_away]],
-           regions_away={k: peak_in_away(*v) for k, v in dict(tab=(-30, -4.0, -99, 0.29), root_wall=(-30, -4.0, 0.29, 99), bend_start=(-4.0, 1.0),
+           regions_away={k: peak_in_away(*v) for k, v in dict(tab=(-30, -4.0, -99, ST.FOOT_Z0 - 0.01), root_wall=(-30, -4.0, ST.FOOT_Z0 - 0.01, 99), bend_start=(-4.0, 1.0),
                                                               bridge_tail=(-70, 1.0, -99, 2.0), wall_on_board=(1.0, 90)).items()},
            reaction_z=float(-(r[fix & (comp == 2)]).sum()), load=float(f.sum()), base_check=globals().get('BASE_CHECK'))
 print(json.dumps(res, indent=1))

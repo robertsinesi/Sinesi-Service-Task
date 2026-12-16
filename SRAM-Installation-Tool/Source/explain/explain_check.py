@@ -42,7 +42,7 @@ for p in parts:
         if man.status() != mf.Error.NoError or man.volume() <= 0: raise ValueError(man.status())
     except Exception as e:                     # not a closed mesh: use its convex pieces' hull as a stand-in, and say so
         man = mf.Manifold.hull_points(np.asarray(tm.vertices, np.float32)); print("  note: convex hull used for", p["name"], e)
-    M.append(dict(name=p["name"], group=p["group"], motion=p.get("motion"), man=man))
+    M.append(dict(name=p["name"], group=p["group"], motion=p.get("motion"), man=man, sp=({"len0": p["web_spec"][4]} if p.get("web_spec") else None)))
 
 def is_(n, k): return n.startswith(k)
 def visible(it, s):
@@ -57,6 +57,10 @@ def rot_y_about(px, pz, a):
     c, s_ = math.cos(a), math.sin(a)
     R = np.array([[c, 0, s_, 0], [0, 1, 0, 0], [-s_, 0, c, 0], [0, 0, 0, 1]])
     return T(px, 0, pz) @ R @ T(-px, 0, -pz)
+def rot_axis(ax, a):
+    x, y, z = np.array(ax, float) / np.linalg.norm(ax); c, s_, C = math.cos(a), math.sin(a), 1 - math.cos(a)
+    return np.array([[c + x * x * C, x * y * C - z * s_, x * z * C + y * s_, 0], [y * x * C + z * s_, c + y * y * C, y * z * C - x * s_, 0],
+                     [z * x * C - y * s_, z * y * C + x * s_, c + z * z * C, 0], [0, 0, 0, 1]])
 def scale_about(px, py, pz, sx, sy, sz):
     S = np.diag([sx, sy, sz, 1.0]); return T(px, py, pz) @ S @ T(-px, -py, -pz)
 
@@ -65,21 +69,23 @@ def place(it, s):                            # same as place() in template.html
     if g == "d2": tx = X
     if g == "card": tx = X * s["cardT"] + s["cardX"]; tz = L * s["cardLift"] - s["cardDrop"]
     mo = it["motion"] or {}
-    if g == "d2" and mo.get("type") == "translate": tz += L * s["jaw"]
     if is_(n, "Latch slide") or is_(n, "Latch rod") or is_(n, "Latch pull knob"): tx -= LT * s["latch"]
     m = T(tx, s["cardY"] if g == "card" else 0.0, tz)
     R = math.pi / 180
-    ang = (mo.get("angle", 0) * s["jaw"] + mo.get("lim", 0) * s["lim"]) * R
-    if mo.get("type") == "rotate": m = m @ rot_y_about(mo["point"][0], mo["point"][2], ang)
-    if mo.get("type") == "spring":
-        a = (mo["angle"] * s["jaw"] + mo.get("blim", 0) * s["lim"]) * R
-        at = (mo["angle"] * s["jaw"] + mo.get("tlim", 0) * s["lim"]) * R if mo.get("trot") else 0.0
-        px, pz = mo["point"][0], mo["point"][2]
-        def rot(x, z, an): return px + (x - px) * math.cos(an) + (z - pz) * math.sin(an), pz - (x - px) * math.sin(an) + (z - pz) * math.cos(an)
-        bx, bz = rot(mo["bot"][0], mo["bot"][1], a); tx_, tz_ = rot(mo["top"][0], mo["top"][1], at)
-        dx, dz = tx_ - bx, tz_ - bz; ln = math.hypot(dx, dz); ln0 = mo["top"][1] - mo["bot"][1]
-        ph = math.atan2(dx, dz); RR = mo.get("r", 4.6); et = RR * abs(math.sin(ph - at)); eb = RR * abs(math.sin(ph - a))
-        m = m @ T(tx_, 0, tz_) @ rot_y_about(0, 0, ph) @ T(0, 0, -et) @ np.diag([1, 1, (ln - et - eb) / ln0, 1]) @ T(-mo["top"][0], 0, -mo["top"][1])
+    if g != "card" and mo.get("type") == "translate": m = m @ T(*[v * s["jaw"] for v in mo["vec"]])        # jaw lift (0, 0, 5), slider (-8, 0, 0)
+    if mo.get("type") == "rotate":
+        ax = mo.get("axis", [0, 1, 0]); ang = (mo.get("angle", 0) * s["jaw"] + mo.get("lim", 0) * s["lim"]) * R
+        p = mo["point"]; m = m @ T(*p) @ rot_axis(ax, ang) @ T(-p[0], -p[1], -p[2])
+    if mo.get("type") == "zspring":
+        b = mo["bot"]; ln0 = it["sp"]["len0"]; m = m @ scale_about(b[0], b[1], b[2], 1, 1, (ln0 + mo["dz"] * s["jaw"]) / ln0)
+    if mo.get("type") == "rspring":
+        a = 0.0 if mo.get("bfix") else mo["angle"] * s["jaw"] * R; at = (mo["angle"] * s["jaw"] + mo.get("tlim", 0) * s["lim"]) * R
+        px, py = mo["point"][0], mo["point"][1]
+        def rot(x, y, an): return px + (x - px) * math.cos(an) - (y - py) * math.sin(an), py + (x - px) * math.sin(an) + (y - py) * math.cos(an)
+        bx, by = rot(mo["bot"][0], mo["bot"][1], a); tx_, ty_ = rot(mo["top"][0], mo["top"][1], at)
+        dx, dy = tx_ - bx, ty_ - by; ln = math.hypot(dx, dy); th = math.atan2(-dx, dy); RR = mo.get("r", 4.765)
+        eb, et = RR * abs(math.sin(th - a)), RR * abs(math.sin(th - at)); ln0 = it["sp"]["len0"]
+        m = m @ T(bx, by, 0) @ rot_axis([0, 0, 1], th) @ T(0, eb, 0) @ np.diag([1, (ln - eb - et) / ln0, 1, 1]) @ T(-mo["bot"][0], -mo["bot"][1], 0)
     if is_(n, "Latch spring"): m = m @ scale_about(st.LS_X0, 0, 0, (st.LS_INST - LT * s["latch"]) / st.LS_INST, 1, 1)
     return m
 

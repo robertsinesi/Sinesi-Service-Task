@@ -60,9 +60,9 @@ def check(slot, verbose=True, skip_parts=()):
         if min(sz) <= 0.01:
             continue
         b = Pos(*((lo + hi) / 2)) * Box(*sz)
-        for s in (0.0, 1.0):
+        for s, dx in ((0.0, 0.0), (1.0, 0.0), (0.0, st.DEEP), (1.0, st.DEEP)):   # working position closed / open, and pushed to the deep stop (latch pulled: taking a card off)
             for p in tool:
-                v = st.vol(st.moved(p, s, "d2"), b)
+                v = st.vol(st.deep_solid(p, s) if dx else st.moved(p, s, "d2"), b)
                 if v > 0.05:
                     key = (n, p["name"])
                     hits[key] = max(hits.get(key, 0), v)

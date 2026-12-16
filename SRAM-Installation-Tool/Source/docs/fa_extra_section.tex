@@ -8,15 +8,12 @@ load when a card is pushed on, pulled off or held by the latch. As above, every 
 bounding boxes of their features and the model's constants; the loads come from the sections above. Every check is against the design rule: a factor of at least 3 on the
 strength of an ordinary material (Table~\ref{tab:xin}).
 
-\paragraph{Print orientation} The frame, lever and grips lie on their side on the bed (printed-parts sheet); the latch guide lies on its glue face; every other part lies on its largest flat face, which the script finds in the model
+\paragraph{Print orientation} The frame, lever, grips, slider and carriage block lie flat on the bed (their $x$--$y$ plane down: printed-parts sheet); the latch guide lies on its glue face; every other part lies on its largest flat face, which the script finds in the model
 (latch slide: layers in the $x$--$y$ plane; latch guide: layers in the $x$--$y$ plane; pads, anvil and cap: flat).
 A stress in the plane of the layers is checked against 36\,MPa, one across them against 20\,MPa.
 
-\paragraph{Changed on 14 December (night)} The checks of this section found the following too weak in the model of that evening; all are now changed in the model and the tables below
-show the factors \emph{after} the changes (the factor before is given where it moved): carriage block filled in under the $+y$ link-pin ear; latch guide strap
-1.5\,mm thick, spring seat 5.2\,mm long, glue flanges on both walls; latch tongue 1.8\,mm thick; depth-stop tooth 4\,mm thick;
-the slide's ear bar wider and deeper beside the spring; version~A: an M3 washer (hole smaller than the screw) let into the moving grip under the grip-stop screw; version~B: a printed solid seat under the limiter spring.
-The springs changed too (Acxess Spring stock springs, sec.~\ref{sec:springs}), which moves the return- and latch-spring checks a little.
+\paragraph{15 December (night)} The parts of this section are those of the 15 December design, unchanged by the vertical handles (hook, latch, pads, anvil, deep stop), plus the new
+loops and seats of the vertical-handle design. The latch rod is now laid in from the front before the jaw goes on and glued into the latch slide and the knob at the end (the finger loop is in the way from behind): its checks are unchanged.
 
 \begin{table}[htbp]\centering
 \footnotesize
@@ -47,18 +44,18 @@ load path & part or joint & checked in \\
 \midrule
 (a) squeeze & hand, grips, lever / limiter & sec.~\ref{sec:lever}, \ref{sec:limiter}, \ref{sec:petg} \\
  & grip stop screw and washer (A); grip landing (B) & here, \ref{sec:xother} \\
- & pivot pin, link pin, their holes; guide pin, hinge (B) & sec.~\ref{sec:pins} \\
- & carriage block: link-pin ears and their roots & here, \ref{sec:xsq} \\
- & carriage block, carriage screws, MGN9H rail and rail screws & sec.~\ref{sec:guide} \\
+ & pivot pin, slider pin, drive pin and its bearing, their holes; guide pin, hinge (B) & sec.~\ref{sec:pins} \\
+ & slider, its guide channel, tower, ears, carriage block & sec.~\ref{sec:petg} \\
+ & carriage screws, MGN9H rail and rail screws & sec.~\ref{sec:guide} \\
  & front jaw and its screws; back jaw and clamp screws & sec.~\ref{sec:jaws} \\
  & push pads, their glue; the card; anvil and its glue & here, \ref{sec:xsq} \\
- & return spring and limiter spring, preload set screw; cap, cross pin, pockets & sec.~\ref{sec:springs}, \ref{sec:preload}, \ref{sec:pins}; here, \ref{sec:xother} \\
+ & return spring and limiter spring, preload set screw; the limiter's pocket & sec.~\ref{sec:springs}, \ref{sec:preload}; here, \ref{sec:xother} \\
 (b) pull-off & finger loop and thumb loop & here, \ref{sec:xother} \\
- & lever, link pin, carriage block, front jaw & as in (a): the pull-off loads are lower than the squeeze loads \\
+ & lever, slider, drive pin, carriage block, front jaw & as in (a): the pull-off loads are lower than the squeeze loads \\
  & how the 40\,N splits between hook and tongue; the card & here, \ref{sec:xsplit} \\
  & far hook: ledge, leg, brazed tab & here, \ref{sec:xhook} \\
  & latch tongue, slide body, guide strap, walls, flanges, glue & here, \ref{sec:xlatch} \\
- & foot rail and its screws, frame base & sec.~\ref{sec:foot} (not yet redesigned) \\
+ & foot rail and its screws & sec.~\ref{sec:foot} \\
 (c) latch & latch spring, seat and its glue, rod, rod glue, ear, knob & sec.~\ref{sec:springs}; here, \ref{sec:xlatch} \\
  & the slide's stop (tongue on the strap) & here, \ref{sec:xlatch} \\
 (d) placing the tool & deep-stop fingers, depth-stop tooth & here, \ref{sec:xother}, \ref{sec:xlatch} \\
@@ -154,21 +151,16 @@ if the slide stuck, 34.9\,N would break it. The hand's push goes into the deep-s
 \paragraph{Shoulder on the card} The closed latch pushes the card into the hook with 2.10\,N: 0.17\,MPa on the card's edge.
 
 
-\subsection{Squeeze: pads, card, anvil and the carriage block's ears}\label{sec:xsq}
+\subsection{Squeeze: pads, card and anvil}\label{sec:xsq}
 
 \paragraph{What the pads touch} In the seated pose the model's distances from the push pads are: card PCB 0 (pads A and B, 135.6 and 102.0\,mm$^2$ of bare board over the connector),
 U1 0.74, U2 0.80, the small parts 0.45\,mm (pad C stands 0.3\,mm over the board). Only bare board is pressed.
-With all 83.6\,N on pad B (the jaw's sag unloads pad A): 0.82\,MPa on the pad and on the card; on both pads 0.35\,MPa.
-Pad B is 4.5\,mm wider than J1 on one side; that strip of card is a cantilever from J1's side: $M = q\,a^2/2 = 8.30\Nmm$ per mm,
-$\sigma = 6M/t^2 = 19.5\MPa$. The pads' and the anvil's glue only ever sees compression: in the pull-off nothing pulls on them.
+With all 84.4\,N on pad B (the jaw's sag unloads pad A): 0.83\,MPa on the pad and on the card; on both pads 0.36\,MPa.
+Pad B is 4.5\,mm wider than J1 on one side; that strip of card is a cantilever from J1's side: $M = q\,a^2/2 = 8.37\Nmm$ per mm,
+$\sigma = 6M/t^2 = 19.6\MPa$. The pads' and the anvil's glue only ever sees compression: in the pull-off nothing pulls on them.
 
-\paragraph{Anvil} 83.6\,N on 909\,mm$^2$: 0.09\,MPa.
+\paragraph{Anvil} 84.4\,N on 909\,mm$^2$: 0.09\,MPa.
 
-\paragraph{Carriage block: the link pin's ears} The ears sit on the lever's centre line, 6\,mm towards $+y$ from the block's. The block, now filled in under the $+y$ ear,
-spans $y$ $-$11.1 to 17.6; the ears are $y$ $-$2.4 to 1.1 and 14.1 to 17.6.
-Each carries half the link pin's load, 41.9\,N (B; 36.0\,N in A). At each ear's root (the section cut just under it; load at the ear's inner face, $e = t/2$, if the pin bends):
-\begin{equation} \sigma = \frac{F}{A} + \frac{F\,e}{Z}:\quad +y: \frac{41.9}{44.6} + \frac{41.9\times1.75}{26.9} = 3.67\MPa,\qquad -y: 1.91\MPa \end{equation}
-(before the fill the $+y$ ear hung on a 3.5\,mm strip and would have broken at the first squeeze).
 
 
 \subsection{Deep stop, loops, springs' seats and contacts}\label{sec:xother}
@@ -177,108 +169,95 @@ Each carries half the link pin's load, 41.9\,N (B; 36.0\,N in A). At each ear's 
 2.1\,mm above their centroid. All of a 50\,N push on the narrower one: $\sigma = F/A + F e/Z$ = 7.73\,MPa; bearing on the board edge
 10.42\,MPa (factor 3.46).
 
-\paragraph{Finger and thumb loops} To pull off 40\,N the hand pulls the finger loop with $F_h = F\,r/a = 40\times34.03/85 = 16.0\N$ at the loop's middle,
-and the thumb pushes the thumb loop as hard. Each loop wall is a beam over 57\,mm (between the side walls' centres), $M = F_h L/4$: finger loop A 1.21\,MPa,
-finger loop B (its bottom wall is thinner, to clear the latch knob) 5.19\,MPa, thumb loop 1.21\,MPa.
+\paragraph{Finger and thumb loops} To pull a card off (40\,N) the fingers push the finger loop's bottom bar down and the thumb pushes the thumb loop's top bar up, each with
+$F_h$ = 13.2\,N at the loops' middle (62\,mm from the pivot; dry friction, sec.~\ref{sec:open}). Each bar is a beam over 53\,mm (between the side walls' centres), $M = F_h L/4$:
+finger loop 0.93\,MPa, thumb loop 0.93\,MPa (A) and 0.90\,MPa (B), all in the layers.
 
-\paragraph{Return spring cap and cross pin} The seated spring (10.36\,N in A, 8.51\,N in B) pushes the cap up onto the 4\,mm cross pin and the pin up into the frame.
-Above each pin hole there are 1.45\,mm of plastic to the grip's top, over 4.9\,mm of pin: shear-out $\tau = (F/2)/(2\,t\,L)$ = 0.36\,MPa.
-The pin bears on the cap's stem at 0.27\,MPa. The spring's pocket floor (5.3\,mm in A), as a simply supported round plate under the spring's end ring:
-0.05\,MPa.
+\paragraph{Limiter spring, lower seat (B)} The spring stands in a pocket in the lever bar, on a floor 2.0\,mm thick. As a simply supported round plate under the spring's end ring,
+$M = \frac{P}{4\pi}\big[(1+\nu)\ln\frac{a}{b} + (1-\nu)\frac{a^2-b^2}{2a^2}\big]$, $\sigma = 6M/t^2$, with the largest spring force the set screw allows, $P$ = 19.95\,N:
+1.45\,MPa (the bar prints flat, so the floor's bending runs in the layers). The upper seat (the printed disc under the preload set screw) is checked in sec.~\ref{sec:preload}.
 
-\paragraph{Limiter spring, upper seat (B)} The same plate formula, $M = \frac{P}{4\pi}\big[(1+\nu)\ln\frac{a}{b} + (1-\nu)\frac{a^2-b^2}{2a^2}\big]$, $\sigma = 6M/t^2$, with $P$ = 23.84\,N:
-the 2\,mm roof of the pocket in the lever bar, 1.82\,MPa across the layers. The lower seat (the printed disc on the preload set screw) is checked in sec.~\ref{sec:preload}.
-
-\paragraph{Grip stop (A)} At a 150\,N squeeze the stop screw takes 89.3\,N (sec.~\ref{sec:lever}) on its 2.5\,mm flat point.
+\paragraph{Grip stop (A)} At a 150\,N squeeze the stop screw takes 82.9\,N (sec.~\ref{sec:lever}) on its 2.5\,mm flat point.
 An M3 washer (3.2 $\times$ 7 $\times$ 0.5) let flush into the moving grip spreads it: its hole is smaller than the M4 screw, so the screw's end lands on the hole's edge and
-the PETG under the washer's ring sees 2.93\,MPa (factor 12.27; the flat point alone would put 18.2 MPa on the plastic). The insert is pushed further into its hole with the same 89\,N (about 2{\,}700\,N to push one out).
+the PETG under the washer's ring sees 2.72\,MPa (factor 13.22; the flat point alone would put 16.9 MPa on the plastic). The insert is pushed further into its hole with the same 83\,N (about 2{\,}700\,N to push one out).
 
-\paragraph{Grip landing (B)} The grip's walls land on the fixed grip with their R3 rounded corner, two walls 4.4\,mm wide. At the largest landing force,
-108.3\,N (150\,N squeeze, hand at -171), the line contact's peak pressure is $p = \sqrt{F' E^*/(\pi R)}$ = 39.1\,MPa ($E^*$ = 1\,169\,MPa).
-That is above 36\,MPa only at the line itself: the corner beds in until it is 0.34\,mm wide, 5\,$\mu$m deep, which changes nothing.
+\paragraph{Grip landing (B)} The grip's far end lands on the stop boss of the fixed grip with its R3 rounded edge, 25.4\,mm wide. At the largest landing force,
+107.3\,N (150\,N squeeze, hand at -165), the line contact's peak pressure is $p = \sqrt{F' E^*/(\pi R)}$ = 22.9\,MPa ($E^*$ = 1\,169\,MPa).
+That is above 36\,MPa only at the line itself: the corner beds in until it is 0.12\,mm wide, 1\,$\mu$m deep, which changes nothing.
 
 
 \subsection{Summary of this section}\label{sec:xsum}
 
-Table~\ref{tab:xsum} lists every check of this section, on the model as it is now; Fig.~\ref{fig:xfactors} shows the lowest factors and, where tonight's changes moved them, the factor before.
+Table~\ref{tab:xsum} lists every check of this section, on the model as it is now; Fig.~\ref{fig:xfactors} shows the lowest factors.
 The allowable is the strength divided by 3; the factor is the strength divided by the stress (for the rod's buckling and the stop insert, forces).
 
 \begin{table}[htbp]\centering
 \scriptsize
-\caption{Checks of this section (1 of 2): stress, allowable (strength / 3), factor of safety (strength / stress); ``before'': the factor before the changes of 14 Dec (night), where it moved.}\label{tab:xsum}
-\begin{tabular}{p{4.4cm}p{3.1cm}lrrrrl}
+\caption{Checks of this section (1 of 2): stress, allowable (strength / 3), factor of safety (strength / stress).}\label{tab:xsum}
+\begin{tabular}{p{4.6cm}p{3.4cm}lrrrl}
 \toprule
-part, check & load case & ver. & stress (MPa) & allowable (MPa) & factor & before &  \\
+part, check & load case & ver. & stress (MPa) & allowable (MPa) & factor &  \\
 \midrule
-SRAM card (FR-4), bending between hook and tongue & pull-off 40 N & A, B & 34.13 & 115.0 & 10.11 &  & OK \\
-Far hook: ledge (0.95 mm), bending at the leg & pull-off, all on the hook & A, B & 7.80 & 68.3 & 26.29 &  & OK \\
-Far hook: ledge, shear & pull-off, all on the hook & A, B & 3.09 & 39.4 & 38.32 &  & OK \\
-Far hook: leg (1.50 mm), tension + bending & pull-off, all on the hook & A, B & 8.34 & 68.3 & 24.58 &  & OK \\
-Far hook: brazed tab under the jaw & pull-off, all on the hook & A, B & 2.46 & 33.3 & 40.65 &  & OK \\
-Latch tongue (1.80 mm), bending at the shoulder & pull-off, design (11.5 N) & A, B & 2.13 & 12.0 & 16.87 & 4.70 & OK \\
-Latch tongue (1.80 mm), bending at the shoulder & pull-off, upper bound (22.2 N) & A, B & 4.10 & 12.0 & 8.78 & 2.45 & OK \\
-Latch tongue to slide body (layer joint) & pull-off, design (11.5 N) & A, B & 2.13 & 6.7 & 9.40 &  & OK \\
-Latch slide body, bending over the strap & pull-off, design (11.5 N) & A, B & 5.85 & 12.0 & 6.16 &  & OK \\
-Latch slide body, bending over the strap & pull-off, upper bound (22.2 N) & A, B & 11.24 & 12.0 & 3.20 &  & OK \\
-Latch guide strap (1.5 mm), bending between the walls & pull-off, design (11.5 N) & A, B & 5.35 & 12.0 & 6.73 & 0.96 & OK \\
-Latch guide strap, bending & pull-off, upper bound (22.2 N) & A, B & 10.27 & 12.0 & 3.50 & 0.50 & OK \\
-Latch guide walls (1.4 mm), tension + bending & pull-off, design (11.5 N) & A, B & 2.61 & 6.7 & 7.67 & 9.91 & OK \\
-Latch guide walls, tension + bending & pull-off, upper bound (22.2 N) & A, B & 5.01 & 6.7 & 3.99 & 5.16 & OK \\
-Glue, latch guide walls and flanges (3.0 mm) to the jaw (peel) & pull-off, design (11.5 N) & A, B & 0.40 & 1.0 & 7.50 & 1.47 & OK \\
-Glue, latch guide walls and flanges to the jaw (peel) & pull-off, upper bound (22.2 N) & A, B & 0.77 & 1.0 & 3.90 & 0.76 & OK \\
-Glue flange, RHIC side (1.00 mm), bending at the wall & pull-off, design (11.5 N) & A, B & 2.59 & 12.0 & 13.88 &  & OK \\
-Glue flange, SCROD side (1.50 mm), bending at the wall & pull-off, design (11.5 N) & A, B & 1.09 & 12.0 & 32.95 &  & OK \\
-Glue flange, RHIC side (1.00 mm), bending at the wall & pull-off, upper bound (22.2 N) & A, B & 4.99 & 12.0 & 7.22 &  & OK \\
-Glue flange, SCROD side (1.50 mm), bending at the wall & pull-off, upper bound (22.2 N) & A, B & 2.10 & 12.0 & 17.14 &  & OK \\
-Latch tongue to slide body, knob pulled to the stop & knob 20 N & A, B & 3.27 & 6.7 & 6.11 &  & OK \\
-Latch guide strap, knob pulled to the stop & knob 20 N & A, B & 4.25 & 12.0 & 8.46 & 4.46 & OK \\
-Glue, latch-spring seat (5.2 mm, with the RHIC wall) to the jaw (peel) & spring at the stop (5.4 N) & A, B & 0.46 & 1.0 & 6.54 & 0.82 & OK \\
-Latch-spring seat, bending at the glue line & spring at the stop (5.4 N) & A, B & 0.34 & 6.7 & 58.75 & 10.99 & OK \\
-Latch slide: ear bar to the body & knob 20 N, at the stop & A, B & 11.75 & 12.0 & 3.06 & 1.85 & OK \\
-Latch slide: ear bar to the body & latch spring only (5.4 N) & A, B & 3.17 & 12.0 & 11.35 & 7.60 & OK \\
-Latch rod (2 mm 304), tension & knob 20 N & A, B & 6.37 & 68.3 & 32.20 &  & OK \\
+SRAM card (FR-4), bending between hook and tongue & pull-off 40 N & A, B & 34.13 & 115.0 & 10.11 & OK \\
+Far hook: ledge (0.95 mm), bending at the leg & pull-off, all on the hook & A, B & 7.80 & 68.3 & 26.29 & OK \\
+Far hook: ledge, shear & pull-off, all on the hook & A, B & 3.09 & 39.4 & 38.32 & OK \\
+Far hook: leg (1.50 mm), tension + bending & pull-off, all on the hook & A, B & 8.34 & 68.3 & 24.58 & OK \\
+Far hook: brazed tab under the jaw & pull-off, all on the hook & A, B & 2.46 & 33.3 & 40.65 & OK \\
+Latch tongue (1.80 mm), bending at the shoulder & pull-off, design (11.5 N) & A, B & 2.13 & 12.0 & 16.87 & OK \\
+Latch tongue (1.80 mm), bending at the shoulder & pull-off, upper bound (22.2 N) & A, B & 4.10 & 12.0 & 8.78 & OK \\
+Latch tongue to slide body (layer joint) & pull-off, design (11.5 N) & A, B & 2.13 & 6.7 & 9.40 & OK \\
+Latch slide body, bending over the strap & pull-off, design (11.5 N) & A, B & 5.85 & 12.0 & 6.16 & OK \\
+Latch slide body, bending over the strap & pull-off, upper bound (22.2 N) & A, B & 11.24 & 12.0 & 3.20 & OK \\
+Latch guide strap (1.5 mm), bending between the walls & pull-off, design (11.5 N) & A, B & 5.35 & 12.0 & 6.73 & OK \\
+Latch guide strap, bending & pull-off, upper bound (22.2 N) & A, B & 10.27 & 12.0 & 3.50 & OK \\
+Latch guide walls (1.4 mm), tension + bending & pull-off, design (11.5 N) & A, B & 2.61 & 6.7 & 7.67 & OK \\
+Latch guide walls, tension + bending & pull-off, upper bound (22.2 N) & A, B & 5.01 & 6.7 & 3.99 & OK \\
+Glue, latch guide walls and flanges (3.0 mm) to the jaw (peel) & pull-off, design (11.5 N) & A, B & 0.40 & 1.0 & 7.50 & OK \\
+Glue, latch guide walls and flanges to the jaw (peel) & pull-off, upper bound (22.2 N) & A, B & 0.77 & 1.0 & 3.90 & OK \\
+Glue flange, RHIC side (1.00 mm), bending at the wall & pull-off, design (11.5 N) & A, B & 2.59 & 12.0 & 13.88 & OK \\
+Glue flange, SCROD side (1.50 mm), bending at the wall & pull-off, design (11.5 N) & A, B & 1.09 & 12.0 & 32.95 & OK \\
+Glue flange, RHIC side (1.00 mm), bending at the wall & pull-off, upper bound (22.2 N) & A, B & 4.99 & 12.0 & 7.22 & OK \\
+Glue flange, SCROD side (1.50 mm), bending at the wall & pull-off, upper bound (22.2 N) & A, B & 2.10 & 12.0 & 17.14 & OK \\
+Latch tongue to slide body, knob pulled to the stop & knob 20 N & A, B & 3.27 & 6.7 & 6.11 & OK \\
+Latch guide strap, knob pulled to the stop & knob 20 N & A, B & 4.25 & 12.0 & 8.46 & OK \\
+Glue, latch-spring seat (5.2 mm, with the RHIC wall) to the jaw (peel) & spring at the stop (5.4 N) & A, B & 0.46 & 1.0 & 6.54 & OK \\
 \bottomrule
 \end{tabular}
 \end{table}
 \begin{table}[htbp]\centering
 \scriptsize
 \caption{Checks of this section (2 of 2).}\label{tab:xsum2}
-\begin{tabular}{p{4.4cm}p{3.1cm}lrrrrl}
+\begin{tabular}{p{4.6cm}p{3.4cm}lrrrl}
 \toprule
-part, check & load case & ver. & stress (MPa) & allowable (MPa) & factor & before &  \\
+part, check & load case & ver. & stress (MPa) & allowable (MPa) & factor &  \\
 \midrule
-Glue, latch rod in the ear and in the knob (6 mm) & knob 20 N & A, B & 0.53 & 1.0 & 5.65 &  & OK \\
-Latch rod, buckling (knob pushed in, free end) & knob 20 N & A, B & 20.00 N & 35.8 N & 5.37 &  & OK \\
-Depth-stop tooth (4.0 mm), bending & board edge, latch spring (3.4 N) & A, B & 1.96 & 6.7 & 10.21 & 2.84 & OK \\
-Latch shoulder on the card's near edge (bearing) & latch spring (2.1 N) & A, B & 0.17 & 12.0 & 206 & 229 & OK \\
-Push pads (ESD PETG), compression, all on pad B & B, 83.6 N & B & 0.82 & 6.7 & 24.39 &  & OK \\
-SRAM card, bending across, beside the connector & B, 83.6 N all on pad B & B & 19.46 & 115.0 & 17.73 &  & OK \\
-Anvil pad (ESD PETG), compression & B, 83.6 N & B & 0.09 & 6.7 & 217 &  & OK \\
-Carriage block, $+y$ link-pin ear, root & B, 83.6 N on the card & A, B & 3.67 & 12.0 & 9.82 & 0.04 & OK \\
-Carriage block, $-y$ link-pin ear, root & B, 83.6 N on the card & A, B & 1.91 & 12.0 & 18.83 & 9.03 & OK \\
-Deep-stop finger, all of the push on one & push along x 50 N & A, B & 7.73 & 12.0 & 4.66 &  & OK \\
-Deep-stop finger on the board edge (bearing) & push along x 50 N & A, B & 10.42 & 12.0 & 3.46 &  & OK \\
-Finger loop, bottom wall (7.0 mm) & pull-off, hand 16.0 N & A & 1.21 & 12.0 & 29.82 &  & OK \\
-Finger loop, bottom wall (3.3 mm) & pull-off, hand 16.0 N & B & 5.19 & 12.0 & 6.94 &  & OK \\
-Thumb loop, top wall (7 mm) & pull-off, thumb 16.0 N & A, B & 1.21 & 12.0 & 29.82 &  & OK \\
-Frame above the return-spring cross pin (shear-out) & return spring seated (10.4 N) & A & 0.36 & 6.9 & 56.97 & 52.06 & OK \\
-Return-spring cap on the cross pin (bearing) & return spring seated (10.4 N) & A & 0.27 & 12.0 & 133 & 122 & OK \\
-Return-spring pocket floor (5.3 mm) & return spring seated (10.4 N) & A & 0.05 & 6.7 & 411 & 54.47 & OK \\
-Frame above the return-spring cross pin (shear-out) & return spring seated (8.5 N) & B & 0.30 & 6.9 & 69.34 & 65.07 & OK \\
-Return-spring cap on the cross pin (bearing) & return spring seated (8.5 N) & B & 0.22 & 12.0 & 162 & 152 & OK \\
-Return-spring pocket floor (8.7 mm) & return spring seated (8.5 N) & B & 0.01 & 6.7 & 1346 & 467 & OK \\
-Limiter spring: pocket roof in the lever bar (2.0 mm) & full give (23.8 N) & B & 1.82 & 6.7 & 10.98 &  & OK \\
-Stop set screw on the moving grip, through the M3 washer (PETG under the washer) & A, 150 N squeeze on the stop & A & 2.93 & 12.0 & 12.27 & 1.98 & OK \\
-Stop screw's insert, pushed in & A, 150 N squeeze on the stop & A & 89.32 N & 900.0 N & 30.23 &  & OK \\
-Grip landing on the fixed grip (line contact, peak) & B, 150 N squeeze, hand at -171 & B & 39.06 & 12.0 & 0.92 &  & local \\
-Glue, push pads to the jaw & compression only (squeeze); unloaded in pull-off & A, B & 0.35 & 1.0 & 8.52 &  & OK \\
-Glue, anvil to the back jaw & compression only (squeeze); unloaded in pull-off & A, B & 0.08 & 1.0 & 36.56 &  & OK \\
+Latch-spring seat, bending at the glue line & spring at the stop (5.4 N) & A, B & 0.34 & 6.7 & 58.75 & OK \\
+Latch slide: ear bar to the body & knob 20 N, at the stop & A, B & 11.75 & 12.0 & 3.06 & OK \\
+Latch slide: ear bar to the body & latch spring only (5.4 N) & A, B & 3.17 & 12.0 & 11.35 & OK \\
+Latch rod (2 mm 304), tension & knob 20 N & A, B & 6.37 & 68.3 & 32.20 & OK \\
+Glue, latch rod in the ear and in the knob (6 mm) & knob 20 N & A, B & 0.53 & 1.0 & 5.65 & OK \\
+Latch rod, buckling (knob pushed in, free end) & knob 20 N & A, B & 20.00 N & 35.8 N & 5.37 & OK \\
+Depth-stop tooth (4.0 mm), bending & board edge, latch spring (3.4 N) & A, B & 1.96 & 6.7 & 10.21 & OK \\
+Latch shoulder on the card's near edge (bearing) & latch spring (2.1 N) & A, B & 0.17 & 12.0 & 206 & OK \\
+Push pads (ESD PETG), compression, all on pad B & B, 84.4 N & B & 0.83 & 6.7 & 24.18 & OK \\
+SRAM card, bending across, beside the connector & B, 84.4 N all on pad B & B & 19.63 & 115.0 & 17.58 & OK \\
+Anvil pad (ESD PETG), compression & B, 84.4 N & B & 0.09 & 6.7 & 216 & OK \\
+Deep-stop finger, all of the push on one & push along x 50 N & A, B & 7.73 & 12.0 & 4.66 & OK \\
+Deep-stop finger on the board edge (bearing) & push along x 50 N & A, B & 10.42 & 12.0 & 3.46 & OK \\
+Finger loop, bottom bar (7.0 mm) & pull-off, hand 13.2 N & A, B & 0.93 & 12.0 & 38.79 & OK \\
+Thumb loop, top bar (7.0 mm) & pull-off, thumb 13.2 N & A & 0.93 & 12.0 & 38.79 & OK \\
+Thumb loop, top bar (7.0 mm) & pull-off, thumb 13.2 N & B & 0.90 & 12.0 & 39.92 & OK \\
+Limiter spring: pocket floor in the lever bar (2.0 mm) & highest setting, full give (19.9 N) & B & 1.45 & 12.0 & 24.87 & OK \\
+Stop set screw on the moving grip, through the M3 washer (PETG under the washer) & A, 150 N squeeze on the stop & A & 2.72 & 12.0 & 13.22 & OK \\
+Stop screw's insert, pushed in & A, 150 N squeeze on the stop & A & 82.89 N & 900.0 N & 32.57 & OK \\
+Grip landing on the fixed grip (line contact, peak) & B, 150 N squeeze, hand at -165 & B & 22.88 & 12.0 & 1.57 & local \\
+Glue, push pads to the jaw & compression only (squeeze); unloaded in pull-off & A, B & 0.36 & 1.0 & 8.45 & OK \\
+Glue, anvil to the back jaw & compression only (squeeze); unloaded in pull-off & A, B & 0.08 & 1.0 & 36.25 & OK \\
 \bottomrule
 \end{tabular}
 \end{table}
-\begin{figure}[htbp]\centering\includegraphics[width=\textwidth]{fa/fig_extra_factors.pdf}\caption{The lowest factors of safety of this section (dots); open circles: before the changes of 14 December (night). Logarithmic scale.}\label{fig:xfactors}\end{figure}
+\begin{figure}[htbp]\centering\includegraphics[width=\textwidth]{fa/fig_extra_factors.pdf}\caption{The lowest factors of safety of this section. Logarithmic scale.}\label{fig:xfactors}\end{figure}
 
 \boxnote{brand}{\textbf{Findings of this section.} Every check here meets the factor of 3 on the model as it is now, the upper bound of the pull-off force included.
-The latch guide's SCROD-side glue flange, the last part below 3 (2.7 on 15 Dec), is now 1.5\,mm thick (it stays under the front jaw, inside the jaw's width; the interference checks are clean).
 The card bends about 1551\,$\mu\varepsilon$ beside J1 when it is pulled off by its ends; measuring the pull-off force on the prototype checks the 40\,N assumed.}
 

@@ -107,12 +107,9 @@ def model_step(V):
                       DEEP=ST.DEEP, LATCH_T=ST.LATCH_T, SLIDE_FACE=ST.SLIDE_FACE, SL_Y1=ST.SL_Y1, LS_X0=ST.LS_X0, LS_Y=ST.LS_Y, LS_Z=ST.LS_Z,
                       LS_RATE=ST.LS_RATE, LS_FREE=ST.LS_FREE, LS_INST=ST.LS_INST, LG_TOP=ST.LG_TOP, EAR_X0=ST.EAR_X0, EAR_X1=ST.EAR_X1,
                       EAR_OUT_X1=ST.EAR_OUT_X1, EAR_IN_Y1=ST.EAR_IN_Y1, EAR_IN_Z0=ST.EAR_IN_Z0, ROD_Y=ST.ROD_Y, ROD_Z=ST.ROD_Z, ROD_L_IN=ST.ROD_L_IN,
-                      ROD_LEN=ST.ROD_LEN, KNOB_X1=ST.KNOB_X1, BX=ST.BX, YB0=ST.YB0, YB1=ST.YB1, YC=ST.YC, YH=ST.YH, YHB0=ST.YHB0, YHB1=ST.YHB1,
-                      CB_EAR=ST.CB_EAR, LINK=list(ST.LINK), PIV=list(ST.PIV), FOOT_T=ST.FOOT_T, LEG_TOP=ST.LEG_TOP,
-                      RS_X=ST.RS_X, RS_ZPIN=ST.RS_ZPIN, RS_ZCAP=ST.RS_ZCAP, RS_HOLE_D=ST.RS_HOLE_D, RS_STEM_D=ST.RS_STEM_D, RS_GUIDE_D=ST.RS_GUIDE_D,
-                      RS_GUIDE_L=ST.RS_GUIDE_L, RS_OD=ST.RS_OD, RS_WIRE=ST.RS_WIRE, RS_ZF=ST.RS_ZF, THUMB_Z0=ST.THUMB_Z0, THUMB_IN=list(ST.THUMB_IN),
-                      THUMB_X=[ST.THUMB_X0, ST.THUMB_X1], THUMB_H=ST.THUMB_H, LOOP_Z0=ST.LOOP_Z0, GD=ST.GD, RS_F_seat=ST.rs_force(0.0),
-                      GSTOP=list(ST.GSTOP) if not ST.LIM else None, HOLD=[list(h) for h in ST.HOLD], STROKE=ST.L)
+                      ROD_LEN=ST.ROD_LEN, KNOB_X1=ST.KNOB_X1, BX=ST.BX, YB0=ST.YB0, YB1=ST.YB1, YC=ST.YC, PIV=list(ST.PIV), FOOT_T=ST.FOOT_T, LEG_TOP=ST.LEG_TOP,
+                      LOOP_X=list(ST.LOOP_X), LOOP_IN=list(ST.LOOP_IN), LOOP_H=ST.LOOP_H, LOOP_W=ST.LOOP_W, FG_Y0=ST.FG_Y0, MG_Y1=ST.MG_Y1, ZG=[ST.ZG0, ST.ZG1],
+                      STOP_X=list(ST.STOP_X), GSTOP=list(ST.GSTOP) if not ST.LIM else None, STROKE=ST.L)
     # ---- card and connector
     pcb = sol("SRAM card PCB"); g["pcb"] = section(pcb, "x", 30.0, "z"); g["pcb_bb"] = bb(pcb)
     g["j1"] = bb(sol("J1 80-pin"))
@@ -173,40 +170,20 @@ def model_step(V):
     # ---- deep stop fingers
     ds = sol("Deep stop"); g["deep_bb"] = bb(ds)
     g["fingers"] = [section(ds, "x", -7.0, "z", (-20, 0, y0, y1, -20, 20)) for y0, y1 in ((0, 5), (9, 15))]
-    # ---- carriage block: the link-pin ears and what holds them to the block
-    cb = sol("Carriage block"); g["cb_bb"] = bb(cb)
-    ears = dict(minus=(ST.YH - 10, ST.YH - ST.CB_EAR), plus=(ST.YH + ST.CB_EAR, ST.YH + 10))
-    g["cb_ears"] = {}
-    for n, (y0, y1) in ears.items():
-        g["cb_ears"][n] = dict(y=[y0, y1], above=section(cb, "z", 49.05, "y", (-40, -15, y0 - 0.001, y1 + 0.001, 40, 70)),
-                               below=section(cb, "z", 48.95, "y", (-40, -15, y0 - 0.001, y1 + 0.001, 40, 70)),
-                               bb=bb(cb, (-40, -15, y0 - 0.001, y1 + 0.001, 49.0, 70)))
-    g["cb_body_y"] = bb(cb, (-45, -5, -20, 25, 20, 48.9))[1]
-    # the frame's pivot ears, the same check (for comparison)
+    # ---- finger loop (bottom bar, frame) and thumb loop (top bar: the lever in A, the moving grip in B), cut at the loops' middle (15 Dec night: vertical handles)
+    xm = (ST.LOOP_IN[0] + ST.LOOP_IN[1]) / 2
     fr = sol("Frame +")
-    fe = dict(minus=(ST.YHB0, ST.YHB0 + 6.2), plus=(ST.YHB1 - 6.2, ST.YHB1))
-    g["frame_ears"] = {n: dict(below=section(fr, "z", 51.0, "y", (-70, -52, y0 - 0.001, y1 + 0.001, 40, 70)),
-                               above=section(fr, "z", 53.0, "y", (-70, -52, y0 - 0.001, y1 + 0.001, 40, 70))) for n, (y0, y1) in fe.items()}
-    # ---- return spring: the frame above the cross pin, the cap
-    g["rs_top"] = bb(fr, (ST.RS_X - 3, ST.RS_X + 3, ST.YH + ST.RS_HOLE_D / 2 + 0.2, ST.YH + 9.8, ST.RS_ZPIN, 120))[2]
-    g["rs_pin_hole_y"] = [ST.YH + 4.0, ST.YHB1]
-    cap = sol("Return spring cap"); g["cap_bb"] = bb(cap)
-    g["cap_below_hole"] = ST.RS_ZPIN - 2.15 - ST.RS_ZCAP
-    # ---- finger loop (bottom wall) and thumb loop (top wall), sections at the loop's middle
-    xm = (ST.THUMB_IN[0] + ST.THUMB_IN[1]) / 2
     grip = sol("Moving grip") if ST.LIM else sol("Lever + moving grip")
     g["loop_x"] = xm
-    g["finger_bottom"] = section(grip, "x", xm, "z", (-200, -100, -20, 30, -10, 21 - ST.GD + 0.5))
-    g["thumb_top"] = section(fr, "x", xm, "z", (-200, -100, -20, 30, ST.THUMB_Z0 + ST.THUMB_H - 0.5, 120))
-    g["loop_span"] = (ST.THUMB_IN[1] - ST.THUMB_IN[0]) + 7.0
-    # ---- version A: grip stop set screw on the moving grip; version B: landing corner, limiter seats
+    yb = ST.FG_Y0 - ST.LOOP_H
+    g["finger_bottom"] = section(fr, "x", xm, "y", (xm - 2, xm + 2, yb - ST.LOOP_W - 1, yb + 0.001, -10, 40))
+    yt = ST.MG_Y1 + ST.LOOP_H
+    g["thumb_top"] = section(grip, "x", xm, "y", (xm - 2, xm + 2, yt - 0.001, yt + ST.LOOP_W + 1, -10, 40))
+    g["loop_span"] = (ST.LOOP_IN[1] - ST.LOOP_IN[0]) + ST.LOOP_W
     if ST.LIM:
-        g["landing"] = dict(wall_w=ST.YHB1 - (ST.YH + ST.HW_IN), radii=[r for (n, sg, r) in ST.ROUNDED if n == "moving grip B" and abs(sg[0] + 190.0) < 1e-3])
-        g["lim_roof"] = dict(t=ST.KB_Z1 - ST.GS_ZTOP, d=ST.GP_KD, bar_w=2 * ST.KB_W)
-        g["lim_floor"] = dict(t=ST.GS_ZBOT - ST.LOOP_Z0, d=ST.GP_HD)
+        g["lim_floor"] = dict(t=ST.GS_YBOT - ST.KB_Y0, d=ST.GP_KD)
         g["gl"] = dict(od=ST.GL_OD, wire=ST.GL_WIRE)
-    if ST.LIM:
-        g["landing"]["edges"] = [[sg[2], r] for (n, sg, r) in ST.ROUNDED if n == "moving grip B" and abs(sg[0] + 190.0) < 1e-3]
+        g["landing"] = dict(R=3.0, L=ST.ZG1 - ST.ZG0)
     # print orientation of the printed parts: the largest flat face goes on the bed (printed-parts sheet), so the layers are normal to it
     from build123d import GeomType
     orient = {}
@@ -216,9 +193,6 @@ def model_step(V):
             f = max(fl, key=lambda f: f.area); n = f.normal_at()
             orient[p["name"]] = dict(area=f.area, normal="xyz"[max(range(3), key=lambda i: abs([n.X, n.Y, n.Z][i]))])
     g["orient"] = orient
-    # pocket floor of the return spring
-    lev =sol("Lever (printed)") if ST.LIM else sol("Lever + moving grip")
-    g["rs_floor"] = ST.RS_ZF - bb(lev, (ST.RS_X - 1, ST.RS_X + 1, ST.YH - 1, ST.YH + 1, -10, ST.RS_ZF))[2][0]
     json.dump(dict(geo=g), open(os.path.join(OUT, f"extra_{V}.json"), "w"), indent=1, default=float)
     print("geometry", V, "written")
 
@@ -259,8 +233,8 @@ def calc_extra():
 
     def layers(gv, name):
         """allowable direction: the frame, lever and grips are printed on their side (printed-parts sheet); every other part with its largest flat face down"""
-        if name.startswith(("Frame", "Lever", "Moving grip", "Deep stop")):
-            return "y"
+        if name.startswith(("Frame", "Lever", "Moving grip", "Deep stop", "Slider", "Carriage block")):
+            return "z"          # 15 Dec night: printed flat, the x-y plane on the bed
         if name.startswith("Latch guide"):
             return "z"          # printed glue face down (printed-parts sheet and prototype kit): layers parallel to the glue face
         return gv["orient"][next(n for n in gv["orient"] if n.startswith(name))]["normal"]
@@ -281,12 +255,11 @@ def calc_extra():
         return (Sp, PL) if layers(gv, part) != stress_dir else (Sz, PZ)
 
     # ---------------------------------------------------------------- loads from the existing analysis
-    FcA, FnA = IN_F = 72.0, C["A"]["seated"]["Fn"]
-    FcB, FnB = C["B"]["Fc1"], C["pins"]["B"]["Fn"]
-    r0 = C["link"][0]["r"]
+    FcA = 72.0
+    FcB = C["B"]["Fc1"]
     Cstop = float(C["A"]["stop"]["C"])
     Cland = max(float(r["sq"][IN["F_sq"]]["C"]) for r in C["B"]["hands"]); xland = max(C["B"]["hands"], key=lambda r: r["sq"][IN["F_sq"]]["C"])["xh"]
-    R["loads"] = dict(FcA=FcA, FnA=FnA, FcB=FcB, FnB=FnB, r0=r0, Cstop=Cstop, Cland=Cland, xland=xland)
+    R["loads"] = dict(FcA=FcA, FcB=FcB, Cstop=Cstop, Cland=Cland, xland=xland)
     F = IN["F_pull"]
 
     # ---------------------------------------------------------------- 2.1 pull-off: the card between the far hook and the latch tongue
@@ -486,27 +459,6 @@ def calc_extra():
         note=f"strain {sig_q / IN['E_fr4'] * 1e6:.0f} $\\mu\\varepsilon$")
     an = g["anvil_big"]
     add("anvil", "Anvil pad (ESD PETG), compression", f"B, {FcB:.1f} N", "B", FcB / an["A"], Sz, "PETG, across the layers", "squeeze")
-    # carriage-block ears
-    e_p = g["cb_ears"]["plus"]; e_m = g["cb_ears"]["minus"]
-    y_ov = g["cb_body_y"][1] - e_p["y"][0]
-    xw = e_p["bb"][0][1] - e_p["bb"][0][0]
-    A_ov = xw * y_ov; Z_ov = xw * y_ov ** 2 / 6
-    e_ov = (e_p["y"][0] + e_p["y"][1]) / 2 - (e_p["y"][0] + y_ov / 2)
-    ears = {}
-    for v, Fn in (("A", FnA), ("B", FnB)):
-        Fe = Fn / 2
-        s_ov = Fe / A_ov + Fe * e_ov / Z_ov
-        tE = e_m["y"][1] - e_m["y"][0]
-        s_ok = Fe / e_m["below"]["A"] + Fe * (tE / 2) / e_m["below"]["Z"]
-        s_pl = Fe / e_p["below"]["A"] + Fe * (tE / 2) / e_p["below"]["Z"]
-        ears[v] = dict(Fe=Fe, s_ov=s_ov, s_ok=s_ok, s_pl=s_pl)
-    Sb, mb = (Sp, PL) if layers(g, "Carriage block") != "z" else (Sz, PZ)
-    R["ears"] = dict(y_ov=y_ov, xw=xw, A_ov=A_ov, Z_ov=Z_ov, e_ov=e_ov, A_ear=e_m["below"]["A"], Z_ear=e_m["below"]["Z"], t_ear=e_m["y"][1] - e_m["y"][0],
-                     A_pl=e_p["below"]["A"], Z_pl=e_p["below"]["Z"], ext_pl=e_p["below"]["ext"],
-                     body_y=g["cb_body_y"], plus_y=e_p["y"], minus_y=e_m["y"], v=ears)
-    add("cb_ear_plus", "Carriage block, $+y$ link-pin ear, root", f"B, {FcB:.1f} N on the card", "A, B", ears["B"]["s_pl"], Sb, mb, "squeeze")
-    add("cb_ear_minus", "Carriage block, $-y$ link-pin ear, root", f"B, {FcB:.1f} N on the card", "A, B", ears["B"]["s_ok"], Sb, mb, "squeeze")
-
     # ---------------------------------------------------------------- 2.5 deep stop, loops, return spring, seats, contacts
     fi = min(g["fingers"], key=lambda s: s["A"])
     e_f = (-k["T"] / 2) - fi["cg"]
@@ -515,28 +467,17 @@ def calc_extra():
     w_f = fi["ext"][1][1] - fi["ext"][1][0]
     add("finger", "Deep-stop finger, all of the push on one", f"push along x {Fx:.0f} N", "A, B", sig_f, Sp, PL, "other")
     add("finger_bear", "Deep-stop finger on the board edge (bearing)", f"push along x {Fx:.0f} N", "A, B", Fx / (w_f * k["T"]), Sp, PL, "other")
-    xl = g["loop_x"]; a_loop = C["geo"]["P"][0] - xl
-    Fh = F * r0 / a_loop
+    a_loop = C["open"]["aL"]
+    Fh = C["open"]["pull"][C["IN"]["mu"][1]]["Fo"]                # the hand opening the grips to pull a card off, dry friction
     loopL = g["loop_span"]
+    s_f = Fh * loopL / 4 / g["finger_bottom"]["Z"]
+    add("loop_finger", f"Finger loop, bottom bar ({g['finger_bottom']['ext'][1][1] - g['finger_bottom']['ext'][1][0]:.1f} mm)", f"pull-off, hand {Fh:.1f} N", "A, B", s_f, Sp, PL, "other")
     for v, gv in (("A", GA), ("B", GB)):
-        s_ = Fh * loopL / 4 / gv["finger_bottom"]["Z"]
-        add(f"loop_{v}", f"Finger loop, bottom wall ({gv['finger_bottom']['ext'][2][1] - gv['finger_bottom']['ext'][2][0]:.1f} mm)", f"pull-off, hand {Fh:.1f} N", v, s_, Sp, PL, "other")
-    add("thumb", "Thumb loop, top wall (7 mm)", f"pull-off, thumb {Fh:.1f} N", "A, B", Fh * loopL / 4 / g["thumb_top"]["Z"], Sp, PL, "other")
-    # return-spring cap and cross pin
-    for v, gv in (("A", GA), ("B", GB)):
-        kk = gv["const"]; Fs = C["springs"]["rs_" + v]["F_seat"]
-        lig = gv["rs_top"][1] - kk["RS_ZPIN"] - 3.9 / 2
-        Leng = 10.0 - kk["RS_HOLE_D"] / 2                          # pin 4 x 20 centred on the grip: in the frame from the 10.2 mm hole to its end
-        tau = (Fs / 2) / (2 * lig * Leng)
-        add(f"xpin_{v}", "Frame above the return-spring cross pin (shear-out)", f"return spring seated ({Fs:.1f} N)", v, tau, 0.577 * Sp, "PETG, shear in the layers", "other")
-        add(f"cap_{v}", "Return-spring cap on the cross pin (bearing)", f"return spring seated ({Fs:.1f} N)", v, Fs / (4.0 * kk["RS_STEM_D"]), Sp, "PETG, compression", "other")
-        R.setdefault("rs", {})[v] = dict(Fs=Fs, lig=lig, Leng=Leng, tau=tau, floor=gv["rs_floor"])
-        s_fl, _ = ring_plate(Fs, kk["RS_OD"] / 2 + 0.3, (kk["RS_OD"] - kk["RS_WIRE"]) / 2, gv["rs_floor"], IN["nu_petg"])
-        add(f"rs_floor_{v}", f"Return-spring pocket floor ({gv['rs_floor']:.1f} mm)", f"return spring seated ({Fs:.1f} N)", v, s_fl, Sz, PZ, "other")
+        add(f"thumb_{v}", f"Thumb loop, top bar ({gv['thumb_top']['ext'][1][1] - gv['thumb_top']['ext'][1][0]:.1f} mm)", f"pull-off, thumb {Fh:.1f} N", v, Fh * loopL / 4 / gv["thumb_top"]["Z"], Sp, PL, "other")
     # limiter spring seats (B)
-    S1 = C["B"]["S1"]; gl = GB["gl"]; rb = (gl["od"] - gl["wire"]) / 2
-    s_roof, _ = ring_plate(S1, GB["lim_roof"]["d"] / 2, rb, GB["lim_roof"]["t"], IN["nu_petg"])
-    add("lim_roof", f"Limiter spring: pocket roof in the lever bar ({GB['lim_roof']['t']:.1f} mm)", f"full give ({S1:.1f} N)", "B", s_roof, Sz, PZ, "other")
+    S1 = C["case"]["B_lever"]["S"]; gl = GB["gl"]; rb = (gl["od"] - gl["wire"]) / 2
+    s_roof, _ = ring_plate(S1, GB["lim_floor"]["d"] / 2, rb, GB["lim_floor"]["t"], IN["nu_petg"])
+    add("lim_floor", f"Limiter spring: pocket floor in the lever bar ({GB['lim_floor']['t']:.1f} mm)", f"highest setting, full give ({S1:.1f} N)", "B", s_roof, Sp, PL, "other")
     # A: the stop screw's flat point on the moving grip
     A_dp = math.pi * IN["setscrew_dp"] ** 2 / 4
     A_w = math.pi / 4 * (7.0 ** 2 - 3.2 ** 2)
@@ -547,8 +488,8 @@ def calc_extra():
         note=f"without the washer, the flat point alone: {Cstop / A_dp:.1f} MPa")
     add("stop_insert", "Stop screw's insert, pushed in", f"A, {IN['F_sq']:.0f} N squeeze on the stop", "A", Cstop, 2700.0, "insert pull-out (N)", "other")
     # B: the grip's back corner landing on the fixed grip (line contact, Hertz)
-    rad = max(r for z, r in GB["landing"]["edges"] if z > 30)
-    Lc = 2 * GB["landing"]["wall_w"]
+    rad = GB["landing"]["R"]
+    Lc = GB["landing"]["L"]
     Es = IN["E_petg"] / (2 * (1 - IN["nu_petg"] ** 2))
     Fp = Cland / Lc
     bH = math.sqrt(4 * Fp * rad / (math.pi * Es)); pH = 2 * Fp / (math.pi * bH)
@@ -563,20 +504,6 @@ def calc_extra():
     R["misc"] = dict(Fh=Fh, a_loop=a_loop, loopL=loopL, fi=fi, e_f=e_f, w_f=w_f, sig_pads=sig_pads, sig_padB=sig_padB, q=q, over=over, Mq=Mq,
                      pads_dist=g["pads_dist"], padA=pa["A"], padB=pb["A"], pads_A=pc["A"], anvil_A=an["A"], anvil_glue=g["anvil_glue"]["A"],
                      A_dp=A_dp, A_w=A_w, S1=S1, rb=rb)
-    # the printed parts of force_analysis (sec. 6) under this section's rule (36 MPa in the layers, factor 3)
-    b_ = C["bend"]
-    R["old_petg"] = dict(lev_A=max(r["sig"] for r in b_["lev_A"]), lev_B=max(r["sig"] for r in b_["lev_B"]),
-                         hinge=max(r["sig"] for r in b_["hinge"]), lev_A_stop=max(r["sig"] for r in b_["lev_A_stop"]))
-    # the same checks before the changes of 14 Dec (night), kept to show what the changes did
-    before = {}
-    for V in ("A", "B"):
-        pb = os.path.join(OUT, f"extra_{V}_before.json")
-        if os.path.exists(pb):
-            for c in json.load(open(pb)).get("checks", []):
-                before[c["key"]] = min(before.get(c["key"], 1e9), c["fos"])
-    for r in rows:
-        if r["key"] in before and abs(before[r["key"]] / r["fos"] - 1) > 0.05:
-            r["before"] = before[r["key"]]
     R["rows"] = rows
     return R
 
@@ -633,7 +560,6 @@ def figures(R):
     ax.set_yticks(ys); ax.set_yticklabels([f"{r['part']} ({r['case'].split(',')[0] if 'bound' not in r['case'] else 'upper bound'})".replace("$-y$", "-y") for r in rows], fontsize=6)
     ax.set_xscale("log"); ax.set_xlim(0.03, 100); ax.set_xlabel("factor of safety (strength / stress)")
     ax.plot([], [], "o", ms=4, color=LOAD, label="below 3"); ax.plot([], [], "o", ms=4, color=INK, label="3 or more")
-    ax.plot([], [], "o", ms=3.6, mfc="white", mec=DIM, label="before the changes of 14 Dec (night)")
     ax.legend(frameon=False, fontsize=6.5, loc="upper right")
     [ax.spines[s].set_visible(False) for s in ("right", "top")]
     ax.grid(axis="x", color="#e3e6ea", lw=0.4); ax.set_axisbelow(True)
@@ -654,7 +580,7 @@ def table(head, rows, spec, caption, label=None, size="\\footnotesize"):
 
 
 def tex(R):
-    rb = R["rows_by"]; sp = R["split"]; hk = R["hook"]; ha = R["hook_alt"]; la = R["latch"]; st = R["strap"]; ea = R["ears"]; to = R["tooth"]
+    rb = R["rows_by"]; sp = R["split"]; hk = R["hook"]; ha = R["hook_alt"]; la = R["latch"]; st = R["strap"]; to = R["tooth"]
     mi = R["misc"]; ld = R["landing"]; L_ = R["loads"]; gA = R["geoA"]; k = gA["const"]
     fos = lambda key: rb[key]["fos"]
     def ffos(x):
@@ -676,15 +602,12 @@ load when a card is pushed on, pulled off or held by the latch. As above, every 
 bounding boxes of their features and the model's constants; the loads come from the sections above. Every check is against the design rule: a factor of at least 3 on the
 strength of an ordinary material (Table~\ref{tab:xin}).
 
-\paragraph{Print orientation} The frame, lever and grips lie on their side on the bed (printed-parts sheet); the latch guide lies on its glue face; every other part lies on its largest flat face, which the script finds in the model
+\paragraph{Print orientation} The frame, lever, grips, slider and carriage block lie flat on the bed (their $x$--$y$ plane down: printed-parts sheet); the latch guide lies on its glue face; every other part lies on its largest flat face, which the script finds in the model
 """ + f"""(latch slide: layers in the {lay[la['o_sl']]} plane; latch guide: layers in the {lay[la['o_gu']]} plane; pads, anvil and cap: flat).
 A stress in the plane of the layers is checked against {IN['S_petg']:.0f}\\,MPa, one across them against {IN['S_petg_z']:.0f}\\,MPa.
 
-\\paragraph{{Changed on 14 December (night)}} The checks of this section found the following too weak in the model of that evening; all are now changed in the model and the tables below
-show the factors \\emph{{after}} the changes (the factor before is given where it moved): carriage block filled in under the $+y$ link-pin ear; latch guide strap
-{st['t_s']:.1f}\\,mm thick, spring seat {la['t_seat']:.1f}\\,mm long, glue flanges on both walls; latch tongue {la['t_t']:.1f}\\,mm thick; depth-stop tooth {to['t']:.0f}\\,mm thick;
-the slide's ear bar wider and deeper beside the spring; version~A: an M3 washer (hole smaller than the screw) let into the moving grip under the grip-stop screw; version~B: a printed solid seat under the limiter spring.
-The springs changed too (Acxess Spring stock springs, sec.~\\ref{{sec:springs}}), which moves the return- and latch-spring checks a little.
+\\paragraph{{15 December (night)}} The parts of this section are those of the 15 December design, unchanged by the vertical handles (hook, latch, pads, anvil, deep stop), plus the new
+loops and seats of the vertical-handle design. The latch rod is now laid in from the front before the jaw goes on and glued into the latch slide and the knob at the end (the finger loop is in the way from behind): its checks are unchanged.
 """)
     a(table(["input", "value", "where from"], [
         ["PETG, printed: in the layers / across them", f"{IN['S_petg']:.0f} / {IN['S_petg_z']:.0f} MPa (allowable {IN['S_petg'] / 3:.0f} / {IN['S_petg_z'] / 3:.1f})", "PolyMax PETG-ESD data sheet ($X$--$Y$, $Z$) [1]"],
@@ -701,18 +624,18 @@ The springs changed too (Acxess Spring stock springs, sec.~\\ref{{sec:springs}})
     cov = [
         ["(a) squeeze", "hand, grips, lever / limiter", "sec.~\\ref{sec:lever}, \\ref{sec:limiter}, \\ref{sec:petg}"],
         ["", "grip stop screw and washer (A); grip landing (B)", "here, \\ref{sec:xother}"],
-        ["", "pivot pin, link pin, their holes; guide pin, hinge (B)", "sec.~\\ref{sec:pins}"],
-        ["", "carriage block: link-pin ears and their roots", "here, \\ref{sec:xsq}"],
-        ["", "carriage block, carriage screws, MGN9H rail and rail screws", "sec.~\\ref{sec:guide}"],
+        ["", "pivot pin, slider pin, drive pin and its bearing, their holes; guide pin, hinge (B)", "sec.~\\ref{sec:pins}"],
+        ["", "slider, its guide channel, tower, ears, carriage block", "sec.~\\ref{sec:petg}"],
+        ["", "carriage screws, MGN9H rail and rail screws", "sec.~\\ref{sec:guide}"],
         ["", "front jaw and its screws; back jaw and clamp screws", "sec.~\\ref{sec:jaws}"],
         ["", "push pads, their glue; the card; anvil and its glue", "here, \\ref{sec:xsq}"],
-        ["", "return spring and limiter spring, preload set screw; cap, cross pin, pockets", "sec.~\\ref{sec:springs}, \\ref{sec:preload}, \\ref{sec:pins}; here, \\ref{sec:xother}"],
+        ["", "return spring and limiter spring, preload set screw; the limiter's pocket", "sec.~\\ref{sec:springs}, \\ref{sec:preload}; here, \\ref{sec:xother}"],
         ["(b) pull-off", "finger loop and thumb loop", "here, \\ref{sec:xother}"],
-        ["", "lever, link pin, carriage block, front jaw", "as in (a): the pull-off loads are lower than the squeeze loads"],
+        ["", "lever, slider, drive pin, carriage block, front jaw", "as in (a): the pull-off loads are lower than the squeeze loads"],
         ["", f"how the {IN['F_pull']:.0f}\\,N splits between hook and tongue; the card", "here, \\ref{sec:xsplit}"],
         ["", "far hook: ledge, leg, brazed tab", "here, \\ref{sec:xhook}"],
         ["", "latch tongue, slide body, guide strap, walls, flanges, glue", "here, \\ref{sec:xlatch}"],
-        ["", "foot rail and its screws, frame base", "sec.~\\ref{sec:foot} (not yet redesigned)"],
+        ["", "foot rail and its screws", "sec.~\\ref{sec:foot}"],
         ["(c) latch", "latch spring, seat and its glue, rod, rod glue, ear, knob", "sec.~\\ref{sec:springs}; here, \\ref{sec:xlatch}"],
         ["", "the slide's stop (tongue on the strap)", "here, \\ref{sec:xlatch}"],
         ["(d) placing the tool", "deep-stop fingers, depth-stop tooth", "here, \\ref{sec:xother}, \\ref{sec:xlatch}"],
@@ -813,9 +736,8 @@ if the slide stuck, {m(to['F_break'], 1)}\\,N would break it. The hand's push go
 """)
     # ---- squeeze side
     d = mi["pads_dist"]
-    ev = ea["v"]
     a(f"""
-\\subsection{{Squeeze: pads, card, anvil and the carriage block's ears}}\\label{{sec:xsq}}
+\\subsection{{Squeeze: pads, card and anvil}}\\label{{sec:xsq}}
 
 \\paragraph{{What the pads touch}} In the seated pose the model's distances from the push pads are: card PCB 0 (pads A and B, {m(mi['padA'], 1)} and {m(mi['padB'], 1)}\\,mm$^2$ of bare board over the connector),
 U1 {d['U1 SRAM (1.2 mm tall)']:.2f}, U2 {d['U2 regulator (1.75 mm tall)']:.2f}, the small parts {d['Small parts on the card (D1, R1-R6, C1, C2, C5, U3)']:.2f}\\,mm (pad C stands 0.3\\,mm over the board). Only bare board is pressed.
@@ -825,14 +747,8 @@ $\\sigma = 6M/t^2 = {m(rb['card_sq']['sig'])}\\MPa$. The pads' and the anvil's g
 
 \\paragraph{{Anvil}} {m(L_['FcB'])}\\,N on {m(mi['anvil_A'], 0)}\\,mm$^2$: {m(rb['anvil']['sig'], 2)}\\,MPa.
 
-\\paragraph{{Carriage block: the link pin's ears}} The ears sit on the lever's centre line, 6\\,mm towards $+y$ from the block's. The block, now filled in under the $+y$ ear,
-spans $y$ {f(ea['body_y'][0], 1)} to {f(ea['body_y'][1], 1)}; the ears are $y$ {f(ea['minus_y'][0], 1)} to {f(ea['minus_y'][1], 1)} and {f(ea['plus_y'][0], 1)} to {f(ea['plus_y'][1], 1)}.
-Each carries half the link pin's load, {m(ev['B']['Fe'])}\\,N (B; {m(ev['A']['Fe'])}\\,N in A). At each ear's root (the section cut just under it; load at the ear's inner face, $e = t/2$, if the pin bends):
-\\begin{{equation}} \\sigma = \\frac{{F}}{{A}} + \\frac{{F\\,e}}{{Z}}:\\quad +y: \\frac{{{m(ev['B']['Fe'])}}}{{{m(ea['A_pl'], 1)}}} + \\frac{{{m(ev['B']['Fe'])}\\times{m(ea['t_ear'] / 2, 2)}}}{{{m(ea['Z_pl'], 1)}}} = {m(ev['B']['s_pl'], 2)}\\MPa,\\qquad -y: {m(ev['B']['s_ok'], 2)}\\MPa \\end{{equation}}
-(before the fill the $+y$ ear hung on a 3.5\\,mm strip and would have broken at the first squeeze).
 """)
     # ---- other
-    rs = R["rs"]
     a(f"""
 \\subsection{{Deep stop, loops, springs' seats and contacts}}\\label{{sec:xother}}
 
@@ -840,23 +756,19 @@ Each carries half the link pin's load, {m(ev['B']['Fe'])}\\,N (B; {m(ev['A']['Fe
 {f(abs(mi['e_f']), 1)}\\,mm above their centroid. All of a {IN['F_push_x']:.0f}\\,N push on the narrower one: $\\sigma = F/A + F e/Z$ = {m(rb['finger']['sig'], 2)}\\,MPa; bearing on the board edge
 {m(rb['finger_bear']['sig'], 2)}\\,MPa (factor {ffos(fos('finger_bear'))}).
 
-\\paragraph{{Finger and thumb loops}} To pull off {IN['F_pull']:.0f}\\,N the hand pulls the finger loop with $F_h = F\\,r/a = {m(IN['F_pull'], 0)}\\times{m(L_['r0'], 2)}/{m(mi['a_loop'], 0)} = {m(mi['Fh'])}\\N$ at the loop's middle,
-and the thumb pushes the thumb loop as hard. Each loop wall is a beam over {f(mi['loopL'], 0)}\\,mm (between the side walls' centres), $M = F_h L/4$: finger loop A {m(rb['loop_A']['sig'], 2)}\\,MPa,
-finger loop B (its bottom wall is thinner, to clear the latch knob) {m(rb['loop_B']['sig'], 2)}\\,MPa, thumb loop {m(rb['thumb']['sig'], 2)}\\,MPa.
+\\paragraph{{Finger and thumb loops}} To pull a card off ({IN['F_pull']:.0f}\\,N) the fingers push the finger loop's bottom bar down and the thumb pushes the thumb loop's top bar up, each with
+$F_h$ = {m(mi['Fh'])}\\,N at the loops' middle ({m(mi['a_loop'], 0)}\\,mm from the pivot; dry friction, sec.~\\ref{{sec:open}}). Each bar is a beam over {f(mi['loopL'], 0)}\\,mm (between the side walls' centres), $M = F_h L/4$:
+finger loop {m(rb['loop_finger']['sig'], 2)}\\,MPa, thumb loop {m(rb['thumb_A']['sig'], 2)}\\,MPa (A) and {m(rb['thumb_B']['sig'], 2)}\\,MPa (B), all in the layers.
 
-\\paragraph{{Return spring cap and cross pin}} The seated spring ({m(rs['A']['Fs'], 2)}\\,N in A, {m(rs['B']['Fs'], 2)}\\,N in B) pushes the cap up onto the 4\\,mm cross pin and the pin up into the frame.
-Above each pin hole there are {f(rs['A']['lig'], 2)}\\,mm of plastic to the grip's top, over {f(rs['A']['Leng'], 1)}\\,mm of pin: shear-out $\\tau = (F/2)/(2\\,t\\,L)$ = {m(rs['A']['tau'], 2)}\\,MPa.
-The pin bears on the cap's stem at {m(rb['cap_A']['sig'], 2)}\\,MPa. The spring's pocket floor ({f(rs['A']['floor'], 1)}\\,mm in A), as a simply supported round plate under the spring's end ring:
-{m(rb['rs_floor_A']['sig'], 2)}\\,MPa.
-
-\\paragraph{{Limiter spring, upper seat (B)}} The same plate formula, $M = \\frac{{P}}{{4\\pi}}\\big[(1+\\nu)\\ln\\frac{{a}}{{b}} + (1-\\nu)\\frac{{a^2-b^2}}{{2a^2}}\\big]$, $\\sigma = 6M/t^2$, with $P$ = {m(mi['S1'], 2)}\\,N:
-the 2\\,mm roof of the pocket in the lever bar, {m(rb['lim_roof']['sig'], 2)}\\,MPa across the layers. The lower seat (the printed disc on the preload set screw) is checked in sec.~\\ref{{sec:preload}}.
+\\paragraph{{Limiter spring, lower seat (B)}} The spring stands in a pocket in the lever bar, on a floor {f(R['geoB']['lim_floor']['t'], 1)}\\,mm thick. As a simply supported round plate under the spring's end ring,
+$M = \\frac{{P}}{{4\\pi}}\\big[(1+\\nu)\\ln\\frac{{a}}{{b}} + (1-\\nu)\\frac{{a^2-b^2}}{{2a^2}}\\big]$, $\\sigma = 6M/t^2$, with the largest spring force the set screw allows, $P$ = {m(mi['S1'], 2)}\\,N:
+{m(rb['lim_floor']['sig'], 2)}\\,MPa (the bar prints flat, so the floor's bending runs in the layers). The upper seat (the printed disc under the preload set screw) is checked in sec.~\\ref{{sec:preload}}.
 
 \\paragraph{{Grip stop (A)}} At a {IN['F_sq']:.0f}\\,N squeeze the stop screw takes {m(L_['Cstop'])}\\,N (sec.~\\ref{{sec:lever}}) on its {IN['setscrew_dp']}\\,mm flat point.
 An M3 washer (3.2 $\\times$ 7 $\\times$ 0.5) let flush into the moving grip spreads it: its hole is smaller than the M4 screw, so the screw's end lands on the hole's edge and
 the PETG under the washer's ring sees {m(rb['setscrew']['sig'], 2)}\\,MPa (factor {ffos(fos('setscrew'))}; the flat point alone would put {rb['setscrew']['note'].split(': ')[1]} on the plastic). The insert is pushed further into its hole with the same {m(L_['Cstop'], 0)}\\,N (about 2{{\\,}}700\\,N to push one out).
 
-\\paragraph{{Grip landing (B)}} The grip's walls land on the fixed grip with their R{ld['R']:g} rounded corner, two walls {f(ld['L'] / 2, 1)}\\,mm wide. At the largest landing force,
+\\paragraph{{Grip landing (B)}} The grip's far end lands on the stop boss of the fixed grip with its R{ld['R']:g} rounded edge, {f(ld['L'], 1)}\\,mm wide. At the largest landing force,
 {m(ld['C'])}\\,N ({IN['F_sq']:.0f}\\,N squeeze, hand at {ld['xh']:g}), the line contact's peak pressure is $p = \\sqrt{{F' E^*/(\\pi R)}}$ = {m(ld['p'])}\\,MPa ($E^*$ = {m(ld['Es'], 0)}\\,MPa).
 That is above {IN['S_petg']:.0f}\\,MPa only at the line itself: the corner beds in until it is {m(ld['wfl'], 2)}\\,mm wide, {ld['dfl'] * 1000:.0f}\\,$\\mu$m deep, which changes nothing.
 """)
@@ -865,21 +777,19 @@ That is above {IN['S_petg']:.0f}\\,MPa only at the line itself: the corner beds 
     T = []
     for r in rows:
         unit = " N" if "(N)" in r["mat"] else ""
-        T.append([esc(r["part"]), esc(r["case"]), r["ver"], f"{r['sig']:.2f}" + unit, f"{r['allow']:.1f}" + unit, ffos(r["fos"]),
-                  ffos(r["before"]) if r.get("before") else "", mark(r)])
+        T.append([esc(r["part"]), esc(r["case"]), r["ver"], f"{r['sig']:.2f}" + unit, f"{r['allow']:.1f}" + unit, ffos(r["fos"]), mark(r)])
     a(f"""
 \\subsection{{Summary of this section}}\\label{{sec:xsum}}
 
-Table~\\ref{{tab:xsum}} lists every check of this section, on the model as it is now; Fig.~\\ref{{fig:xfactors}} shows the lowest factors and, where tonight's changes moved them, the factor before.
+Table~\\ref{{tab:xsum}} lists every check of this section, on the model as it is now; Fig.~\\ref{{fig:xfactors}} shows the lowest factors.
 The allowable is the strength divided by 3; the factor is the strength divided by the stress (for the rod's buckling and the stop insert, forces).
 """)
-    hd = ["part, check", "load case", "ver.", "stress (MPa)", "allowable (MPa)", "factor", "before", ""]
+    hd = ["part, check", "load case", "ver.", "stress (MPa)", "allowable (MPa)", "factor", ""]
     h = (len(T) + 1) // 2
-    a(table(hd, T[:h], "p{4.4cm}p{3.1cm}lrrrrl",
-            "Checks of this section (1 of 2): stress, allowable (strength / 3), factor of safety (strength / stress); ``before'': the factor before the changes of 14 Dec (night), where it moved.", "tab:xsum", size="\\scriptsize"))
-    a(table(hd, T[h:], "p{4.4cm}p{3.1cm}lrrrrl", "Checks of this section (2 of 2).", "tab:xsum2", size="\\scriptsize"))
-    a("\\begin{figure}[htbp]\\centering\\includegraphics[width=\\textwidth]{fa/fig_extra_factors.pdf}\\caption{The lowest factors of safety of this section (dots); open circles: before the changes "
-      "of 14 December (night). Logarithmic scale.}\\label{fig:xfactors}\\end{figure}")
+    a(table(hd, T[:h], "p{4.6cm}p{3.4cm}lrrrl",
+            "Checks of this section (1 of 2): stress, allowable (strength / 3), factor of safety (strength / stress).", "tab:xsum", size="\\scriptsize"))
+    a(table(hd, T[h:], "p{4.6cm}p{3.4cm}lrrrl", "Checks of this section (2 of 2).", "tab:xsum2", size="\\scriptsize"))
+    a("\\begin{figure}[htbp]\\centering\\includegraphics[width=\\textwidth]{fa/fig_extra_factors.pdf}\\caption{The lowest factors of safety of this section. Logarithmic scale.}\\label{fig:xfactors}\\end{figure}")
     bad = [r for r in rows if not r["ok"]]
     items = "\n".join(f"\\item {esc(r['part'])} ({esc(r['case'])}): factor {ffos(r['fos'])}." for r in bad)
     if bad:
@@ -893,7 +803,6 @@ Measure the pull-off force: the upper bound assumes all the hold at J1's near en
     else:
         a(f"""
 \\boxnote{{brand}}{{\\textbf{{Findings of this section.}} Every check here meets the factor of 3 on the model as it is now, the upper bound of the pull-off force included.
-The latch guide's SCROD-side glue flange, the last part below 3 (2.7 on 15 Dec), is now 1.5\\,mm thick (it stays under the front jaw, inside the jaw's width; the interference checks are clean).
 The card bends about {rb['card_pull']['sig'] / IN['E_fr4'] * 1e6:.0f}\\,$\\mu\\varepsilon$ beside J1 when it is pulled off by its ends; measuring the pull-off force on the prototype checks the {IN['F_pull']:.0f}\\,N assumed.}}
 """)
     return "\n".join(w)
@@ -909,6 +818,7 @@ def run_calc():
     R = calc_extra()
     R["rows_by"] = {r["key"]: r for r in R["rows"]}
     R["geoA"] = json.load(open(os.path.join(OUT, "extra_A.json")))["geo"]
+    R["geoB"] = json.load(open(os.path.join(OUT, "extra_B.json")))["geo"]
     write_all(R)
     # results into the two json files (geometry kept)
     for V in ("A", "B"):
@@ -920,9 +830,7 @@ def run_calc():
         json.dump(d, open(p, "w"), indent=1, default=float)
     print(f"{'part':58s} {'case':42s} ver   stress  allow   factor")
     for r in R["rows"]:
-        fx = r.get("fix")
-        print(f"{r['part'][:58]:58s} {r['case'][:42]:42s} {r['ver']:5s} {r['sig']:7.2f} {r['allow']:6.1f} {r['fos']:7.2f} {'OK' if r['ok'] else 'NOT OK'}"
-              + (f"   before: {r['before']:.2f}" if r.get("before") else ""))
+        print(f"{r['part'][:58]:58s} {r['case'][:42]:42s} {r['ver']:5s} {r['sig']:7.2f} {r['allow']:6.1f} {r['fos']:7.2f} {'OK' if r['ok'] else 'NOT OK'}")
     return R
 
 

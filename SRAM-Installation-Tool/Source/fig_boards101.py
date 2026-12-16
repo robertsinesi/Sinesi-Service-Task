@@ -1,5 +1,5 @@
 """Front view into the crate (looking along +x, into the board edges), crate model in the frame of board 93:
-where the tool's grips go at board 93 and at board 102, and which crate parts are there. Writes deck/Graphs/crate_front_boards_93_102.png/.pdf."""
+where the tool's grips go at board 93 and at board 102 (15 Dec night: vertical handles, inside the slot's width), and which crate parts are there. Writes deck/Graphs/crate_front_boards_93_102.png/.pdf."""
 import json, os, math, numpy as np
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -60,11 +60,11 @@ for s, b in SL.items():
     dz, dy = offset(s)
     ax.text(dz - 0.8, 104, str(b), ha="center", va="top", fontsize=9, color=GREEN, fontweight="bold")
 dz20, dy20 = offset(20)
-ax.annotate("crate model: side wall of the front section\nand a post in front of the board edges", xy=(dz20 + 60, 70), xytext=(Z1 - 2, 128),
-            fontsize=10, color=RED, ha="right", va="center", arrowprops=dict(arrowstyle="-", color=RED, lw=0.8), zorder=6)
-ax.annotate("tool at board 93: the grips reach out over the\nedges of boards 94-97, where there is free space", xy=(60, 0), xytext=(118, -40), fontsize=10, color=INK, va="center",
+ax.annotate("crate model: side wall of the front section\nand a post in front of the board edges", xy=(dz20 + 48, 10), xytext=(Z1 - 2, -50),
+            fontsize=10, color=MUTE, ha="right", bbox=dict(fc="white", ec="none", alpha=0.85), va="center", arrowprops=dict(arrowstyle="-", color=MUTE, lw=0.8), zorder=6)
+ax.annotate("tool at board 93: grips one above the other; in front of the board edges\nit reaches over the next two slots, where the crate model is empty", xy=(12, 50), xytext=(60, -40), fontsize=10, color=INK, va="center",
             arrowprops=dict(arrowstyle="-", color=INK, lw=0.8), zorder=6, bbox=dict(fc="white", ec="none", alpha=0.85))
-ax.annotate("tool at board 102: the same grips\nreach into the wall and post", xy=(dz20 + 55, 0), xytext=(150, 128), fontsize=10, color=INK, va="center",
+ax.annotate("tool at board 102: clear of the wall and the post", xy=(dz20 + 12, 50), xytext=(150, 128), fontsize=10, color=INK, va="center",
             arrowprops=dict(arrowstyle="-", color=INK, lw=0.8), zorder=6)
 ax.text(Z0 + 2, Y0 + 3, "RHIC modules (below)", fontsize=8.5, color="#3a4f7a")
 ax.set_xlim(Z0, Z1); ax.set_ylim(Y0, Y1); ax.set_aspect("equal")

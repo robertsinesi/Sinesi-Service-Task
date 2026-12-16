@@ -3,7 +3,7 @@ Every step is shown at its start: the parts of the step wait where they come fro
 import sys, os, subprocess, shutil, glob
 from PIL import Image, ImageChops
 V = sys.argv[1]; page = f"assembly_{V}.html"; out = f"vis{V}"
-names = ["frame", "rail_and_carriage", "back_jaw_and_clamp_screws", "foot_rail", "jaw_on_the_bench"] + (["jaw_onto_carriage", "lever_and_grip_on_the_bench", "lever_and_grip_into_the_frame", "return_spring"] if V == "B" else ["jaw_onto_carriage", "lever_and_pins", "return_spring", "grip_stop"]) + ["latch_rod"]   # B: no grip stop (no hard stop); its limiter is in the moving grip
+names = ["frame", "rail_and_carriage", "back_jaw_and_clamp_screws", "foot_rail", "jaw_on_the_bench", "slider_and_latch_rod", "jaw_onto_carriage", "drive_pin"] + (["lever_and_grip_on_the_bench", "return_spring_lever_and_grip_into_the_frame"] if V == "B" else ["return_spring_lever_and_pins", "grip_stop"]) + ["latch_rod_and_knob"]   # 15 Dec night: vertical handles
 n = len(names); shutil.rmtree(out, ignore_errors=True); os.makedirs(out); tmp = "t_" + V; shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
 run = lambda steps, extra, pre: subprocess.run([sys.executable, "asm_shots.py", steps, "1500", "950", extra, f"{tmp}/{pre}", page], check=True, stdout=subprocess.DEVNULL)
 run("0", "&x=1", "all"); run(",".join(str(i) for i in range(1, n + 1)), "&e=0", "st"); run(str(n + 1), "&e=1", "fin")

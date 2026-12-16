@@ -36,8 +36,8 @@ python3 make_scene.py > /dev/null; SRAM_VARIANT=limiter python3 make_scene.py > 
 cd explain && python3 build.py > /dev/null && python3 build.py limiter > /dev/null && ls -la index.html index_limiter.html | awk '{print "  " $9, $5, "bytes"}' )
 ( cd asm && python3 asm_build.py > /dev/null && python3 asm_build.py limiter > /dev/null && ls -la assembly_A.html assembly_B.html | awk '{print "  " $9, $5, "bytes"}' )
 
-say "pins on arcs: link pin in its slot, return spring on its guide pin (prints clearances; smallest must be the pin's 0.15)"
-python3 check_pins.py | tail -3; SRAM_VARIANT=limiter python3 check_pins.py | tail -3
+say "pins through the stroke: slider pin in the lever, the bearing in the slider's slot, the return spring on its guide pins (prints clearances)"
+python3 check_pins.py | tail -1; SRAM_VARIANT=limiter python3 check_pins.py | tail -1
 
 say "fabrication drawings -> drawings/A/, drawings/B/ (PDF, flat pattern DXF, STEP of the metal parts)"
 python3 drawings.py && SRAM_VARIANT=limiter python3 drawings.py
@@ -54,6 +54,9 @@ SRAM_THREADS=0 python3 fig_boards101.py > /dev/null && echo "  deck/Graphs/crate
 
 say "prototype print kit -> proto/"
 SRAM_THREADS=0 python3 proto/make_proto.py > proto/make_proto.log 2>&1 && tail -2 proto/make_proto.log
+
+say "force analysis -> docs/force_analysis.pdf (model numbers for A and B, calculation, figures, LaTeX)"
+( cd docs && SRAM_THREADS=0 python3 fa_numbers.py > /dev/null && SRAM_THREADS=0 python3 fa_numbers.py limiter > /dev/null && SRAM_THREADS=0 python3 fa_extra.py > /dev/null && python3 fa_figs.py > /dev/null && python3 fa_tex.py )
 
 say "deck: stills, slide drawings, tex, HTML (deck/build_deck.sh; the 3D pages were built above)"
 if command -v pdflatex >/dev/null; then bash deck/build_deck.sh --no-pages; else echo "  pdflatex not found: deck not compiled"; fi

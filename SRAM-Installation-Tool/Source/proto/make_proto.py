@@ -453,16 +453,18 @@ def build_gauge():
 #   kind: print = printed tool part; standin = printed PETG copy of a metal or bought part; buy = get the real thing; sub = substitute; skip = leave out
 PLAN = [
     ("Linear rail MGN9", "standin", "Printed dummy rail (plus dummy carriage, item 18): the jaw stack can be assembled and slid without the real rail. The real MGN9 rail and MGN9H carriage cost little and run far better: use them if they have arrived."),
-    ("Rail carriage MGN9H", "standin", "Printed dummy carriage that slides on the dummy rail (0.3 mm play in the model). The four M3 x 30 screws cut their own thread in its 2.5 mm holes (3 mm deep): tighten gently."),
+    ("Rail carriage MGN9H", "standin", "Printed dummy carriage that slides on the dummy rail (0.3 mm play in the model). The four M3 x 18 screws cut their own thread in its 2.5 mm holes (3 mm deep): tighten gently."),
     ("Latch spring", "skip", "Leave out for the first fit check: the latch slide then does not spring back by itself (push it back by hand)."),
-    ("Return spring (grip opener)", "skip", "Leave out for the first fit check: the grips then do not open by themselves (open them by hand)."),
+    ("Return spring (opens the clamp)", "skip", "Leave out for the first fit check: the grips then do not open by themselves (open them by hand)."),
     ("Limiter spring", "skip", "Leave out: the moving grip then rests on its guide pin at the full-give end and the lever moves as one rigid part. The force limit itself cannot be checked."),
-    ("Set screw M3 x 16 (limiter preload)", "standin", "Printed plain pin (plate 4)."),
+    ("Set screw M3 x 10 (limiter preload)", "standin", "Printed plain pin (plate 4)."),
     ("Heat-set insert M3 x 5.7 (limiter set screw)", "standin", "Printed sleeve (plate 4) pushed into the insert hole."),
     ("Washer M3 (grip-stop landing)", "standin", "Printed, 0.5 mm (plate 4)."),
     ("Lever pivot pin", "standin", "Printed stand-in (D-flat, lying); a real dowel pin or a 5 mm drill-bit shank also does."),
-    ("Return spring cross pin", "standin", "Printed stand-in; only needed with the return spring."),
-    ("Link pin", "standin", "Printed stand-in; a real 4 mm dowel or drill-bit shank also does."),
+    ("Slider pin", "standin", "Printed stand-in; a real 4 mm dowel or drill-bit shank also does."),
+    ("Drive pin", "standin", "Printed stand-in (5 mm); a real 5 mm dowel or drill-bit shank also does."),
+    ("Ball bearing MR105ZZ", "standin", "Printed ring 10 x 4 mm with a 5.2 mm bore (plate 3): it slides instead of rolling, which is enough to check the fit. The real bearing costs a few dollars: use it if it has arrived."),
+    ("Washer M5, DIN 433", "standin", "Printed, 1 mm (plate 4)."),
     ("Grip guide pin", "standin", "Printed stand-in; a real 4 mm dowel or drill-bit shank also does."),
     ("Latch rod", "sub", "A 71 mm piece of the 1.75 mm PETG filament instead of the 2 mm steel rod (fits the 2.1 mm holes; a drop of super glue or just friction)."),
     ("Heat-set insert M3", "standin", "Printed sleeves (plate 4) pushed into the insert holes instead of brass inserts."),
@@ -471,7 +473,7 @@ PLAN = [
     ("Cap screw M3 x 8", "standin", "Printed pins with heads (plate 4): rail to tower."),
     ("Button-head screw M3 x 8", "standin", "Printed pins (plate 4): foot rail tab into the PETG back jaw's 2.8 mm holes."),
     ("Washer M3 (foot rail tab spacer)", "standin", "Printed, 0.5 mm (plate 4)."),
-    ("Cap screw M3 x 30", "standin", "Printed pins (plate 4): carriage block to the dummy carriage's 2.8 mm holes."),
+    ("Cap screw M3 x 18", "standin", "Printed pins (plate 4): carriage block to the dummy carriage's 2.8 mm holes."),
     ("Countersunk screw M4 x 12", "standin", "Printed pins (plate 4): front jaw to the carriage block's insert sleeves."),
     ("Countersunk screw M4 x 18", "standin", "Printed pins (plate 4): frame clamp, into the printed nuts."),
     ("Countersunk screw M4 x 30", "standin", "Printed pin (plate 4): long frame clamp screw, into the nut in the tower slot."),
@@ -482,25 +484,26 @@ PLAN = [
 ]
 # print orientation: model direction that goes down onto the bed, and the note for the parts list
 ORIENT = {
-    1: ("+y", "on its side (the flat +y side down): layers along the grip load, pin holes vertical and round. Supports from the bed under the ledges."),
-    2: ("+y", "on its side (the flat +y side down): layers along the bending load, pin holes vertical. Supports under the narrow front arm (6.5 mm high)."),
-    3: ("+z", "standing on its head, guide pin up."),
-    4: ("-z", "jaw face down (insert holes open on the bed side), link-pin ears up. No supports: the horizontal holes print as arches; one ear sticks out 3.3 mm past the block (prints with a little droop underneath, harmless)."),
+    1: ("-z", "flat, the -z face down: the tool bends in the x-y plane, so the layers run along the load; the pivot-pin holes are vertical and round. Supports from the bed (5.4 mm tall) under the grips and the loops: the base under the tower is what lies on the bed; inside, the ears and the channel roof print as short bridges or on low supports."),
+    2: ("-z", "flat, the -z face down: layers along the bending load, the pivot and slider-pin holes vertical and round. Supports from the bed under the lever plate and its short arm."),
+    4: ("+z", "upside down, the top of the block on the bed: the jaw face (with the M4 insert holes) on top, the drive pin's hole in the riser horizontal (prints as an arch; open it with a 4.9 mm drill by hand). Little support."),
     5: ("+z", "top face down, ear post up."),
     6: ("+z", "glue face down (the top that goes against the jaw): the strap and the glue flanges print flat, layers along the strap."),
     7: ("+z", "web down, three pads up."),
     8: ("-z", "jaw face down."),
     9: ("-z", "jaw face down."),
     10: ("-x", "rod hole up."),
-    11: ("+y", "on its side (+y side down): layers along the bending load, pin holes vertical. Low supports (1.8 mm) under the narrow front arm."),
-    12: ("+y", "on its side, one hinge plate flat on the bed: hinge and guide holes vertical and round, layers along the load. Supports: 3.2 mm under the body and under the far hinge plate."),
+    11: ("-z", "flat, the -z face down: layers along the bending load, pin holes vertical and round. Supports under the lever plate and its short arm."),
+    12: ("-z", "flat, one hinge plate on the bed: hinge and guide-pin slots vertical, layers along the load. Supports from the bed under the grip body (2.1 mm) and the other parts above the plate."),
+    50: ("-z", "flat, glue face up (1 mm: print it at 0.1 mm layers)."),
+    46: ("-z", "flat: its slanted slot and the fork's pin hole vertical. No supports."),
     13: ("+z", "flat, countersinks up."),
     43: ("+z", "flat."),
     14: ("+z", "flat, countersinks up; the far hook (brazed on the real part) is printed as one piece with the jaw, standing up at its tip."),
     15: ("+y", "lying on the wall's outer face: wall and tab flat on the bed, the flange standing up (12.4 mm). No supports."),
     17: ("-x", "base down, counterbores up."),
     18: ("+x", "mounting face down, rail channel up."),
-    21: ("+x", "lying, with a 0.3 mm flat on the bed side."), 22: ("+x", "lying, with a 0.3 mm flat on the bed side."),
+    21: ("+x", "lying, with a 0.3 mm flat on the bed side."), 47: ("+y", "lying, with a 0.3 mm flat on the bed side."),
     23: ("+x", "lying, with a 0.3 mm flat on the bed side."), 26: ("+x", "lying, with a 0.3 mm flat on the bed side."),
     27: ("+x", "lying, with a 0.3 mm flat on the bed side."),
 }
@@ -559,7 +562,7 @@ def build_version(V):
         key = n if isinstance(n, int) else int(str(n).split("+")[0])
         down, note = ORIENT.get(key, ("-z", "head or flat face on the bed, axis vertical."))
         m.apply_transform(rot_down(AX[down]))
-        if key in (21, 22, 23, 26, 27):                 # pins: 0.3 mm flat on the bed side
+        if key in (21, 23, 26, 27, 47):                 # pins: 0.3 mm flat on the bed side
             to_bed(m)
             m = fix_mesh(m.slice_plane([0, 0, 0.3], [0, 0, 1], cap=True))
         to_bed(m)
@@ -578,7 +581,7 @@ def build_version(V):
         p = mp("Lever ("); add(11, p["solid"], color=p["color"], plate=1)
         p = mp("Moving grip"); add(12, p["solid"], color=p["color"], plate=2)
         p = mp("Spring seat, limiter"); add(43, p["solid"], color=p["color"], plate=2, extra="Tiny (9.2 x 2 mm): print it with the real parts; it is only needed once the limiter spring goes in.")
-    for pre, n in (("Return spring cap", 3), ("Carriage block", 4), ("Latch slide", 5), ("Latch guide", 6), ("Push pads", 7), ("Latch pull knob", 10)):
+    for pre, n in (("Slider (", 46), ("Foot rail shoe", 50), ("Carriage block", 4), ("Latch slide", 5), ("Latch guide", 6), ("Push pads", 7), ("Latch pull knob", 10)):
         p = mp(pre); add(n, p["solid"], color=p["color"], plate=2)
     an = mp("Anvil pad")
     sols = sorted(an["solid"].solids(), key=lambda s: -s.volume)
@@ -595,10 +598,10 @@ def build_version(V):
     njh = len(jh.solids())
     add("14+16", jh, kind="standin", color=fj["color"], plate=3, name="Front jaw with far hook",
         extra=f"Front jaw (14) and far hook (16) printed as one piece (on the real tool the hook is brazed to the jaw tip). Model union: {njh} solid(s).")
-    p = mp("Foot rail"); add(15, p["solid"], kind="standin", color=p["color"], plate=3)
+    p = mp("Foot rail,"); add(15, p["solid"], kind="standin", color=p["color"], plate=3)
     # ---- stand-ins for bought parts
     p = mp("Linear rail"); add(17, p["solid"], kind="standin", color=p["color"], plate=3)
-    _cs = mp("M3 x 30 cap screws, carriage")["solid"]
+    _cs = mp("M3 x 18 cap screws, carriage")["solid"]
     _car = mp("Rail carriage")["solid"]
     for sc_ in _cs.solids():                     # the carriage's tapped holes: 2.8 in the stand-in (printed 2.9 pins press in)
         bb_ = sc_.bounding_box(); ext_ = [bb_.size.X, bb_.size.Y, bb_.size.Z]; k_ = int(np.argmax(ext_))
@@ -608,8 +611,10 @@ def build_version(V):
         _car = _car - _P0(c_.X, c_.Y, c_.Z) * cyl_
     p = mp("Rail carriage"); add(18, _car, kind="standin", color=p["color"], plate=3)
     pv = mp("Lever pivot pin"); add(27 if LIM else 21, pv["solid"], kind="standin", color=pv["color"], plate=3)
-    p = mp("Return spring cross pin"); add(22, p["solid"], kind="standin", color=p["color"], plate=3)
-    p = mp("Link pin"); add(23, p["solid"], kind="standin", color=p["color"], plate=3)
+    p = mp("Slider pin"); add(23, p["solid"], kind="standin", color=p["color"], plate=3)
+    p = mp("Drive pin ("); add(47, p["solid"], kind="standin", color=p["color"], plate=3)
+    p = mp("Drive pin bearing"); add(48, _P0(0, 0, ST.RB_W / 2) * (_C0(ST.RB_OD / 2, ST.RB_W) - _C0(2.6, ST.RB_W + 1)), kind="standin", color=p["color"], plate=3,
+                                     extra="Printed ring with a 5.2 mm bore: slides on the pin instead of rolling (fit check only).")
     if LIM:
         p = mp("Grip guide pin"); add(26, p["solid"], kind="standin", color=p["color"], plate=3)
 
@@ -642,12 +647,13 @@ def build_version(V):
         return _Cmp(children=[_Pos(i * pitch, 0, 0) * solid for i in range(n)]) if n > 1 else solid
     def hw(item_prefix, solid, n, pitch, note):
         r = item_of(item_prefix)
-        assert int(r[q]) == n, (item_prefix, r[q], n)
+        n = int(r[q])                    # the parts list's quantity (15 Dec night: no longer typed here)
         add(r["n"], row_of(solid, n, pitch), kind="standin", color="#8a96a3", plate=4, extra=note + (f" {n} printed side by side in this file." if n > 1 else ""))
     IH = ST.INS_HOLE_D
     hw("Cap screw M3 x 8", screw_si("cap", 3, 8), 2, 7.5, "Rail screws: plain 2.9 mm pin with the cap head, printed head down.")
     hw("Button-head screw M3 x 8", screw_si("btn", 3, 8), 2, 7.7, "Foot rail tab screws: plain pin, button head printed as a cone (head down).")
-    hw("Cap screw M3 x 30", screw_si("cap", 3, 30), 4, 7.5, "Carriage screws: plain 2.9 mm pins, standing on the head (30 mm tall: print slowly, or lay them flat with a brim).")
+    hw("Cap screw M3 x 18", screw_si("cap", 3, 18), 4, 7.5, "Carriage screws: plain 2.9 mm pins, standing on the head.")
+    hw("Washer M5, DIN 433", ring_si(9.0, 5.3, 1.0), 1, 11.0, "1 mm thick, under the bearing.")
     hw("Countersunk screw M4 x 12", screw_si("csk", 4, 12), 3, 11.0, "Jaw screws: head (top face) down.")
     hw("Countersunk screw M4 x 18", screw_si("csk", 4, 18), 2, 11.0, "Frame clamp screws: head down.")
     hw("Countersunk screw M4 x 30", screw_si("csk", 4, 30), 1, 11.0, "Long frame clamp screw: head down.")
@@ -661,7 +667,7 @@ def build_version(V):
         hw("Washer M3 (grip-stop landing)", ring_si(7.0, 3.2, 0.5), 1, 9.0, "0.5 mm thick.")
     else:
         hw("Heat-set insert M3 x 5.7 (limiter set screw)", ring_si(IH[3] + 0.1, 3 - 0.25, 5.7), 1, 6.5, "Sleeve instead of a brass insert.")
-        hw("Set screw M3 x 16 (limiter preload)", _Pos(0, 0, 8) * _Cyl(2.9 / 2, 16), 1, 5.0, "Plain 2.9 mm pin.")
+        hw("Set screw M3 x 10 (limiter preload)", _Pos(0, 0, 5) * _Cyl(2.9 / 2, 10), 1, 5.0, "Plain 2.9 mm pin.")
 
     # ---- checks: watertight, on z = 0, fits the bed; items against the parts list
     chk = []
@@ -708,7 +714,7 @@ def build_version(V):
     chk.append(f"longest part: {longest['file_stem']} {max(longest['mesh'].extents[:2]):.1f} mm")
     # model parts of the tool all accounted for
     used = {"Frame + fixed grip", "Deep stop", "Anvil pad", "Back jaw", "Foot rail", "Front jaw", "Far hook", "Carriage block", "Push pads", "Latch slide", "Latch pull knob",
-            "Latch guide", "Lever", "Moving grip", "Return spring cap", "Linear rail", "Rail carriage", "Lever pivot pin", "Link pin", "Return spring cross pin", "Grip guide pin"}
+            "Latch guide", "Lever", "Moving grip", "Slider", "Drive pin", "Linear rail", "Rail carriage", "Lever pivot pin", "Grip guide pin"}
     rest = [p["name"] for p in D2 if not any(p["name"].startswith(u) for u in used)]
     chk.append("model parts not printed (bought, springs, fasteners): " + "; ".join(rest))
 
@@ -910,11 +916,11 @@ nozzle / layer & 0.4 mm nozzle, 0.2 mm layers (the slicer's ``0.20 mm'' PETG pro
 thin parts & \textbf{0.10 mm layers} for the push pads (plate 3: set it for that one object) and for all of plate 4. The pads' web and the washers are 0.5 mm: at 0.2 mm layers the slicer rounds them to 0.4 or 0.6 mm; at 0.1 mm they come out right, and the small screws and sleeves look rounder. In the slicer's preview the web must show 5 layers\\
 walls / infill & 4 perimeters, 5 top and 4 bottom layers, 40\,\% gyroid infill\\
 temperatures & nozzle 230--250\,$^\circ$C (240 typical), bed 70--85\,$^\circ$C (80 typical); part fan 30--50\,\%, off for the first layers\\
-supports & plates A1, B1, B2: \emph{supports on build plate only} (they sit under the frame's ledges, the narrow arm of the lever and the B moving grip). Plates 3, 4 and G: none. Plate 4: slow down (outer wall 20\,mm/s, minimum layer time 10\,s) so the thin pins and sleeves can cool; a 3\,mm brim helps the 30\,mm pins stand. Small holes and short ledges print without\\
-brim & 5 mm brim on the carriage block (56 mm tall on a 31 x 29 mm foot); 3 mm brim on plate 4 (the M3 x 30 screws and the set screws stand on small heads). Nothing else needs one\\
+supports & plates A1, B1, B2: \emph{supports on build plate only} (they sit under the frame's grip arm and ears, the lever's plate and short arm, and the B moving grip's body). Plates 3, 4 and G: none. Plate 4: slow down (outer wall 20\,mm/s, minimum layer time 10\,s) so the thin pins and sleeves can cool; a 3\,mm brim helps the 18\,mm pins stand. Small holes and short ledges print without\\
+brim & 3 mm brim on plate 4 (the M3 x 18 screws and the set screws stand on small heads). Nothing else needs one\\
 bed & smooth PEI: PETG can stick too well and tear the sheet: wipe on glue stick as a release layer. Textured PEI: clean with alcohol, no glue. Let the bed cool before taking parts off\\
 accuracy & keep the slicer's elephant-foot compensation (0.2 mm). Dry filament prints cleaner (PETG that crackles or strings a lot is wet)\\
-orientation & already done in the files: frame, lever and B grip lie on their side (layers along the load, pin holes vertical and round); flat parts lie flat. Do not rotate them\\
+orientation & already done in the files: frame, lever, B grip and slider lie flat, the $-z$ face down (the tool bends in that plane, so the layers run along the load; pin holes vertical and round); the carriage block upside down; flat parts lie flat. Do not rotate them\\
 \bottomrule
 \end{tabularx}
 \normalsize
@@ -937,8 +943,8 @@ item & part & A & B & prototype & note\\
 \normalsize
 
 \section{Printed screws, nuts and insert sleeves}
-Push each printed insert sleeve into its insert hole (2 x M3 in the front face of the tower, 3 x M4 in the underside of the carriage block, \Aonly{} 1 x M4 in the underside of the fixed grip,
-\Bonly{} 1 x M3 in the finger loop's back wall) until flush; a drop of super glue if it is loose. Then press the screw pins in by hand where the build guide puts the screws: into the sleeves,
+Push each printed insert sleeve into its insert hole (2 x M3 in the front face of the tower, 2 x M4 in the underside of the carriage block, \Aonly{} 1 x M4 in the top of the stop boss on the fixed grip,
+\Bonly{} 1 x M3 in the top of the moving grip behind the thumb loop) until flush; a drop of super glue if it is loose. Then press the screw pins in by hand where the build guide puts the screws: into the sleeves,
 the printed nuts, and the 2.8\,mm holes of the PETG back jaw (foot rail tab) and of the dummy carriage. They hold the parts for the fit check and come out again with pliers.
 If a pin is too tight, twist the matching drill (2.8 or 3.0\,mm, 3.8 or 4.0\,mm) through the hole by hand; if it is loose, wrap it with one turn of tape.
 The real tool gets brass heat-set inserts (soldering iron, about 230\,$^\circ$C) and steel screws: the build guide has the steps.
@@ -955,13 +961,13 @@ Assemble in the order of the build guide (\texttt{docs/build\_guide.pdf}); the i
 \midrule\endhead
 1 & gap between two motherboards & In the crate, push the gauge blades one at a time between two neighbouring motherboards, 30 mm deep, where the jaw stack goes (the 31 mm window at the SRAM connector);
 move each blade up and down over the 25 mm band of the jaws. Pairs 8/9, 12/13, 16/17, 19/20. Measure every blade you use with calipers too (print error). & thickest blade that slides in without force = the free gap. The model uses """ + f"{mdl['gap']:g}" + r""" mm (your calipers)\\
-2 & printed sizes & Calipers on a few parts: frame 187.5 mm long, jaw stand-ins 25.4 wide and 3.18 thick, carriage block 31.0 x 28.7 mm, gauge blades. & within $\pm$0.2 mm\\
+2 & printed sizes & Calipers on a few parts: frame 187.5 mm long, jaw stand-ins 25.4 wide and 4.76 thick, slider 63.1 x 23.2 mm, gauge blades. & within $\pm$0.2 mm\\
 3 & card in the front jaw & Lay a real SRAM card (or a spare 1.6 mm board) under the front jaw stand-in: it drops between push pads and far hook; the far hook reaches under the far end. & card seats flat, no forcing\\
 4 & latch & Pull the knob: the latch slide moves """ + f"{mdl['stroke']:g}" + r""" mm in its guide and frees the card; push it back by hand (no spring). Let go: the slide holds the card. & no rubbing, full 5 mm travel\\
 5 & jaw stack between boards & Assembled front jaw + carriage block + rail (dummy or real) between two boards in the crate, or two boards held at 20.32 mm pitch on the bench. & slides in without touching the neighbour\\
 6 & jaw stroke & Carriage (dummy or real) on the rail: the front jaw opens and closes the full """ + f"{mdl['stroke']:g}" + r""" mm. & no binding, no rocking\\
-7 & lever and grips & Pivot pin in, link pin in: squeeze and open the grips through the full stroke. Watch the lever against the frame ears, the link pin in its slot, the finger and thumb loops. & nothing rubs; loops fit your hand\\
-8 & return-spring pocket & Spring cap in the 10.2 mm hole of the fixed grip, cross pin through it; if the spring has arrived, put it on the cap's guide pin and close the grips. & cap and pin go in; spring sits straight\\
+7 & lever, slider and grips & Slider in its channel, drive pin with the bearing ring and washer in the slider's slot, pivot pin and slider pin in: squeeze and open the grips through the full stroke. Watch the jaw move 5 mm as the slider moves 8 mm, the lever against the frame ears, the finger and thumb loops. & nothing rubs; loops fit your hand\\
+8 & return spring & If the spring has arrived, stand it on the guide pin on top of the fixed grip, under the lever's short pin, and close and open the grips. & spring sits on both pins, leans without rubbing\\
 9 & \Bonly{} grip hinge & Moving grip's hinge plates on the 5 x 32 pivot pin outside the frame ears; guide pin through the lever bar in the grip's arc slot. Without the limiter spring the grip rests on the guide pin at the full-give end. & grip turns freely end to end of the slot; spring pockets line up\\
 10 & \Aonly{} grip stop & Set screw in the grip-stop insert: the moving grip lands on its tip at the end of the stroke. & lands square on the tip\\
 11 & screws and nuts & Frame clamp screws reach through back jaw, frame and foot rail; heads sit in the countersinks; the nut slides into the tower slot; rail hold-down screws bite in the back jaw. & everything goes together in the build-guide order\\

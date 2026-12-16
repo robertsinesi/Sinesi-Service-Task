@@ -27,19 +27,22 @@ GREY, INK = "#b4bcc4", "#14181d"
 # ------------------------------------------------------------------------------------------------ item numbers (one list for A and B)
 # The item numbers are FIXED (proto/make_proto.py and the printed guide use them): 1-40 as issued on 14 Dec, new parts get new numbers
 # after the highest one. A part renamed in the parts lists keeps its number (ALIAS); a part in the lists that is not here is appended with a warning.
-FIXED = ["Frame + fixed grip (with thumb loop)", "Lever + moving grip", "Return spring cap", "Carriage block", "Latch slide", "Latch guide",
+FIXED = ["Frame + fixed grip (with finger loop)", "Lever + moving grip (with thumb loop)", "Return spring cap", "Carriage block", "Latch slide", "Latch guide",
          "Push pads (3 pads + web, one piece)", "Anvil pad, large (behind the connector)", "Anvil pad, small", "Latch pull knob", "Lever",
-         "Moving grip with finger loop", "Back jaw", "Front jaw", "Foot rail", "Far hook", "Linear rail MGN9, 50 mm", "Rail carriage MGN9H",
-         "Latch spring", "Return spring (grip opener)", "Lever pivot pin, dowel 5 x 24", "Return spring cross pin, dowel 4 x 20", "Link pin, dowel 4 x 20",
+         "Moving grip with thumb loop", "Back jaw", "Front jaw", "Foot rail", "Far hook", "Linear rail MGN9, 46 mm", "Rail carriage MGN9H",
+         "Latch spring", "Return spring (opens the clamp)", "Lever pivot pin, dowel 5 x 24", "Return spring cross pin, dowel 4 x 20", "Slider pin, dowel 4 x 20",
          "Latch rod, 2 mm 304 stainless", "Limiter spring", "Grip guide pin, dowel 4 x 24", "Lever pivot pin, dowel 5 x 32",
          "Heat-set insert M3 x 5.7 (rail)", "Heat-set insert M4 x 8.1 (grip stop)", "Heat-set insert M4 x 8.1 (jaw)", "Cap screw M3 x 8",
-         "Button-head screw M3 x 8", "Cap screw M3 x 30", "Countersunk screw M4 x 12", "Countersunk screw M4 x 18", "Countersunk screw M4 x 30",
+         "Button-head screw M3 x 8", "Cap screw M3 x 18", "Countersunk screw M4 x 12", "Countersunk screw M4 x 18", "Countersunk screw M4 x 30",
          "Set screw M4 x 16 (grip stop)", "Hex nut M4", "Consumable: epoxy adhesive", "Consumable: thread locker",
          # 14 Dec (night): new parts
-         "Heat-set insert M3 x 5.7 (limiter set screw)", "Set screw M3 x 16 (limiter preload)", "Spring seat (limiter)",
+         "Heat-set insert M3 x 5.7 (limiter set screw)", "Set screw M3 x 10 (limiter preload)", "Spring seat (limiter)",
          "Washer M3 (grip-stop landing)",
          # 15 Dec: the foot rail's tab spacers (the M3 x 12 hold-down screws became the M3 x 8 tab screws: same item 32)
-         "Washer M3 (foot rail tab spacer)"]          # 43, 44: were M4 washers until the night of 14 Dec (their holes let the set screws through)
+         "Washer M3 (foot rail tab spacer)",
+         # 15 Dec night, vertical handles: renamed in place above (1, 2, 12, 17, 20, 23 was the link pin, 33 was M3 x 30, 42 was M3 x 16); 3 and 22 retired; new:
+         "Slider", "Drive pin, dowel 5 x 18", "Ball bearing MR105ZZ (5 x 10 x 4)", "Washer M5, DIN 433 (5.3 x 9 x 1)",
+         "Foot rail shoe"]           # 50: since 15 Dec evening          # 43, 44: were M4 washers until the night of 14 Dec (their holes let the set screws through)
 ALIAS = {"Button-head screw M3 x 10": "Button-head screw M3 x 8", "Button-head screw M3 x 12": "Button-head screw M3 x 8", "Countersunk screw M4 x 10": "Countersunk screw M4 x 12",
          "Countersunk screw M4 x 16": "Countersunk screw M4 x 18", "Countersunk screw M4 x 25": "Countersunk screw M4 x 30"}
 # parts the model has but the parts lists do not (yet): filled in here so the guide is complete
@@ -88,18 +91,19 @@ def num(prefix):
 
 # model part name prefix -> parts-list part prefix(es)
 MAP = [
-    ("Anvil pad", ["Anvil pad, large", "Anvil pad, small"]), ("Frame +", ["Frame + fixed grip"]), ("Back jaw", ["Back jaw"]), ("Foot rail", ["Foot rail"]),
+    ("Anvil pad", ["Anvil pad, large", "Anvil pad, small"]), ("Frame +", ["Frame + fixed grip"]), ("Back jaw", ["Back jaw"]), ("Foot rail shoe", ["Foot rail shoe"]), ("Foot rail", ["Foot rail"]),
     ("Linear rail", ["Linear rail"]), ("M4 flat-head", ["Countersunk screw M4 x 18", "Countersunk screw M4 x 30"]), ("M4 nut", ["Hex nut M4"]),
     ("M3 threaded inserts, rail", ["Heat-set insert M3 x 5.7 (rail)"]), ("M3 button-head", ["Button-head screw M3"]), ("M3 x 8", ["Cap screw M3 x 8"]),
-    ("M3 threaded insert, limiter", ["Heat-set insert M3 x 5.7 (limiter"]), ("Limiter preload", ["Set screw M3 x 16"]),
+    ("M3 threaded insert, limiter", ["Heat-set insert M3 x 5.7 (limiter"]), ("Limiter preload", ["Set screw M3 x 10"]),
     ("Spring seat", ["Spring seat (limiter)"]), ("Stop washer", ["Washer M3 (grip-stop"]), ("M3 washers, foot rail", ["Washer M3 (foot rail tab"]),
-    ("Rail carriage", ["Rail carriage"]), ("M3 x 30", ["Cap screw M3 x 30"]), ("M4 threaded inserts, jaw", ["Heat-set insert M4 x 8.1 (jaw)"]),
-    ("Jaw screws", ["Countersunk screw M4 x 12"]), ("Front jaw", ["Front jaw"]), ("Carriage block", ["Carriage block"]), ("Push pads", ["Push pads"]),
+    ("Rail carriage", ["Rail carriage"]), ("M3 x 18", ["Cap screw M3 x 18"]), ("M4 threaded inserts, jaw", ["Heat-set insert M4 x 8.1 (jaw)"]),
+    ("Jaw screws", ["Countersunk screw M4 x 12"]), ("Front jaw", ["Front jaw"]), ("Carriage block", ["Carriage block"]), ("Slider pin", ["Slider pin, dowel 4 x 20"]), ("Slider (", ["Slider"]),
+    ("Drive pin bearing", ["Ball bearing MR105ZZ"]), ("Drive pin washer", ["Washer M5"]), ("Drive pin (", ["Drive pin, dowel"]), ("Push pads", ["Push pads"]),
     ("Far hook", ["Far hook"]), ("Latch slide", ["Latch slide"]), ("Latch rod", ["Latch rod"]), ("Latch pull knob", ["Latch pull knob"]),
     ("Latch spring", ["Latch spring"]), ("Latch guide", ["Latch guide"]), ("Lever (", ["Lever"]), ("Lever +", ["Lever + moving grip"]),
     ("Moving grip", ["Moving grip"]), ("Lever pivot", ["Lever pivot pin, dowel 5 x 32" if LIM else "Lever pivot pin, dowel 5 x 24"]),
-    ("Link pin", ["Link pin"]), ("Grip guide", ["Grip guide pin"]), ("Limiter spring", ["Limiter spring"]), ("Return spring,", ["Return spring (grip opener)"]),
-    ("Return spring cap", ["Return spring cap"]), ("Return spring cross", ["Return spring cross pin"]), ("M4 threaded insert, stop", ["Heat-set insert M4 x 8.1 (grip stop)"]),
+    ("Grip guide", ["Grip guide pin"]), ("Limiter spring", ["Limiter spring"]), ("Return spring,", ["Return spring (opens the clamp)"]),
+    ("M4 threaded insert, stop", ["Heat-set insert M4 x 8.1 (grip stop)"]),
     ("Travel stop", ["Set screw M4 x 16"]), ("Deep stop", []),
 ]
 def label(name):
@@ -107,8 +111,8 @@ def label(name):
         if name.startswith(pre):
             ns = []
             for l in lst:
-                if l == "Lever":
-                    ns += [NUM["Lever"]]
+                if l in NUM:
+                    ns += [NUM[l]]
                 else:
                     ns += num(l)
             return "/".join(str(n) for n in sorted(set(ns))) if ns else None
@@ -189,7 +193,7 @@ def draw_scene(name, context, new, view, cap=46.0, paths=True, w_in=6.3, h_max=4
     return path
 
 
-CAP_OF = {7: 100.0} if LIM else {}                       # B step 7: the insert and set screw come from well below the grip; drawn at their real start
+CAP_OF = {9: 90.0} if LIM else {}                        # B step 9 (bench): insert, set screw and spring come from well above the grip
 def step_scene(k):
     st = SP["steps"]
     cap = CAP_OF.get(k, 46)
@@ -213,8 +217,7 @@ def step_scene(k):
     return ctx, new, quiet
 
 
-VIEW_OF = {1: "R", 2: "R", 3: "R", 4: "RB", 5: "R", 6: "R", 7: "L", 8: "L", 9: "L", 10: "L"}
-VIEW_OF.update({9: "Lp"} if LIM else {8: "Lp"})        # the return spring's cross pin goes in from +y
+VIEW_OF = {1: "R", 2: "R", 3: "R", 4: "RB", 5: "R", 6: "Lp", 7: "R", 8: "Lp", 9: "Lp", 10: "Lp" if LIM else "L", 11: "L"}   # vertical handles: from +y where parts go in from above
 if __name__ == "__main__":
     out = []
     last = SP["last"]
