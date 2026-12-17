@@ -1,11 +1,12 @@
-"""Orthographic drawings of the tool taken from the model mesh (out/viewer_data.json), with dimension lines."""
+"""Orthographic drawings of the tool taken from the model mesh (out/viewer_data.json; out_limiter/ with SRAM_VARIANT=limiter), with dimension lines."""
 import json, math, numpy as np
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.collections import PolyCollection, LineCollection
 from matplotlib.colors import to_rgb
 
-DATA = json.load(open(__import__("os").path.dirname(__import__("os").path.abspath(__file__)) + "/out/viewer_data.json"))
+_OUT = "out_limiter" if __import__("os").environ.get("SRAM_VARIANT") == "limiter" else "out"     # version B with SRAM_VARIANT=limiter
+DATA = json.load(open(__import__("os").path.dirname(__import__("os").path.abspath(__file__)) + f"/{_OUT}/viewer_data.json"))
 GREEN, GOLD, INK, MUTE, RED = "#024731", "#C8B560", "#2C3E50", "#64748B", "#D62728"
 KIND_COL = {"print": "#E08A3C", "esd": "#3B4048", "bar": "#AEB6C0", "sheet": "#4F86C6", "buy": "#C8B560"}
 
@@ -82,7 +83,7 @@ def render(ax, parts, view="side", s=0.0, color=None, alpha=None, lw=0.45, dx=0.
     return z
 
 
-def dim(ax, p1, p2, off, text, side="h", color=INK, fs=8, ext=True, tpos=None, z=5000, lw=0.7, ha=None, va=None, bg=True):
+def dim(ax, p1, p2, off, text, side="h", color=INK, fs=8, ext=True, tpos=None, z=10 ** 7, lw=0.7, ha=None, va=None, bg=True):
     """Dimension between p1 and p2. side 'h': horizontal dimension drawn at y = off; 'v': vertical dimension drawn at x = off."""
     (x1, y1), (x2, y2) = p1, p2
     if side == "h":
@@ -101,7 +102,7 @@ def dim(ax, p1, p2, off, text, side="h", color=INK, fs=8, ext=True, tpos=None, z
             bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.92) if bg else None)
 
 
-def note(ax, xy, xytext, text, color=GREEN, fs=7.5, z=5000, ha="center", va="center"):
+def note(ax, xy, xytext, text, color=GREEN, fs=7.5, z=10 ** 7, ha="center", va="center"):
     ax.annotate(text, xy=xy, xytext=xytext, ha=ha, va=va, fontsize=fs, color=color, zorder=z, fontweight="bold",
                 bbox=dict(boxstyle="round,pad=0.25", fc="white", ec=color, lw=0.7),
                 arrowprops=dict(arrowstyle="-", color=color, lw=0.8, shrinkA=0, shrinkB=0))

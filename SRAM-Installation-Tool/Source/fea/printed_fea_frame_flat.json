@@ -1,0 +1,231 @@
+{
+ "part": "frame",
+ "mesh_mm": 3.6,
+ "refined": [
+  [
+   -66.0,
+   14.9,
+   -0.3
+  ],
+  [
+   -52.0,
+   37.8,
+   23.9
+  ],
+  [
+   -53.0,
+   14.3,
+   1.9
+  ],
+  [
+   -76.0,
+   12.9,
+   1.9
+  ]
+ ],
+ "first_pass": {
+  "nodes": 10706,
+  "peak_vm_away": 18.298072986148977
+ },
+ "nodes": 11036,
+ "tets": 41862,
+ "E": 2100.0,
+ "nu": 0.38,
+ "loads": [
+  {
+   "label": "fingers under the fixed grip",
+   "F": [
+    0.0,
+    150.0,
+    0.0
+   ],
+   "area": 387.6
+  },
+  {
+   "label": "grip landing on the stop boss",
+   "F": [
+    0.0,
+    -77.98,
+    0.0
+   ],
+   "area": 200.2
+  },
+  {
+   "label": "return spring on the fixed grip",
+   "F": [
+    0.0,
+    -8.68,
+    0.0
+   ],
+   "area": 52.6
+  },
+  {
+   "label": "pivot pin on the ears",
+   "F": [
+    -74.16,
+    -76.82,
+    -0.0
+   ],
+   "area": 81.9
+  },
+  {
+   "label": "slider on the guide channel's wall",
+   "F": [
+    0.0,
+    0.0,
+    84.36
+   ],
+   "area": 87.5
+  },
+  {
+   "label": "rail seat strip 0",
+   "F": [
+    -89.38,
+    0.0,
+    0.0
+   ],
+   "area": 45.4
+  },
+  {
+   "label": "rail seat strip 1",
+   "F": [
+    -72.32,
+    0.0,
+    0.0
+   ],
+   "area": 32.2
+  },
+  {
+   "label": "rail seat strip 2",
+   "F": [
+    -55.25,
+    0.0,
+    0.0
+   ],
+   "area": 32.6
+  },
+  {
+   "label": "rail seat strip 3",
+   "F": [
+    -38.18,
+    0.0,
+    0.0
+   ],
+   "area": 23.6
+  },
+  {
+   "label": "rail seat strip 4",
+   "F": [
+    -21.11,
+    0.0,
+    0.0
+   ],
+   "area": 36.7
+  },
+  {
+   "label": "rail seat strip 5",
+   "F": [
+    -4.04,
+    0.0,
+    0.0
+   ],
+   "area": 35.1
+  },
+  {
+   "label": "rail seat strip 6",
+   "F": [
+    13.03,
+    0.0,
+    0.0
+   ],
+   "area": 34.3
+  },
+  {
+   "label": "rail seat strip 7",
+   "F": [
+    30.09,
+    0.0,
+    0.0
+   ],
+   "area": 31.8
+  },
+  {
+   "label": "rail seat strip 8",
+   "F": [
+    47.16,
+    0.0,
+    0.0
+   ],
+   "area": 25.1
+  },
+  {
+   "label": "rail seat strip 9",
+   "F": [
+    64.23,
+    0.0,
+    0.0
+   ],
+   "area": 32.8
+  },
+  {
+   "label": "rail seat strip 10",
+   "F": [
+    81.3,
+    0.0,
+    0.0
+   ],
+   "area": 31.3
+  },
+  {
+   "label": "rail seat strip 11",
+   "F": [
+    98.37,
+    0.0,
+    0.0
+   ],
+   "area": 41.4
+  },
+  {
+   "label": "rail screw insert at z 14 (shear)",
+   "F": [
+    0.0,
+    168.08,
+    0.0
+   ],
+   "area": 82.2
+  },
+  {
+   "label": "rail screw insert at z 34 (shear)",
+   "F": [
+    0.0,
+    -168.08,
+    0.0
+   ],
+   "area": 82.2
+  }
+ ],
+ "peak_vm": 21.656050816694588,
+ "peak_at": [
+  -52.0,
+  37.8,
+  23.9
+ ],
+ "peak_vm_away": 21.656050816694588,
+ "peak_away_at": [
+  -52.0,
+  37.8,
+  23.9
+ ],
+ "peak_szz_away": 10.652383076720081,
+ "peak_szz_at": [
+  -70.0,
+  14.3,
+  0.3
+ ],
+ "max_disp": 0.6556508820451679,
+ "max_disp_at": [
+  -189.0,
+  59.94,
+  4.3
+ ]
+}

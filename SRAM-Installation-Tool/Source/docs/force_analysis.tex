@@ -21,7 +21,7 @@
 
 
 {\sffamily\color{brand}\Large\bfseries SRAM installation tool: force analysis}\par
-\vspace{2pt}{\sffamily\small Belle II KLM SRAM-card service task. Vertical handles. Versions A (hard stop) and B (force limiter).\quad 15 December 2026}\par
+\vspace{2pt}{\sffamily\small Belle II KLM SRAM-card service task. Vertical handles. Versions A (hard stop) and B (force limiter).\quad 16 December 2026}\par
 \vspace{2pt}{\sffamily\footnotesize\color{dim}Every number below is computed from the 3D model (\texttt{sram\_tool.py}): its constants, the geometry of its parts and cuts through its solids. The scripts \texttt{docs/fa\_numbers.py}, \texttt{fa\_calc.py}, \texttt{fa\_extra.py}, \texttt{fa\_figs.py} and \texttt{fa\_tex.py} rebuild this document.}\par\medskip
 
 
@@ -52,15 +52,15 @@ Foot rail, wall at the board edge (FE, sec. \ref{sec:foot}) & pull-off 40 N & 74
 \multicolumn{5}{l}{\textit{Printed PETG: 36 MPa in the layers, 20 MPa across them (all parts print flat)}} \\
 Lever A, long arm (sec. \ref{sec:petg}) & A, 72 N, dry & 5.9 MPa & 36 MPa & 6.11 \\
 Lever A with the grip on the stop screw & 150 N squeeze & 8.7 MPa & 36 MPa & 4.14 \\
-Lever B, bar and long arm & highest preload, full give & 10.1 MPa & 36 MPa & 3.57 \\
+Lever B, bar and long arm & highest preload, full give & 5.2 MPa & 36 MPa & 6.87 \\
 Lever, short arm (A / B) & as above & 6.5 MPa & 36 MPa & 5.50 \\
-Moving grip B and its hinge plates & 150 N squeeze & 10.5 MPa & 36 MPa & 3.43 \\
+Moving grip B and its hinge plates & 150 N squeeze & 6.0 MPa & 36 MPa & 6.01 \\
 Fixed grip (every case) & worst & 2.3 MPa & 36 MPa & 15.63 \\
 Frame ears (pivot pin) & worst & 0.7 MPa & 36 MPa & 53.31 \\
 Slider's guide channel, at the tower & worst & 0.96 MPa & 36 MPa & 37.46 \\
 Slider's guide channel, the wall the slider presses & B, 84.4 N & 9.6 MPa & 36 MPa & 3.74 \\
 Slider & worst & 1.91 MPa & 36 MPa & 18.80 \\
-Tower & worst & 3.68 MPa & 36 MPa & 9.79 \\
+Tower & worst & 2.35 MPa & 36 MPa & 15.33 \\
 Carriage block (front part, riser) & B, 84.4 N & 1.76 MPa & 36 MPa & 20.40 \\
 Riser: the drive pin's hole (bearing) & B, 84.4 N & 5.5 MPa & 36 MPa & 6.56 \\
 Latch slide: ear bar to the body (sec. \ref{sec:extra}) & knob 20 N, at the stop & 11.75 MPa & 36 MPa & 3.06 \\
@@ -336,8 +336,8 @@ bearing on the slot's wall: Hertz peak (MPa), half-width (mm) & 57, 0.24 & 57, 0
 \paragraph{The bearing on the slot's wall} A steel ring (radius 5.0\,mm, 4\,mm wide) on a flat printed wall is a line contact: its peak pressure, $p = \sqrt{Q E^*/(\pi R L)}$
 ($E^*$ = 2\,426\,MPa), is above PETG's strength only along the line. The wall beds in until the contact is 0.59\,mm wide and the pressure 36\,MPa: about 9\,$\mu$m deep,
 which changes nothing (a 0.3\,mm clearance runs all round the slider). The bearing itself carries 51\,\% of its static rating; it turns only a fraction of a turn per stroke.
-\paragraph{Hinge plates on the pivot pin (B)} Worst over-squeeze (150\,N, hand nearest the pivot): $R_G$ = 92.7\,N, 46.3\,N per plate, bearing 3.20\,MPa;
-the pin, loaded 1.75\,mm outside the ear, 6.6\,MPa.
+\paragraph{Hinge plates on the pivot pin (B)} Worst over-squeeze (150\,N, hand nearest the pivot): $R_G$ = 92.7\,N, 46.3\,N per plate, bearing 2.57\,MPa;
+the pin, loaded 2.10\,mm outside the ear, 7.9\,MPa.
 \paragraph{Guide pin (B)} Only in the pull-off: 12.8\,N, shear 0.51\,MPa, bearing 0.32\,MPa.
 
 \section{Printed parts}\label{sec:petg}
@@ -357,10 +357,10 @@ part, case & worst cut at & $A$ (mm$^2$) & $\sigma$ (MPa) & factor \\
 \midrule
 lever A, long arm and grip (72 N, dry) & $-$88.5 & 130 & 5.89 & 6.1 \\
 lever A, grip on the stop (150 N squeeze) & $-$188.0 & 336 & 8.71 & 4.1 \\
-lever B, bar and arm (highest preload, full give) & $-$115.0 & 112 & 10.08 & 3.6 \\
+lever B, bar and arm (highest preload, full give) & $-$88.5 & 140 & 5.24 & 6.9 \\
 lever A, short arm (cut along $y$) & 55.5 & 102 & 6.55 & 5.5 \\
-lever B, short arm & 55.5 & 102 & 6.38 & 5.6 \\
-moving grip B (150 N squeeze, worst hand) & $-$108.0 & 93 & 10.49 & 3.4 \\
+lever B, short arm & 55.5 & 107 & 5.75 & 6.3 \\
+moving grip B (150 N squeeze, worst hand) & $-$108.0 & 137 & 5.99 & 6.0 \\
 fixed grip, closing (A) & $-$80.0 & 353 & 2.30 & 15.6 \\
 fixed grip, on the stop (A, 150 N) & $-$80.0 & 353 & 1.30 & 27.7 \\
 fixed grip, grip landed (B, 150 N) & $-$80.0 & 353 & 1.92 & 18.7 \\
@@ -372,8 +372,8 @@ guide channel (B) & $-$51.9 & 154 & 0.96 & 37.5 \\
 guide channel, pull-off & $-$51.9 & 154 & 0.46 & 79.0 \\
 slider (A) & $-$70.0 & 84 & 1.22 & 29.5 \\
 slider (B) & $-$40.0 & 88 & 1.91 & 18.8 \\
-tower (A) & 16.0 & 607 & 3.68 & 9.8 \\
-tower (B) & 16.0 & 607 & 2.62 & 13.7 \\
+tower (A) & 22.0 & 755 & 2.35 & 15.3 \\
+tower (B) & 22.0 & 755 & 1.70 & 21.2 \\
 carriage block, front part (cut at $y$ = 16) (A) &  & 429 & 0.64 & 56.0 \\
 carriage block, front part (cut at $x$ = $-$22) (A) &  & 858 & 1.51 & 23.9 \\
 carriage block, riser (cut at $x$ = $-$25.5) (A) &  & 721 & 1.24 & 28.9 \\

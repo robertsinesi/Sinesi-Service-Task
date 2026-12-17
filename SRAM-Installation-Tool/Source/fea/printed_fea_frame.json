@@ -1,0 +1,132 @@
+{
+ "part": "frame",
+ "mesh_mm": 3.6,
+ "refined": [
+  [
+   -53.0,
+   14.9,
+   -0.3
+  ],
+  [
+   -52.0,
+   37.8,
+   23.9
+  ],
+  [
+   -53.0,
+   11.9,
+   11.7
+  ],
+  [
+   -42.3,
+   45.1,
+   16.1
+  ]
+ ],
+ "first_pass": {
+  "nodes": 10706,
+  "peak_vm_away": 26.89171123412283
+ },
+ "nodes": 10973,
+ "tets": 41583,
+ "E": 2100.0,
+ "nu": 0.38,
+ "loads": [
+  {
+   "label": "fingers under the fixed grip",
+   "F": [
+    0.0,
+    150.0,
+    0.0
+   ],
+   "area": 387.6
+  },
+  {
+   "label": "grip landing on the stop boss",
+   "F": [
+    0.0,
+    -77.98,
+    0.0
+   ],
+   "area": 200.2
+  },
+  {
+   "label": "return spring on the fixed grip",
+   "F": [
+    0.0,
+    -8.68,
+    0.0
+   ],
+   "area": 52.6
+  },
+  {
+   "label": "pivot pin on the ears",
+   "F": [
+    -74.16,
+    -76.82,
+    -0.0
+   ],
+   "area": 81.9
+  },
+  {
+   "label": "slider on the guide channel's wall",
+   "F": [
+    0.0,
+    0.0,
+    84.36
+   ],
+   "area": 87.5
+  },
+  {
+   "label": "rail screw insert at z 14",
+   "F": [
+    280.69,
+    168.08,
+    0.0
+   ],
+   "area": 82.2
+  },
+  {
+   "label": "rail screw insert at z 34",
+   "F": [
+    93.56,
+    -168.08,
+    0.0
+   ],
+   "area": 82.2
+  },
+  {
+   "label": "rail's end pressing on the tower",
+   "F": [
+    -320.35,
+    0.0,
+    0.0
+   ],
+   "area": 56.2
+  }
+ ],
+ "peak_vm": 27.271069592700105,
+ "peak_at": [
+  -53.0,
+  14.89,
+  -0.29
+ ],
+ "peak_vm_away": 27.271069592700105,
+ "peak_away_at": [
+  -53.0,
+  14.89,
+  -0.29
+ ],
+ "peak_szz_away": 16.39560525880239,
+ "peak_szz_at": [
+  -53.82,
+  15.24,
+  2.62
+ ],
+ "max_disp": 0.8089264576958859,
+ "max_disp_at": [
+  -189.0,
+  59.94,
+  19.7
+ ]
+}

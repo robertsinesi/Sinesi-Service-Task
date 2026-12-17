@@ -25,6 +25,7 @@ Two versions of the tool are kept side by side:
 ## Design state
 
 - Factor of safety of at least 3 on every printed and steel part, on annealed 304 stainless, normalized 4130 sheet and printed PETG (force analysis, page 1).
+- Finite-element check of version B's printed parts (`Source/fea/printed_fea.py`, quadratic tetrahedra, PETG, the force analysis's design loads): lever 9.2 MPa peak (factor 3.9), moving grip 12.0 MPa (factor 3.0), after rounding their inside corners. The frame is still below 3: about 27 MPa where the latch rod passes under the tower (the rail's moment twists the tower there) and about 21 MPa at the root of the slider channel's wall. To fix.
 - Below 3, both on catalogue static ratings, still to be decided: the MGN9H carriage at 1.35 and the drive pin's MR105ZZ bearing at 1.95. A catalogue static rating is a dent limit, not a failure load.
 - The hand force depends on friction: grease the slider and the pins. Version B is calibrated on a kitchen scale after greasing.
 - Checked on the model: no part passes through another in any position of either version, every assembly step is clear, and the parts lists match the model.

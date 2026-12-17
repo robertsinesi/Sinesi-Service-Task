@@ -609,6 +609,10 @@ frame = (box(-70, BX, YB0, YB1, ZB1, 0.3)                      # base between th
          + cyly(RS_X, ZM, RS_YB - 0.01, RS_YB + RS_GUIDE_LB, RS_GUIDE_D)   # return spring: its guide pin on the fixed grip
          + box(GRIP_X0, TOWER_X[0] + 0.01, FG_Y0, FG_Y1, ZG0, ZG1))   # fixed (lower) grip: from the tower straight back
 frame -= box(TOWER_X[0] - 0.1, TOWER_X[1] + 0.1, SY0 - 0.3, SY1 + 0.3, SZ0 - 0.3, SZ1 + 0.3)   # tunnel for the slider (0.3 mm all round)
+TW_X = 10.0                                                     # 16 Dec (after the FEA): the tower's lower part is 10 mm deeper at the back (to x -76), below the
+frame += box(TOWER_X[0] - TW_X, TOWER_X[0] + 0.01, YB0, FG_Y0 + 0.01, 0.3, TOWER_TOP)   # fixed grip: the rail's moment twists the tower where the latch rod passes through it
+TW_R = 2.0                                                      # 16 Dec (after the FEA): the tower's underside is rounded (R2) into the base's edge (was a sharp inside corner)
+frame += box(TOWER_X[0], TOWER_X[1] - 1.0, YB1 - 0.01, YB1 + TW_R, 0.3 - TW_R, 0.31) - cylx(YB1 + TW_R, 0.3 - TW_R, TOWER_X[0] - 1, TOWER_X[1], 2 * TW_R)
 for z0, z1 in ZE:                                               # two ears either side of the lever: upright part behind the slider, upper part over it, joined to the tower top
     frame += box(EAR_V[0], EAR_V[1], FG_Y1 - 0.01, EAR_TOP, z0, z1) + box(EAR_V[1] - 0.01, TOWER_X[0] + 6.0, EAR_UP_Y0, EAR_TOP, z0, z1)
 _fl = box(LOOP_X[0], LOOP_X[1], FG_Y0 - LOOP_H - LOOP_W, FG_Y0 + 0.01, ZG0, ZG1)
@@ -636,7 +640,8 @@ for tx, tz in TAB_SCREWS:                                        # 15 Dec: the f
 NUT_Z = ZB0 + HEAD_IN + CLAMP[0][2] - 3.2 - 1.5                          # long clamp screw: nut 3.2 high, 1.5 mm of thread stands out above it; nut sits in a side slot of the tower
 frame -= box(CLAMP[0][0] - 3.65, CLAMP[0][0] + 3.65, YB0 - 0.1, CLAMP[0][1] + 4.04 + 0.4, NUT_Z, NUT_Z + 3.2 + 0.3)   # slot: across flats 7.0 + 0.3, height 3.2 + 0.3, nut rests on its floor
 ROD_Y, ROD_Z = 13.45, 5.1                                       # latch rod: 1.057 mm from the corner of the rail carriage, 2.25 mm over the foot rail sheet; the ear around it has 1.25 mm walls (13 Dec: was 12.7, 4.3 with a 0.45 mm wall)
-frame -= box(-71, -51, ROD_Y - 2.0, ROD_Y + 2.0, 0.3 + FOOT_T, ROD_Z + 1.0 + LIFT["vec"][2] + 1.0)   # notch for the latch rod (it rises 5 mm with the jaw): 1.0 mm clear all round
+_rn = box(-77.5, -51, ROD_Y - 2.0, ROD_Y + 2.0, 0.3 + FOOT_T, ROD_Z + 1.0 + LIFT["vec"][2] + 1.0)   # notch for the latch rod (it rises 5 mm with the jaw): 1.0 mm clear all round
+frame -= _rn.fillet(1.5, _rn.edges().filter_by(Axis.X))          # 16 Dec (after the FEA): the notch's corners rounded (R1.5); they were the frame's highest stress
 STOP_X = (-189.0, -176.0)           # behind the loops (1 mm in from the grips' rounded far end): A's grip-stop screw / B's landing boss
 if not LIM:
     GSTOP = (-182.5, ZM)            # version A hard stop: M4 set screw standing up out of a boss on the fixed grip; the moving grip lands on it (on a washer let into its underside)
@@ -917,11 +922,44 @@ if not LIM:
 else:
     # ---- version B: force limiter in the grip. The grip (a shell round the lever's bar) hangs on the pivot pin by two hinge plates outside the frame's ears
     # and pushes the lever only through the limiter spring; a guide pin in a loose arc slot holds it at rest and pulls the lever when a card is pulled off.
-    KB_Y0, KB_Y1, KB_Z0, KB_Z1 = PIV[1] + 1.0, PIV[1] + 8.0, 4.0, 20.0                                    # lever bar inside the grip
-    lever += box(GRIP_X0, GRIP_X1 + 0.01, KB_Y0, KB_Y1, KB_Z0, KB_Z1)
+    # 16 Dec (after the FEA): the bar is 9 mm tall (was 7, which bent 5 mm at the spring), it deepens to the arm's full depth over its last 11 mm
+    # (a haunch, rounded R5 into its underside), the arm's top is raised level with the bar's, and the step from the bar's width (16) to the arm's (10)
+    # is rounded (R3) over the whole depth. Every rounding is a plain profile pushed straight through, so no sharp inside corner is left where
+    # the bar meets the arm. The pivot boss grows to 16 mm so its top is level with the arm's; below it the arm's underside is rounded (R5) into the short arm, and the short arm's front side (R3) into the boss.
+    KB_Y0, KB_Y1, KB_Z0, KB_Z1 = PIV[1] - 1.0, PIV[1] + 8.0, 4.0, 20.0                                    # lever bar inside the grip
+    lever += box(GRIP_X0, GRIP_X1 - 0.01, KB_Y0, KB_Y1, KB_Z0, KB_Z1)
+    KB_R, KH_R, KH_L = 3.0, 5.0, 11.0
+    _ay0 = PIV[1] - 6.0                                                                    # the long arm's underside
+    lever += box(GRIP_X1 - 0.01, PIV[0], PIV[1] + 6.99, KB_Y1, ZL0, ZL1)                   # arm's top raised to the bar's top
+    _hx0 = GRIP_X1 - 0.01 - KH_L
+    lever += (box(_hx0, GRIP_X1 - 0.01, _ay0, KB_Y0 + 0.01, KB_Z0, KB_Z1)                  # haunch under the bar's front end
+              - cylz(_hx0, _ay0, KB_Z0 - 1, KB_Z1 + 1, 2 * KH_R) - box(_hx0 - 1, _hx0 + KH_R, _ay0 - 1, KB_Y0 - KH_R, KB_Z0 - 1, KB_Z1 + 1))
+    for _zc, _z0, _z1 in ((KB_Z0, KB_Z0, ZL0), (KB_Z1, ZL1, KB_Z1)):                         # 16 -> 10 mm wide, rounded, over the full depth
+        lever += (box(GRIP_X1 - 0.02, GRIP_X1 + KB_R, _ay0, KB_Y1, _z0, _z1)
+                  - cyly(GRIP_X1 + KB_R, _zc, _ay0 - 1, KB_Y1 + 1, 2 * KB_R))
+    BOSS_R = 8.0
+    lever += cylz(PIV[0], PIV[1], ZL0, ZL1, 2 * BOSS_R)
+    def _corner(K, d1, d2, R):                                                             # material rounding (radius R) into the corner K between two faces running off along d1, d2
+        cb = (d1[0] + d2[0], d1[1] + d2[1]); nb = math.hypot(*cb); bx, by = cb[0] / nb, cb[1] / nb
+        half = math.acos(max(-1.0, min(1.0, d1[0] * d2[0] + d1[1] * d2[1]))) / 2
+        Lt, Lc = R / math.tan(half), R / math.sin(half)
+        c = (K[0] + bx * Lc, K[1] + by * Lc)
+        q = Pos(0, 0, ZL0) * extrude(Polygon((K[0] - bx * 0.3, K[1] - by * 0.3), (K[0] + d1[0] * Lt, K[1] + d1[1] * Lt), c,
+                                             (K[0] + d2[0] * Lt, K[1] + d2[1] * Lt), align=None), amount=LW, dir=(0, 0, 1))
+        return q - cylz(c[0], c[1], ZL0 - 1, ZL1 + 1, 2 * R)
+    _nl = (-_uy, _ux) if -_uy < 0 else (_uy, -_ux)                                          # the short arm's back (-x) side: outward normal
+    _tk = (_ay0 - (PIV[1] + _nl[1] * 5.0)) / _uy
+    lever += _corner((PIV[0] + _nl[0] * 5.0 + _ux * _tk, _ay0), (-1.0, 0.0), (_ux, _uy), 5.0)   # R5: arm's underside into the short arm's back side (over the boss)
+    _nx, _ny = -_nl[0], -_nl[1]                                                            # front side: R3 where it leaves the boss
+    _t = math.sqrt((BOSS_R + KB_R) ** 2 - (5.0 + KB_R) ** 2)
+    _P = lambda a, b: (PIV[0] + _nx * a + _ux * b, PIV[1] + _ny * a + _uy * b)
+    _c, _k = _P(5.0 + KB_R, _t), BOSS_R / (BOSS_R + KB_R)
+    _web = Pos(0, 0, ZL0) * extrude(Polygon(_c, _P(5.0, _t), _P(4.9, 6.1), _P((5.0 + KB_R) * _k, _t * _k), align=None), amount=LW, dir=(0, 0, 1))
+    lever += _web - cylz(_c[0], _c[1], ZL0 - 1, ZL1 + 1, 2 * KB_R)
+    lever -= cylz(PIV[0], PIV[1], ZL0 - 1, ZL1 + 1, 5.3)                                   # pivot pin hole again (the bigger boss filled it)
     GS_X = -181.0                                                                          # limiter spring axis (along y), behind the thumb loop
     GL_ARM = abs(GS_X - PIV[0])
-    GS_YBOT = KB_Y0 + 2.0                                                                   # its lower end: pocket floor in the lever bar (2 mm under it)
+    GS_YBOT = PIV[1] + 3.0                                                                  # its lower end: pocket floor in the lever bar (4 mm of bar under it)
     GP_KD = GL_OD + 2.4                                                                     # pocket in the bar: room for the upper end's sideways shift as the grip gives
     lever -= cyly(GS_X, ZM, GS_YBOT, KB_Y1 + 0.1, GP_KD)
     GS_YTOP = GS_YBOT + GL_INST                                                             # upper end: on the printed seat under the set screw
@@ -936,13 +974,19 @@ else:
             + box(GRIP_X0, GRIP_X1, CEIL_Y0, MG_Y1, ZG0, ZG1)                               # ceiling over the bar (the palm's side)
             + box(GRIP_X0, LOOP_X[0] + 0.01, MG_Y1 - 0.01, MG_Y1 + LOOP_H + LOOP_W, ZG0, ZG1)   # solid block behind the loop: holds the limiter spring and its set screw
             + thumb_loop(MG_Y1))
-    HINGE_T, HINGE_R = 2.9, 5.5
+    HINGE_T, HINGE_R = 3.6, 5.5                                                             # (was 2.9: the FEA)
     HINGE_Z = ((ZE[0][0] - 0.3 - HINGE_T, ZE[0][0] - 0.3), (ZE[1][1] + 0.3, ZE[1][1] + 0.3 + HINGE_T))
-    HINGE_Y = (PIV[1] - 8.0, PIV[1] + 8.0)
+    HINGE_Y = (PIV[1] - 9.5, PIV[1] + 9.5)                                                   # 19 mm tall (was 16: the FEA)
     for hz0, hz1 in HINGE_Z:
         grip += box(GRIP_X1 - 6.0, PIV[0], HINGE_Y[0], HINGE_Y[1], hz0, hz1) + cylz(PIV[0], PIV[1], hz0, hz1, 2 * HINGE_R)
         grip -= cylz(PIV[0], PIV[1], hz0 - 0.1, hz1 + 0.1, 5.3)
-    grip += box(GRIP_X1 - 6.0, GRIP_X1 + 0.01, HINGE_Y[0], MG_Y1, HINGE_Z[0][0], ZG0 + 0.01) + box(GRIP_X1 - 6.0, GRIP_X1 + 0.01, HINGE_Y[0], MG_Y1, ZG1 - 0.01, HINGE_Z[1][1])
+    # 16 Dec (after the FEA): the cheeks that carry the hinge plates run 18 mm back along the grip's sides (were 6) and stop 3.5 mm under its top, their lower back corner
+    # rounded (R6) and their back 12 mm thinning to nothing, so the joint to the side walls is long and the load spreads into it; the hinge plates' top edge is rounded (R4) into the cheeks
+    HC_L, HC_R, HC_TAPER = 18.0, 6.0, 12.0
+    for _z0, _z1 in ((HINGE_Z[0][0], ZG0), (ZG1, HINGE_Z[1][1])):
+        grip += (box(GRIP_X1 - HC_L, GRIP_X1, HINGE_Y[0], MG_Y1 - 3.5, _z0, _z1)
+                 - (box(GRIP_X1 - HC_L - 1, GRIP_X1 - HC_L + HC_R, HINGE_Y[0] - 1, HINGE_Y[0] + HC_R, _z0 - 1, _z1 + 1)
+                    - cylz(GRIP_X1 - HC_L + HC_R, HINGE_Y[0] + HC_R, _z0 - 2, _z1 + 2, 2 * HC_R)))
     GP_HD = GL_OD + 0.6
     SS_LEN, SS_INS_L, SS_REC, SS_WASH_T, SS_WASH_OD = 10, 5.7, 2.0, 2.0, 9.2
     LOOP_TOP = MG_Y1 + LOOP_H + LOOP_W
@@ -964,7 +1008,12 @@ else:
         grip -= cut
         GSLOTS.append((gx, gy, rp, pts[0], pts[2]))
     GRIP_LIM = dict(type="rotate", point=[PIV[0], PIV[1], 0], axis=[0, 0, 1], angle=LEV_ANGLE, lim=PSI_DEG)
-    grip = round_grip(grip, GRIP_X1 - 6.0, (ZG0, ZG1), name="moving grip B", ax="Z")
+    grip = round_grip(grip, GRIP_X1 - HC_L, (ZG0, ZG1), name="moving grip B", ax="Z")
+    for _zw, _zo in ((ZG0, HINGE_Z[0][0]), (ZG1, HINGE_Z[1][1])):                        # each cheek thins to nothing over its back 12 mm, so it does not end abruptly on the wall
+        _d = 0.5 if _zo < _zw else -0.5
+        grip -= extrude(Plane.XZ * Polygon((GRIP_X1 - HC_L - 0.5, _zw), (GRIP_X1 - HC_L + HC_TAPER, _zo), (GRIP_X1 - HC_L + HC_TAPER, _zo - 4 * _d), (GRIP_X1 - HC_L - 0.5, _zo - 4 * _d), align=None), amount=200, both=True)
+    for hz0, hz1 in HINGE_Z:
+        grip += box(GRIP_X1 - 0.5, GRIP_X1 + 4.0, HINGE_Y[1] - 0.5, HINGE_Y[1] + 4.0, hz0, hz1) - cylz(GRIP_X1 + 4.0, HINGE_Y[1] + 4.0, hz0 - 1, hz1 + 1, 8.0)
     add(GRIP_NAME, grip, "#e8c35a", G, "print", GRIP_LIM,
         f"Version B. The part the hand squeezes: upper grip (a shell round the lever's bar), thumb loop, and a hinge plate each side outside the frame ears: it turns on the lever's pivot pin "
         f"and pushes the lever only through the limiter spring ({GL_SET:.1f} N preload = {F_SET:.0f} N on the card). Beyond that it gives up to {GL_TRAVEL} mm at the spring and then lands on the stop boss of the fixed grip. "
