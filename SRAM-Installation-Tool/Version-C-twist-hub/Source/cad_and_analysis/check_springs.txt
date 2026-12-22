@@ -1,0 +1,11 @@
+OLD return spring PC025-375-15000-MW-1750: free/D 5.00, buckles at 5.4 mm (both ends tilting), needed 30.9 mm
+limiter  free/D 2.59 (never buckles below 2.62); most compression 8.2 mm; buckles with both ends tilting at never; on its M4 screw; 82.0 N, wire 943 MPa; length left 12.1, solid about 10.4
+return   free/D 2.54 (never buckles below 2.62); most compression 15.4 mm; buckles with both ends tilting at never; post at each end; also the lift spring; 9.9 N, wire 688 MPa; length left 7.0, solid about 6.2
+latch    free/D 9.07 (never buckles below 2.62); most compression 8.5 mm; buckles with both ends tilting at 0.9 mm; pin inside or bore round it over its whole length; 5.1 N, wire 790 MPa; length left 16.9, solid about 7.2
+lever 30.0 deg: spring  7.00 mm, ends 68.0 deg; touches {'Lever with twist hub': 5.36} (seat corners, tilt); lever/body 0.00, lever/latch 0.00
+lever 33.0 deg: spring  8.86 mm, ends 70.0 deg; touches {'Body with fixed grip': 0.97, 'Lever with twist hub': 2.89} (seat corners, tilt); lever/body 0.00, lever/latch 0.00
+lever 37.2 deg: spring 11.51 mm, ends 70.9 deg; touches {'Body with fixed grip': 1.4, 'Lever with twist hub': 0.95} (seat corners, tilt); lever/body 0.00, lever/latch 0.00
+lever 41.0 deg: spring 13.88 mm, ends 70.7 deg; touches {'Body with fixed grip': 1.31, 'Lever with twist hub': 2.05} (seat corners, tilt); lever/body 0.00, lever/latch 0.00
+lever 46.0 deg: spring 17.00 mm, ends 69.8 deg; touches {'Body with fixed grip': 0.85, 'Lever with twist hub': 4.06} (seat corners, tilt); lever/body 0.00, lever/latch 0.00
+lever 51.9 deg: spring 20.69 mm, ends 68.0 deg; touches {'Lever with twist hub': 6.24} (seat corners, tilt); lever/body 0.00, lever/latch 0.00
+bad 0
