@@ -45,7 +45,7 @@ def beam(solid, sup, loads, x0, x1, n=480):
     return w, xs, I
 
 fr, bk = T.PARTS["Front bar"]["s"], T.PARTS["Back bar"]["s"]
-wf, *_ = beam(fr, [[(XR, 1.0)], [(-52.3, .5), (-27.7, .5)]], [(xA, fA), (xB, fB)], XR, 88.0)          # per newton on the card
+wf, *_ = beam(fr, [[(XR, 1.0)], [(T.XS1, .5), (T.XS2, .5)]], [(xA, fA), (xB, fB)], XR, 88.0)          # per newton on the card
 wb, *_ = beam(bk, [[(XR, 1.0)], [(XH, 1.0)]], [(xA, -fA), (xB, -fB)], XR, 86.0)
 def mean(w): return fA * w(xA) + fB * w(xB)
 cf, cb = mean(wf), -mean(wb)                 # mm per N at the connector
@@ -96,9 +96,9 @@ if __name__ == "__main__":
     rows = []
     for F, tag in ((FULL, "full squeeze"), (card_force(T.OVER, 1.0), "card 1 mm high"), (Fj, "jammed 4 mm high")):
         Fh = hand(F, .15)[2]
-        def Mf(x): return F * (xJ - x) if x >= -27.7 else F * (xJ - x) - Fh / 2 * (-27.7 - x) - (Fh / 2 * (-52.3 - x) if x < -52.3 else 0)
+        def Mf(x): return F * (xJ - x) if x >= T.XS2 else F * (xJ - x) - Fh / 2 * (T.XS2 - x) - (Fh / 2 * (T.XS1 - x) if x < T.XS1 else 0)
         def Mb(x): return F * (xJ - x) if x >= XH else F * (xJ - x) - Fh * (XH - x)
-        for nm, sol, M, xs in (("Front bar", fr, Mf, np.arange(-60, 45, 0.25)), ("Back bar", bk, Mb, np.arange(-100, 45, 0.25))):
+        for nm, sol, M, xs in (("Front bar", fr, Mf, np.arange(-60, 45, 0.5)), ("Back bar", bk, Mb, np.arange(-100, 45, 0.5))):
             best = max(((M(x) / section(sol, x)[1], x) for x in xs), key=lambda q: q[0])
             print(f"{nm}, {tag} ({F:.0f} N): {best[0]:.1f} MPa at x = {best[1]:.1f}; factor on 1018 cold-finished {Y['1018']/best[0]:.2f}, on annealed 304 {Y['304']/best[0]:.2f}"); rows.append((nm, tag, F, best[0], best[1]))
     out.update(PRE=PRE, F_TH=F_TH, FULL=FULL, high1=card_force(T.OVER, 1), jam4=Fj, flex=F_TH * (cf + cb), rows=rows, lam=math.degrees(lam), sink=sink)

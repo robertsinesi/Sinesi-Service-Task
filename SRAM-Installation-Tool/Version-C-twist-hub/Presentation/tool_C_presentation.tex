@@ -1,0 +1,320 @@
+\documentclass[aspectratio=169,12pt]{beamer}
+
+% =========================================================================
+% SRAM-card installation tool, VERSION C (twist hub, tapered bars)
+% Same template as Weekly_KLM_Meeting_121626.tex. Compile with pdflatex, twice.
+% Pictures are in Graphs/: renders of the CAD model (vid/pics.py), charts
+% (docs/figs.py) and stress pictures (docs/feafig.py) of the model source.
+% =========================================================================
+
+\usetheme{default}
+\usecolortheme{default}
+\usefonttheme{professionalfonts}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,graphicx,array,tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\graphicspath{{./}{Graphs/}}
+
+% =========================================================================
+% Theme colors and typography (as in Weekly_Meeting_Template.tex)
+% =========================================================================
+\definecolor{uhgreen}{HTML}{024731}
+\definecolor{uhgold}{HTML}{C8B560}
+\definecolor{darkgold}{HTML}{9A7B12}
+\definecolor{darkblue}{HTML}{2C3E50}
+\definecolor{lightgray}{HTML}{F0F0F0}
+\definecolor{pale}{HTML}{F4F7F5}
+\definecolor{palegold}{HTML}{F5F0D4}
+\definecolor{muted}{HTML}{64748B}
+\definecolor{redcurve}{HTML}{C62828}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{items}[circle]
+\setbeamercolor{structure}{fg=uhgreen}
+\setbeamercolor{frametitle}{fg=white,bg=uhgreen}
+\setbeamercolor{title}{fg=uhgreen}
+\setbeamercolor{subtitle}{fg=darkgold}
+\setbeamercolor{author}{fg=darkblue}
+\setbeamercolor{date}{fg=darkblue}
+\setbeamercolor{institute}{fg=uhgreen}
+\setbeamercolor{normal text}{fg=darkblue,bg=white}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamerfont{title}{size=\LARGE,series=\bfseries}
+\setbeamerfont{subtitle}{size=\normalsize}
+\setbeamersize{text margin left=0.58cm,text margin right=0.58cm}
+\linespread{0.96}
+
+% frame title: the green bar of the template with a thin gold rule under it
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \hbox to\textwidth{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.55ex,dp=1.25ex,leftskip=0.58cm,rightskip=0.58cm]{frametitle}%
+    \usebeamerfont{frametitle}\insertframetitle\hfill{\normalfont\small\color{uhgold}\slidetag}%
+  \end{beamercolorbox}\hss}%
+  \nointerlineskip\hbox to\textwidth{{\color{uhgold}\rule{\paperwidth}{0.6pt}}\hss}%
+  \vspace{0.12cm}%
+}
+
+% =========================================================================
+% Logos (template: title logo 1.4 cm high, footer seal 12ex). The title logo
+% is a 2x enlargement (Graphs/UH_Manoa_Logo_hd.png, tools/logo_hd.py); the
+% original in ../Attachments/ is used if it is missing.
+% =========================================================================
+% \firstfile{\macro}{first choice}{second choice}: \macro = the first file that exists (empty if none)
+\newcommand{\firstfile}[3]{\IfFileExists{#2}{\def#1{#2}}{\IfFileExists{#3}{\def#1{#3}}{\def#1{}}}}
+\firstfile{\titlelogo}{Graphs/UH_Manoa_Logo_hd.png}{../../../Weekly Meetings/Attachments/UH_Manoa_Logo.png}
+\firstfile{\seallogo}{Graphs/uh_logo.png}{uh_logo.png}
+\newcommand{\UHLogoTitle}{\ifx\titlelogo\empty\else\includegraphics[height=1.4cm]{\titlelogo}\fi}
+\newcommand{\UHSealFooter}{\ifx\seallogo\empty\else\includegraphics[height=12ex]{\seallogo}\fi}
+
+\newcommand{\slidecredit}{}
+\newcommand{\credit}[1]{\gdef\slidecredit{#1}}
+\newcommand{\slidetag}{}
+\newcommand{\vtag}[1]{\gdef\slidetag{#1}}
+\addtobeamertemplate{frame begin}{\gdef\slidecredit{}\gdef\slidetag{}}{}
+
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=0.14\paperwidth,ht=10.5ex,dp=2.2ex,left,sep=0pt]{author in head/foot}%
+      \hspace*{2mm}\raisebox{-1.5ex}{\UHSealFooter}%
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=0.72\paperwidth,ht=10.5ex,dp=2.2ex,center]{author in head/foot}%
+      \raisebox{1.2ex}{\parbox[b]{0.70\paperwidth}{\centering\tiny\color{muted}\slidecredit}}\gdef\slidecredit{}\gdef\slidetag{}%
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=0.14\paperwidth,ht=10.5ex,dp=2.2ex,right]{author in head/foot}%
+      \raisebox{0.1ex}{\textcolor{uhgreen}{\small\insertframenumber}}\hspace*{5mm}%
+    \end{beamercolorbox}%
+  }%
+  \vskip0pt%
+}
+
+% =========================================================================
+% Helpers
+% =========================================================================
+% numbered dots (not used since 16 Dec: the stills carry text labels)
+\newcommand{\nb}[1]{\tikz[baseline=(n.base)]\node[circle,fill=uhgreen,text=white,inner sep=0.6pt,font=\tiny\bfseries,minimum size=8pt](n){#1};}
+\newcommand{\nr}[1]{\tikz[baseline=(n.base)]\node[circle,fill=redcurve,text=white,inner sep=0.6pt,font=\tiny\bfseries,minimum size=8pt](n){#1};}
+% one legend line: \li{\nb{1}}{text} (wraps with a hanging indent)
+\newcommand{\li}[2]{\par\noindent\hangindent=1.25em\hangafter=1\makebox[1.25em][l]{#1}#2\par}
+\newcommand{\hd}[1]{{\footnotesize\bfseries\color{uhgreen}#1}\par\vspace{2pt}}
+% a picture fitted in a w x h box, centred: \fit{w}{h}{file}
+\newcommand{\fit}[3]{\begin{minipage}[c][#2][c]{#1}\centering\includegraphics[width=#1,height=#2,keepaspectratio]{#3}\end{minipage}}
+% a picture that another script makes: dashed gold box until it exists
+\newcommand{\pending}[3]{%
+  \tikz\node[draw=uhgold,dashed,line width=0.8pt,fill=palegold!50,minimum width=#1-1pt,minimum height=#2-1pt,
+    align=center,text width=#1-0.4cm,font=\footnotesize\color{muted}]{#3};}
+\newcommand{\maybefit}[4]{\IfFileExists{#3}{\fit{#1}{#2}{#3}}{\pending{#1}{#2}{#4}}}
+% version chips for the frame title bar
+\newcommand{\chip}[2]{\tikz[baseline=(c.base)]\node[fill=#1,text=white,rounded corners=1.5pt,inner sep=1.6pt,font=\scriptsize\bfseries](c){#2};}
+% live 3D page after this slide in the HTML version: \liveafter{explainA}
+\makeatletter
+\newcommand{\livepage}[2]{}
+\newcommand{\liveafter}[1]{\protected@write\@auxout{}{\string\livepage{#1}{\thepage}}}
+\makeatother
+
+\title{SRAM Card\\Installation Tool}
+\subtitle{Version C: the twist hub,\\ now with tapered bars}
+\author{Robbie Sinesi}
+\institute{UH KLM/TOP Meeting\\University of Hawai\kern0pt`i at M\=anoa}
+\date{December 2026}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[white] (current page.north west) rectangle (current page.south east);
+    \fill[uhgreen] (current page.north west) rectangle ([xshift=0.35cm]current page.south west);
+    \fill[uhgold] ([xshift=0.35cm]current page.north west) rectangle ([xshift=0.45cm]current page.south west);
+    \node[anchor=east,inner sep=0] at ([xshift=-0.25cm,yshift=0.1cm]current page.east)
+      {\includegraphics[width=7.0cm,trim=170 110 250 90,clip]{11_tool_closed.jpg}};
+    \node[anchor=north west,text width=8.4cm,align=left,inner sep=0] at ([xshift=1.0cm,yshift=-0.75cm]current page.north west) {%
+      \hyphenpenalty=10000\exhyphenpenalty=10000\raggedright
+      {\usebeamerfont{title}\usebeamercolor[fg]{title}\inserttitle\par}
+      \vspace{0.2cm}{\color{uhgold}\rule{2.2cm}{1.2pt}}\par\vspace{0.2cm}
+      {\usebeamerfont{subtitle}\usebeamercolor[fg]{subtitle}\insertsubtitle\par}
+      \vspace{0.5cm}
+      {\usebeamercolor[fg]{author}\large\insertauthor\par}
+      \vspace{0.12cm}
+      {\usebeamercolor[fg]{institute}\small\insertinstitute\par}
+      \vspace{0.1cm}
+      {\usebeamercolor[fg]{date}\small\insertdate\par}
+      \vspace{0.4cm}
+      \UHLogoTitle\par};
+  \end{tikzpicture}
+\end{frame}
+
+\begin{frame}{The Tool}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.66\textwidth}\centering\fit{\linewidth}{6.3cm}{5_exploded.jpg}\end{column}
+    \begin{column}{0.31\textwidth}\footnotesize
+      \begin{itemize}\setlength\itemsep{4pt}
+        \item Two steel bars and one printed lever.
+        \item Squeeze: the card goes on. Open: it comes off.
+        \item No rail, no bearing, no brazing.
+      \end{itemize}\vspace{0.25cm}
+      {\scriptsize\renewcommand{\arraystretch}{1.25}\begin{tabular}{@{}lrr@{}}
+        & \textbf{B} & \textbf{C}\\\hline
+        Parts for four tools & \$294 & \textbf{\$153}\\
+        Lines to buy or print & 43 & \textbf{28}\\
+        Rails and bearings & 2 & \textbf{0}\\
+      \end{tabular}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{From Squeeze to Jaw Travel}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.68\textwidth}\centering\fit{\linewidth}{6.2cm}{2_cutaway_hub.jpg}\end{column}
+    \begin{column}{0.30\textwidth}\centering
+      \fit{\linewidth}{3.9cm}{s_hand.pdf}\par\vspace{0.1cm}
+      {\scriptsize The lever turns 22\textdegree{} and the thread pulls the bars together. 19\,N at the grips seats a card with a greased thread.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Where the Bars Bend}
+  \vtag{full squeeze, 79\,N on the card}
+  \centering
+  \fit{\textwidth}{6.35cm}{s_bending.pdf}
+\end{frame}
+
+\begin{frame}{Thick at the Hub, Thin at the Tip}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.56\textwidth}\centering
+      \fit{\linewidth}{4.6cm}{s_shapes.pdf}\par\vspace{0.15cm}
+      {\scriptsize A curved back and one straight taper are equally strong. The taper is a single cut, the same on both bars.}
+    \end{column}
+    \begin{column}{0.42\textwidth}\centering\footnotesize\setlength\tabcolsep{4pt}\renewcommand{\arraystretch}{1.45}
+      \begin{tabular}{@{}lrr@{}}
+        & flat & \textbf{tapered}\\\hline
+        Highest stress & 105\,MPa & \textbf{45\,MPa}\\
+        Flex at 72\,N & 2.0\,mm & \textbf{0.6\,mm}\\
+        To the next board & 0.3\,mm & \textbf{1.1\,mm}\\
+        Both bars & 362\,g & \textbf{490\,g}\\
+      \end{tabular}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{The Force Limit}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.50\textwidth}\centering
+      \includegraphics[width=\linewidth,trim=0 520 0 30,clip]{3_force_limit.jpg}\par\vspace{0.15cm}
+      {\scriptsize Two springs hold the hinge. They give at 72\,N on the card.}
+    \end{column}
+    \begin{column}{0.48\textwidth}\centering\fit{\linewidth}{5.6cm}{s_limiter.pdf}\end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Protecting the Card}
+  \vtag{clearances at a full squeeze}
+  \centering
+  \fit{0.94\textwidth}{6.2cm}{4_pads_and_clearances.jpg}
+\end{frame}
+
+\begin{frame}{Between Two Boards}
+  \vtag{drawn from the 3D model}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.70\textwidth}\centering\fit{\linewidth}{5.2cm}{clear_side.pdf}\par{\scriptsize\color{muted}Side view}\end{column}
+    \begin{column}{0.28\textwidth}\centering\fit{\linewidth}{5.2cm}{clear_front.pdf}\par{\scriptsize\color{muted}From the front of the crate}\end{column}
+  \end{columns}
+  \credit{Board to board: 19.7\,mm. The gaps above and below only guide the tool. They need the printed fit test.}
+\end{frame}
+
+\begin{frame}{In the Crate}
+  \centering
+  \fit{\textwidth}{6.2cm}{6_in_the_crate_board_97.jpg}
+  \credit{No overlap in the crate model at any of the eight boards, 93 to 102. Cables are moved aside.}
+\end{frame}
+
+\begin{frame}{Putting a Card On}
+  \centering
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.325\textwidth}\centering\fit{\linewidth}{2.42cm}{on_1.jpg}\par\vspace{1pt}{\scriptsize\textbf{\color{uhgreen}1.} Pull the tab, card in, let go.}\end{column}
+    \begin{column}{0.325\textwidth}\centering\fit{\linewidth}{2.42cm}{on_2.jpg}\par\vspace{1pt}{\scriptsize\textbf{\color{uhgreen}2.} Slide in until it stops.}\end{column}
+    \begin{column}{0.325\textwidth}\centering\fit{\linewidth}{2.42cm}{on_3.jpg}\par\vspace{1pt}{\scriptsize\textbf{\color{uhgreen}3.} Squeeze until the grips stop.}\end{column}
+  \end{columns}\vspace{0.3cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.325\textwidth}\centering\fit{\linewidth}{2.42cm}{on_4.jpg}\par\vspace{1pt}{\scriptsize\textbf{\color{uhgreen}4.} Pull the tab, 2.5\,mm deeper.}\end{column}
+    \begin{column}{0.325\textwidth}\centering\fit{\linewidth}{2.42cm}{on_5.jpg}\par\vspace{1pt}{\scriptsize\textbf{\color{uhgreen}5.} Open the grips.}\end{column}
+    \begin{column}{0.325\textwidth}\centering\fit{\linewidth}{2.42cm}{on_6.jpg}\par\vspace{1pt}{\scriptsize\textbf{\color{uhgreen}6.} Slide out. The card stays.}\end{column}
+  \end{columns}\vspace{0.3cm}
+\end{frame}
+
+\begin{frame}{Taking a Card Off}
+  \centering
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}\centering\fit{\linewidth}{2.42cm}{off_1.jpg}\par\vspace{1pt}{\scriptsize\textbf{\color{uhgreen}1.} Tab pulled, grips open: slide all the way in.}\end{column}
+    \begin{column}{0.49\textwidth}\centering\fit{\linewidth}{2.42cm}{off_2.jpg}\par\vspace{1pt}{\scriptsize\textbf{\color{uhgreen}2.} Close the grips until the pads touch.}\end{column}
+  \end{columns}\vspace{0.3cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}\centering\fit{\linewidth}{2.42cm}{off_3.jpg}\par\vspace{1pt}{\scriptsize\textbf{\color{uhgreen}3.} Let go of the tab, draw back until it stops.}\end{column}
+    \begin{column}{0.49\textwidth}\centering\fit{\linewidth}{2.42cm}{off_4.jpg}\par\vspace{1pt}{\scriptsize\textbf{\color{uhgreen}4.} Open the grips: the card comes off.}\end{column}
+  \end{columns}\vspace{0.3cm}
+\end{frame}
+
+\begin{frame}{Free-Body Diagrams}
+  \vtag{full squeeze, card seated}
+  \centering\fit{0.9\textwidth}{6.0cm}{fbd.pdf}
+  \credit{Moments about the hinge: hub pull = card force $\times$ (104 + 64)/64.}
+\end{frame}
+
+\begin{frame}{Stresses (FEA)}
+  \centering
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.33\textwidth}\centering
+      \fit{\linewidth}{2.2cm}{fea_frontbar.jpg}\par{\scriptsize\bfseries\color{uhgreen}Front bar:} {\scriptsize 105\,MPa}\par\vspace{0.1cm}
+      \fit{0.85\linewidth}{0.85cm}{s_scale_steel.pdf}\par\vspace{0.1cm}
+      \fit{\linewidth}{1.9cm}{fea_hook.jpg}\par{\scriptsize\bfseries\color{uhgreen}Far hook:} {\scriptsize 6\,MPa}
+    \end{column}
+    \begin{column}{0.33\textwidth}\centering
+      \fit{\linewidth}{2.5cm}{fea_jaw_use.jpg}\par{\scriptsize\bfseries\color{uhgreen}Jaw block:} {\scriptsize 12\,MPa}\par\vspace{0.1cm}
+      \fit{\linewidth}{2.0cm}{fea_latch.jpg}\par{\scriptsize\bfseries\color{uhgreen}Latch:} {\scriptsize 9\,MPa}
+    \end{column}
+    \begin{column}{0.33\textwidth}\centering
+      \fit{\linewidth}{2.5cm}{fea_hub_close.jpg}\par{\scriptsize\bfseries\color{uhgreen}Hub, greased:} {\scriptsize 10\,MPa}\par\vspace{0.1cm}
+      \fit{\linewidth}{2.0cm}{fea_body.jpg}\par{\scriptsize\bfseries\color{uhgreen}Body:} {\scriptsize 10\,MPa}
+    \end{column}
+  \end{columns}\vspace{0.05cm}
+  \fit{0.42\textwidth}{0.85cm}{s_scale_petg.pdf}
+\end{frame}
+
+\begin{frame}{Factor of Safety}
+  \vtag{rule: factor $\geq$ 3}
+  \centering
+  \fit{\textwidth}{5.6cm}{s_factors.pdf}\par\vspace{0.02cm}
+  {\scriptsize Below 3 only at the hub's thread roots, under a hard 150\,N squeeze: grease them, and test the first lever on the bench.}
+\end{frame}
+
+\begin{frame}{Assembly}
+  \vtag{hand tools only}
+  \centering
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.325\textwidth}\centering\fit{\linewidth}{2.42cm}{asm_1.jpg}\par\vspace{1pt}{\scriptsize\textbf{\color{uhgreen}1.} Body onto the back bar.}\end{column}
+    \begin{column}{0.325\textwidth}\centering\fit{\linewidth}{2.42cm}{asm_2.jpg}\par\vspace{1pt}{\scriptsize\textbf{\color{uhgreen}2.} Lever and springs.}\end{column}
+    \begin{column}{0.325\textwidth}\centering\fit{\linewidth}{2.42cm}{asm_3.jpg}\par\vspace{1pt}{\scriptsize\textbf{\color{uhgreen}3.} Front bar, built on the bench.}\end{column}
+  \end{columns}\vspace{0.3cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.325\textwidth}\centering\fit{\linewidth}{2.42cm}{asm_4.jpg}\par\vspace{1pt}{\scriptsize\textbf{\color{uhgreen}4.} Thread greased, bar lowered.}\end{column}
+    \begin{column}{0.325\textwidth}\centering\fit{\linewidth}{2.42cm}{asm_5.jpg}\par\vspace{1pt}{\scriptsize\textbf{\color{uhgreen}5.} Two hinge screws.}\end{column}
+    \begin{column}{0.325\textwidth}\centering\fit{\linewidth}{2.42cm}{asm_6.jpg}\par\vspace{1pt}{\scriptsize\textbf{\color{uhgreen}6.} Foot rail and anvil pads.}\end{column}
+  \end{columns}\vspace{0.3cm}
+\end{frame}
+
+\begin{frame}{Before Cutting Steel}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.52\textwidth}\centering\fit{\linewidth}{5.4cm}{1_tool_open_with_card.jpg}\end{column}
+    \begin{column}{0.45\textwidth}\small
+      \begin{enumerate}\setlength\itemsep{8pt}
+        \item \textbf{Push and pull force.} 72\,N and 40\,N are assumed.
+        \item \textbf{Board edge to connector.} Known to about 2\,mm.
+        \item \textbf{Printed fit test} in the crate, all plastic.
+      \end{enumerate}\vspace{0.35cm}
+      {\footnotesize\bfseries\color{uhgreen}To decide: build version B or C?}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\end{document}

@@ -2,6 +2,18 @@
 "93": [
 [
 0.34999942779541016,
+"Jaw block",
+"RHIC_1_frame_rear",
+"open"
+],
+[
+0.34999942779541016,
+"Jaw block",
+"RHIC_1_frame_top",
+"open"
+],
+[
+0.34999942779541016,
 "Push pads with far hook",
 "RHIC_2_plate",
 "open, 100 mm out"
@@ -19,25 +31,19 @@
 "open"
 ],
 [
-0.9661449406110406,
+0.9000015258789062,
+"Foot rail",
+"next board's solder pins (1 mm allowed)",
+"open"
+],
+[
+0.9661493779426845,
 "Push pads with far hook",
 "RHIC_1_frame_top",
 "open, 100 mm out"
 ],
 [
 1.0500001907348633,
-"Jaw block",
-"RHIC_1_frame_rear",
-"open"
-],
-[
-1.0500001907348633,
-"Jaw block",
-"RHIC_1_frame_top",
-"open"
-],
-[
-1.0500001907348633,
 "card",
 "RHIC_1_frame_rear",
 "open, 40 mm out"
@@ -47,25 +53,25 @@
 "card",
 "RHIC_1_frame_top",
 "open, 40 mm out"
-],
-[
-1.2521791458129883,
-"Lever with twist hub",
-"RHIC_1_s8",
-"seated"
 ]
 ],
 "94": [
 [
-0.4099998474121094,
-"Foot rail screws M3 x 8 and washers",
-"SCROD_94_fiber_SFP",
+0.34999942779541016,
+"Jaw block",
+"RHIC_2_frame_rear",
 "open"
 ],
 [
-0.6374998092651367,
-"Back bar",
-"SRAM_aux_MB1_s8",
+0.34999942779541016,
+"Jaw block",
+"RHIC_2_frame_top",
+"open"
+],
+[
+0.4099998474121094,
+"Foot rail screws M3 x 8 and washers",
+"SCROD_94_fiber_SFP",
 "open"
 ],
 [
@@ -75,25 +81,25 @@
 "open"
 ],
 [
-0.9661449406110406,
+0.9000015258789062,
+"Foot rail",
+"next board's solder pins (1 mm allowed)",
+"open"
+],
+[
+0.9159561733548197,
+"Back bar",
+"SRAM card behind: U2",
+"open, 2.5 deeper"
+],
+[
+0.9661493779426845,
 "Push pads with far hook",
 "RHIC_2_frame_top",
 "open, 100 mm out"
 ],
 [
 1.0500001907348633,
-"Jaw block",
-"RHIC_2_frame_rear",
-"open"
-],
-[
-1.0500001907348633,
-"Jaw block",
-"RHIC_2_frame_top",
-"open"
-],
-[
-1.0500001907348633,
 "card",
 "RHIC_2_frame_rear",
 "open, 40 mm out"
@@ -103,15 +109,21 @@
 "card",
 "RHIC_2_frame_top",
 "open, 40 mm out"
-],
-[
-1.2521791458129883,
-"Lever with twist hub",
-"RHIC_2_s9",
-"seated"
 ]
 ],
 "95": [
+[
+0.34999942779541016,
+"Jaw block",
+"RHIC_3_frame_rear",
+"open"
+],
+[
+0.34999942779541016,
+"Jaw block",
+"RHIC_3_frame_top",
+"open"
+],
 [
 0.34999942779541016,
 "Push pads with far hook",
@@ -131,25 +143,19 @@
 "open"
 ],
 [
-0.9661449406110406,
+0.9000015258789062,
+"Foot rail",
+"next board's solder pins (1 mm allowed)",
+"open"
+],
+[
+0.9661493779426845,
 "Push pads with far hook",
 "RHIC_3_frame_top",
 "open, 100 mm out"
 ],
 [
 1.0500001907348633,
-"Jaw block",
-"RHIC_3_frame_rear",
-"open"
-],
-[
-1.0500001907348633,
-"Jaw block",
-"RHIC_3_frame_top",
-"open"
-],
-[
-1.0500001907348633,
 "card",
 "RHIC_3_frame_rear",
 "open, 40 mm out"
@@ -159,25 +165,25 @@
 "card",
 "RHIC_3_frame_top",
 "open, 40 mm out"
-],
-[
-1.2521791458129883,
-"Lever with twist hub",
-"RHIC_3_s12",
-"seated"
 ]
 ],
 "97": [
 [
-0.4099998474121094,
-"Foot rail screws M3 x 8 and washers",
-"SCROD_97_fiber_SFP",
+0.34999942779541016,
+"Jaw block",
+"RHIC_4_frame_rear",
 "open"
 ],
 [
-0.6374998092651367,
-"Back bar",
-"SRAM_aux_MB3_s12",
+0.34999942779541016,
+"Jaw block",
+"RHIC_4_frame_top",
+"open"
+],
+[
+0.4099998474121094,
+"Foot rail screws M3 x 8 and washers",
+"SCROD_97_fiber_SFP",
 "open"
 ],
 [
@@ -187,25 +193,25 @@
 "open"
 ],
 [
-0.9661449406110406,
+0.9000015258789062,
+"Foot rail",
+"next board's solder pins (1 mm allowed)",
+"open"
+],
+[
+0.9159561733548197,
+"Back bar",
+"SRAM card behind: U2",
+"open, 2.5 deeper"
+],
+[
+0.9661493779426845,
 "Push pads with far hook",
 "RHIC_4_frame_top",
 "open, 100 mm out"
 ],
 [
 1.0500001907348633,
-"Jaw block",
-"RHIC_4_frame_rear",
-"open"
-],
-[
-1.0500001907348633,
-"Jaw block",
-"RHIC_4_frame_top",
-"open"
-],
-[
-1.0500001907348633,
 "card",
 "RHIC_4_frame_rear",
 "open, 40 mm out"
@@ -215,15 +221,21 @@
 "card",
 "RHIC_4_frame_top",
 "open, 40 mm out"
-],
-[
-1.2521791458129883,
-"Lever with twist hub",
-"RHIC_4_s13",
-"seated"
 ]
 ],
 "98": [
+[
+0.34999942779541016,
+"Jaw block",
+"RHIC_5_frame_rear",
+"open"
+],
+[
+0.34999942779541016,
+"Jaw block",
+"RHIC_5_frame_top",
+"open"
+],
 [
 0.34999942779541016,
 "Push pads with far hook",
@@ -243,25 +255,19 @@
 "open"
 ],
 [
-0.9661449406110406,
+0.9000015258789062,
+"Foot rail",
+"next board's solder pins (1 mm allowed)",
+"open"
+],
+[
+0.9661493779426845,
 "Push pads with far hook",
 "RHIC_5_frame_top",
 "open, 100 mm out"
 ],
 [
 1.0500001907348633,
-"Jaw block",
-"RHIC_5_frame_rear",
-"open"
-],
-[
-1.0500001907348633,
-"Jaw block",
-"RHIC_5_frame_top",
-"open"
-],
-[
-1.0500001907348633,
 "card",
 "RHIC_5_frame_rear",
 "open, 40 mm out"
@@ -271,15 +277,21 @@
 "card",
 "RHIC_5_frame_top",
 "open, 40 mm out"
-],
-[
-1.2521791458129883,
-"Lever with twist hub",
-"RHIC_5_s16",
-"seated"
 ]
 ],
 "99": [
+[
+0.34999942779541016,
+"Jaw block",
+"RHIC_6_frame_rear",
+"open"
+],
+[
+0.34999942779541016,
+"Jaw block",
+"RHIC_6_frame_top",
+"open"
+],
 [
 0.4099998474121094,
 "Foot rail screws M3 x 8 and washers",
@@ -293,31 +305,25 @@
 "open"
 ],
 [
-0.7375001907348633,
-"Back bar",
-"SRAM_aux_MB5_s16",
+0.9000015258789062,
+"Foot rail",
+"next board's solder pins (1 mm allowed)",
 "open"
 ],
 [
-0.9661449406110406,
+0.9159561733548197,
+"Back bar",
+"SRAM card behind: U2",
+"open, 2.5 deeper"
+],
+[
+0.9661493779426845,
 "Push pads with far hook",
 "RHIC_6_frame_top",
 "open, 100 mm out"
 ],
 [
 1.0500001907348633,
-"Jaw block",
-"RHIC_6_frame_rear",
-"open"
-],
-[
-1.0500001907348633,
-"Jaw block",
-"RHIC_6_frame_top",
-"open"
-],
-[
-1.0500001907348633,
 "card",
 "RHIC_6_frame_rear",
 "open, 40 mm out"
@@ -327,15 +333,21 @@
 "card",
 "RHIC_6_frame_top",
 "open, 40 mm out"
-],
-[
-1.2521791458129883,
-"Lever with twist hub",
-"RHIC_6_s17",
-"seated"
 ]
 ],
 "101": [
+[
+0.34999942779541016,
+"Jaw block",
+"RHIC_7_frame_rear",
+"open"
+],
+[
+0.34999942779541016,
+"Jaw block",
+"RHIC_7_frame_top",
+"open"
+],
 [
 0.34999942779541016,
 "Push pads with far hook",
@@ -355,25 +367,19 @@
 "open"
 ],
 [
-0.9661449406110406,
+0.9000015258789062,
+"Foot rail",
+"next board's solder pins (1 mm allowed)",
+"open"
+],
+[
+0.9661493779426845,
 "Push pads with far hook",
 "RHIC_7_frame_top",
 "open, 100 mm out"
 ],
 [
 1.0500001907348633,
-"Jaw block",
-"RHIC_7_frame_rear",
-"open"
-],
-[
-1.0500001907348633,
-"Jaw block",
-"RHIC_7_frame_top",
-"open"
-],
-[
-1.0500001907348633,
 "card",
 "RHIC_7_frame_rear",
 "open, 40 mm out"
@@ -383,25 +389,25 @@
 "card",
 "RHIC_7_frame_top",
 "open, 40 mm out"
-],
-[
-1.2521791458129883,
-"Lever with twist hub",
-"RHIC_7_s19",
-"seated"
 ]
 ],
 "102": [
 [
-0.4099998474121094,
-"Foot rail screws M3 x 8 and washers",
-"SCROD_102_fiber_SFP",
+0.34999942779541016,
+"Jaw block",
+"RHIC_8_frame_rear",
 "open"
 ],
 [
-0.6374998092651367,
-"Back bar",
-"SRAM_aux_MB7_s19",
+0.34999942779541016,
+"Jaw block",
+"RHIC_8_frame_top",
+"open"
+],
+[
+0.4099998474121094,
+"Foot rail screws M3 x 8 and washers",
+"SCROD_102_fiber_SFP",
 "open"
 ],
 [
@@ -411,25 +417,25 @@
 "open"
 ],
 [
-0.9661449406110406,
+0.9000015258789062,
+"Foot rail",
+"next board's solder pins (1 mm allowed)",
+"open"
+],
+[
+0.9159561733548197,
+"Back bar",
+"SRAM card behind: U2",
+"open, 2.5 deeper"
+],
+[
+0.9661493779426845,
 "Push pads with far hook",
 "RHIC_8_frame_top",
 "open, 100 mm out"
 ],
 [
 1.0500001907348633,
-"Jaw block",
-"RHIC_8_frame_rear",
-"open"
-],
-[
-1.0500001907348633,
-"Jaw block",
-"RHIC_8_frame_top",
-"open"
-],
-[
-1.0500001907348633,
 "card",
 "RHIC_8_frame_rear",
 "open, 40 mm out"
@@ -439,12 +445,6 @@
 "card",
 "RHIC_8_frame_top",
 "open, 40 mm out"
-],
-[
-1.2521791458129883,
-"Lever with twist hub",
-"RHIC_8_s20",
-"seated"
 ]
 ]
 }

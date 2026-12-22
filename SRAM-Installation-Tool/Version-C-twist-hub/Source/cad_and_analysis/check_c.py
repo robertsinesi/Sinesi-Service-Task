@@ -36,8 +36,8 @@ def vol(a, b):
 def phi_of(beta):
     l = (beta - T.BETA_S) / 360 * T.LEAD; return l / (T.HUB[0] - T.XR + (T.RTM if l > 0 else 0))
 OKPAIR = {frozenset(p) for p in [("Front bar", "Jaw block screws M3 x 8 button head"), ("Back bar", "Hinge screws M4 x 25 flat head"), ("Back bar", "Foot rail screws M3 x 8 and washers"),
-    ("Pivot standoff 6-32 x 3/8", "Pivot top screw 6-32 x 3/16 and washer"), ("Pivot standoff 6-32 x 3/8", "Pivot flat-head screw 6-32 x 3/8"),
-    ("Body with fixed grip", "Threaded inserts M4 x 8.1"), ("Threaded inserts M4 x 8.1", "Body screws M4 x 12 flat head"), ("Jaw block", "Latch spring"), ("Pivot top screw 6-32 x 3/16 and washer", "Pivot flat-head screw 6-32 x 3/8"), ("Latch slide with finger tab", "Latch spring")]}   # threads and heat-set inserts: meant to overlap
+    ("Pivot standoff 6-32 x 3/8", "Pivot top screw 6-32 x 3/16 and washer"), ("Pivot standoff 6-32 x 3/8", "Pivot flat-head screw 6-32 x 1/2"),
+    ("Body with fixed grip", "Threaded inserts M4 x 8.1"), ("Threaded inserts M4 x 8.1", "Body screws M4 x 16 flat head"), ("Jaw block", "Latch spring"), ("Front bar", "Latch screw M3 x 10 button head and washer"), ("Pivot top screw 6-32 x 3/16 and washer", "Pivot flat-head screw 6-32 x 1/2"), ("Latch slide with finger tab", "Latch spring")]}   # threads and heat-set inserts: meant to overlap
 bad = []
 def run(label, pose, deep=0.0, latch=0.0, card=None, env=True, dx=0.0, skip=(), only_env=False, tol=0.06):
     loc = {n: Pos(dx, 0, 0) * T.moving(n, pose, deep=deep, latch=latch) for n in T.PARTS}
@@ -97,10 +97,13 @@ if __name__ == "__main__":
         mb, mz = CR[f"motherboard_{k}_s{slot}"], CR[f"{k}_mezz_conn"]; xs, yf, za = mb[1][0], mb[2][1], (mz[1][2] + mz[2][2]) / 2
         near = []
         for n, (g, lo, hi) in CR.items():
-            if g in ("Ribbon & HV cables", "Network & fiber cables", "Harness (new)", "Fanout (new)") or "label" in n or n == "front_bar_top_rear" or n in (f"SRAM_aux_{k}_s{slot}", f"{k}_mezz_conn"): continue
+            if g in ("Ribbon & HV cables", "Network & fiber cables", "Harness (new)", "Fanout (new)") or "label" in n or n == "front_bar_top_rear" or n.startswith("SRAM_aux") or n == f"{k}_mezz_conn": continue
             a = np.array([yf - hi[1], lo[2] - za, xs - hi[0]]); b = np.array([yf - lo[1], hi[2] - za, xs - lo[0]])
             if b[0] < -260 or a[0] > 95 or b[1] < -30 or a[1] > 190 or b[2] < -40 or a[2] > 60 or min(b - a) < 0.01: continue
             near.append((n, Pos(*((a + b) / 2)) * Box(*(b - a))))
+        beh = [q for q in SL if q == slot - 1]      # a card on the board behind (21.3 mm pitch) and on the board in front
+        if beh:
+            for cn_, cs_ in T.CARD.items(): near.append(("card behind: " + cn_, Pos(0, 0, -21.3) * cs_))
         hits = {}
         for pn, pose, deep, latch, dx in (("open", T.OPEN, 0, 0, 0), ("open deep", T.OPEN, T.DEEP, 1, 0), ("seated", T.SEATED, 0, 0, 0), ("seated deep", T.SEATED, T.DEEP, 1, 0), ("half out", T.OPEN, 0, 0, -50), ("out", T.OPEN, 0, 0, -100)):
             for n, p in T.PARTS.items():

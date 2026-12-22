@@ -5,6 +5,7 @@ z = out of the motherboard's component side (0 = its surface).
 Drawn in the SEATED pose: card on its connector, bars straight and parallel.  Poses are made with pose(name, state).
 """
 import math, os, sys, json
+import numpy as np
 from build123d import *
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -14,37 +15,41 @@ REPO = "/home/claude/robertsinesi/sinesi-service-task/SRAM-Installation-Tool"
 S, T, GAP, STUB = 5.0, 1.6, 19.7, 1.0
 CARD_X0, CARD_X1 = 12.7, 85.1
 YB0, YB1 = -11.1, 14.3                       # 1 in bars
-BAR_T = 4.7625                               # 3/16 in
+BAR_T = 7.9375                               # 5/16 in at the hub ...
+TAPX, TAPER = -45.0, 0.034                   # ... and one straight taper from here to the tip (1.95 degrees), the same cut on both bars
+def bar_t(x): return BAR_T - TAPER * max(0.0, x - TAPX)
 PAD_H = 1.75
-ZF0 = S + T + PAD_H; ZF1 = ZF0 + BAR_T       # front bar 8.35 .. 13.11
-ZB1 = -T - 4.5; ZB0 = ZB1 - BAR_T            # back bar -10.86 .. -6.1
+ZF0 = S + T + PAD_H; ZF1 = ZF0 + BAR_T       # front bar 8.35 .. 16.29 at the hub, .. 11.75 at the tip
+ZB1 = -T - 4.5; ZB0 = ZB1 - BAR_T            # back bar -14.04 .. -6.1 at the hub
+ZEDGE = ZB1 - 2.38125                        # height of the foot rail's two screws (version B's part)
 XTIP = 88.5
 # ------------------------------------------------------------------ the drive
-HUB = (-40.0, 0.0)                           # hub axis
+HUB = (-40.0, float(os.environ.get("HY", 0.1)))                           # hub axis
 XR = -104.0                                  # hinge: two M4 screws, each through a limiter spring
-YH = (-6.4, 9.6)                             # their y (either side of the bars' centre line 1.6)
-ZPIV = 12.0                                  # height the bar rocks about (the screws' conical heads)
+YH = (-5.3, 8.5)                             # their y (either side of the bars' centre line 1.6)
+ZHD = ZF0 + 4.7625                           # the hinge screws' heads are sunk 3.2 mm into the front bar: keeps the bar's rocking point close to the thread
+ZPIV = ZHD - 1.1                             # height the bar rocks about (the screws' conical heads)
 BAR_X0 = -113.0                              # rear end of both bars
 PHI_OPEN = 0.0276                            # rad, front bar's tilt with the grips open
-OVER = 1.0                                   # mm the hub closes past the seated pose (takes up the bars' flex and the stack's tolerance)
+OVER = float(os.environ.get("OVER", 0.6))                                   # mm the hub closes past the seated pose (takes up the bars' flex and the stack's tolerance)
 LIFT_OPEN = PHI_OPEN * (HUB[0] - XR)         # hub lift, open
 PSI = 20.0                                   # lever's turn, open to closed, degrees
 LEAD = (LIFT_OPEN + OVER) / PSI * 360.0      # lead of the hub's thread, mm per turn
 BETA_C, BETA_O = 30.0, 50.0                  # lever angle above the horizontal: closed stop, open
-SIDE = 0.28                                   # side play of the thread, all of it behind the working flank: lets the bar tilt with the grips open
+SIDE = 0.36                                   # side play of the thread, all of it behind the working flank: lets the bar tilt with the grips open
 BETA_S = BETA_C + OVER / (LIFT_OPEN + OVER) * PSI   # seated pose (bars drawn straight)
 import os
-_v = [float(q) for q in os.environ.get('THR', '10,9.2,10.3,0.57,0.41,0.9,0.4').split(',')]
+_v = [float(q) for q in os.environ.get('THR', '10,9.5,10.4,0.54,0.41,1.1,0.45').split(',')]
 FR_ROOT, FR_TIP = _v[3], _v[4]                  # tooth width at root and tip, as a share of the pitch
 NT, R_ROOT, R_TIP, CLR = int(_v[0]), _v[1], _v[2], 0.30    # thread: 10 starts, root and tip radius of the hub, radial and flank clearance
 RTM = (R_ROOT + R_TIP) / 2
-BETA_O = BETA_S + PHI_OPEN * (HUB[0] - XR + RTM) / LEAD * 360    # with the bar tilted the thread touches at its front side first: 2 degrees more
-ZH0, ZH1 = -5.9, 6.9                         # hub, bottom and top
+BETA_O = BETA_S + PHI_OPEN * (HUB[0] - XR + RTM - 1.6) / LEAD * 360    # with the bar tilted the thread touches at its front side first: about 2 degrees more
+ZH0, ZH1 = -5.9, 7.5                         # hub, bottom and top
 ZT0 = 1.3                                    # its thread starts here
 WSH = 0.81                                   # AN960-6 washer, 3/8 in OD: two under the standoff, one on the hub
 ZSEAT = ZB1 + 2 * WSH + 9.525                # top of the standoff: the washer on the hub sits here
-ZLEV = -0.2                                  # top of the lever's thin part (it turns between the bars)
-ZRH, ZSCR = 1.7, 4.2                         # underside of its threaded ring; seat of its screws' heads
+ZLEV = 0.1                                  # top of the lever's thin part (it turns between the bars)
+ZRH, ZSCR = 1.3, 4.2                         # underside of its threaded ring; seat of its screws' heads
 ZRING = 2.3                                  # underside of the jaw block
 ZGR = 14.0                                   # grips: z -5.9 / -6.1 .. 14
 LATCH_T, DEEP = 5.0, 2.5
@@ -76,20 +81,28 @@ def add(name, solid, color, grp, kind, note="", mat=""):
 
 
 # ------------------------------------------------------------------ thread of the hub (10 starts, right-hand)
-def star(r_root, r_tip, grow=0.0, fr_root=FR_ROOT, fr_tip=FR_TIP):
+SKIP, PH0 = eval(os.environ.get("SKIP", "((), 0.0)"))                # option: ring teeth to leave out, phase of the thread (not used)
+def star(r_root, r_tip, grow=0.0, fr_root=FR_ROOT, fr_tip=FR_TIP, skip=()):
     """cross-section with NT teeth; grow = offset outwards (for the ring's opening)"""
     pts = []
     p = 2 * math.pi / NT
     for i in range(NT):
-        a = i * p
-        for f, r in ((-fr_root / 2, r_root), (-fr_tip / 2, r_tip), (fr_tip / 2, r_tip), (fr_root / 2, r_root)):
+        a = i * p + math.radians(PH0)
+        prof = [(-fr_root / 2, r_root), (-fr_tip / 2, r_tip), (fr_tip / 2, r_tip), (fr_root / 2, r_root)]
+        if i in skip: prof = prof[:3] + [(q, r_tip) for q in (0.32, 0.42, 0.5, 0.58)]        # no ring tooth after this groove
+        if (i - 1) % NT in skip: prof = [(-0.32, r_tip)] + prof[1:]
+        for f, r in prof:
             ang = a + f * p + (math.copysign(SIDE, f) / r if grow else 0.0)
             pts.append(((r + grow) * math.cos(ang), (r + grow) * math.sin(ang)))
     f = make_face(Polyline(*pts, close=True))
     rad = lambda v: math.hypot(v.X, v.Y)
     mid = (r_root + r_tip) / 2 + grow
     f = fillet([v for v in f.vertices() if rad(v) < mid], _v[5])      # round roots: the thread's root is the hub's weak spot
-    return fillet([v for v in f.vertices() if abs(rad(v) - r_tip - grow) < 1e-3], _v[6])
+    cor = [v for v in f.vertices() if abs(rad(v) - r_tip - grow) < 1e-3]
+    if skip:                                      # only true corners, not the points along the plain bore
+        P_ = [(v.X, v.Y) for v in cor]; flank = [(q.X, q.Y) for e in f.edges() for q in (e.position_at(0), e.position_at(1)) if abs(rad(e.position_at(0)) - rad(e.position_at(1))) > .05]
+        cor = [v for v in cor if any(math.hypot(v.X - a_, v.Y - b_) < 1e-3 for a_, b_ in flank)]
+    return fillet(cor, _v[6])
 
 
 def twisted(face, z0, z1, phase_z=0.0):
@@ -103,24 +116,29 @@ def twisted(face, z0, z1, phase_z=0.0):
 STEEL, ESD, FRAME, LEVER, BLOCK, LATCH = "#aeb6c0", "#2b2f36", "#d9822b", "#e8b64c", "#c4622d", "#c8322f"
 
 # ------------------------------------------------------------------ front bar, back bar
-SCR3 = [(-52.3, -8.3), (-52.3, 8.3), (-27.7, -8.3), (-27.7, 8.3), (-9.5, 2.1)]       # M3 x 8 button heads, jaw block to front bar (tapped)
+XS1, XS2 = -52.4, -27.6
+SCR3 = [(XS1, -8.3), (XS1, 8.3), (XS2, -8.3), (XS2, 8.3), (-6.5, 2.6)]       # tapped M3: four for the jaw block, the fifth carries the latch slide
 STUD = [(80.0, -4.2), (80.0, 7.0)]                                                 # pads' studs in the front bar
-front = box(BAR_X0, XTIP, YB0, YB1, ZF0, ZF1)
-front = fillet(front.edges().filter_by(Axis.Z), 2.0)
+def tapered(x1, z0, sgn):
+    """bar from BAR_X0 to x1: flat inner face at z0, outer face with the taper (sgn +1: outwards is +z)"""
+    f = make_face(Polyline((BAR_X0, z0), (BAR_X0, z0 + sgn * BAR_T), (TAPX, z0 + sgn * BAR_T), (x1, z0 + sgn * bar_t(x1)), (x1, z0), close=True))
+    return Pos(0, YB1, 0) * extrude(Plane.XZ * f, YB1 - YB0)
+front = tapered(XTIP, ZF0, +1)
+front = fillet([e for e in front.edges().filter_by(Axis.Z)], 2.0)
 for x, y in SCR3:
     front -= cylz(x, y, ZF0 - 1, ZF1 + 1, 2.9)
 for y in YH:
-    front -= cylz(XR, y, ZF0 - 1, ZF1 + 1, 4.8) + conez(XR, y, ZF1 - 2.15, ZF1 + 0.001, 4.5, 8.8)
+    front -= cylz(XR, y, ZF0 - 1, ZF1 + 1, 4.8) + conez(XR, y, ZHD - 2.15, ZHD, 4.5, 8.8) + cylz(XR, y, ZHD - 0.001, ZF1 + 1, 9.0)
 U2_NOTCH = (-5.0, 43.5, -2.4)                # over the card's tall parts: regulator U2, power monitor U3, J2's solder tails; also clear in the deep position
 front -= box(U2_NOTCH[0], U2_NOTCH[1], YB0 - 1, U2_NOTCH[2], ZF0 - 1, ZF1 + 1)
-front = fillet([e for e in front.edges().filter_by(Axis.Z) if abs(e.center().Y - U2_NOTCH[2]) < 1e-3 and -6 < e.center().X < 45], 2.0)
+front = fillet([e for e in front.edges().filter_by(Axis.Z) if abs(e.center().Y - U2_NOTCH[2]) < 1e-3 and -6 < e.center().X < 45], 4.0)
 front -= cylz(*HUB, ZF0 - 1, ZF1 + 1, 8.0)                 # access to the pivot screw
 for x, y in STUD:
-    front -= cylz(x, y, ZF0 - 1, ZF1 + 1, 4.0) + conez(x, y, ZF1 - 0.8, ZF1 + 0.001, 4.0, 5.6)
-add("Front bar", front, STEEL, "front", "metal", "3/16 x 1 in 1018 cold-finished steel, 201.5 mm; one notch over U2, U3 and J2's tails, 5 tapped M3, 2 countersunk M4, 2 plain 4 mm holes", "1018")
+    zt = ZF0 + bar_t(x); front -= cylz(x, y, ZF0 - 1, ZF1 + 1, 4.0) + conez(x, y, zt - 0.8, zt + 0.1, 4.0, 5.8)
+add("Front bar", front, STEEL, "front", "metal", "5/16 x 1 in steel, 201.5 mm, outer face tapered from 7.94 mm at the hub to 3.4 mm at the tip; one notch over U2, U3 and J2's tails, 5 tapped M3, 2 countersunk M4, 2 plain 4 mm holes", "1018")
 
 BODY_SCR = [(-93.0, -4.0), (-93.0, 8.5)]                                            # M4 x 12 flat head from behind
-back = box(BAR_X0, 86.5, YB0, YB1, ZB0, ZB1)
+back = tapered(86.5, ZB1, -1)
 back = fillet(back.edges().filter_by(Axis.Z), 2.0)
 back -= cylz(*HUB, ZB0 - 1, ZB1 + 1, 3.8) + conez(*HUB, ZB0 - 0.001, ZB0 + 2.2, 7.9, 3.8)
 for x, y in BODY_SCR:
@@ -128,8 +146,8 @@ for x, y in BODY_SCR:
 for y in YH:
     back -= cylz(XR, y, ZB0 - 1, ZB1 + 1, 3.9)
 for x in (-33.0, -15.0):
-    back -= cyly(x, (ZB0 + ZB1) / 2, YB1 - 6.5, YB1 + 1, 2.9)
-add("Back bar", back, STEEL, "back", "metal", "same bar, 199.5 mm; 1 + 2 countersunk holes, 2 tapped M4 (hinge), 2 tapped M3 in the edge (foot rail)", "1018")
+    back -= cyly(x, ZEDGE, YB1 - 6.5, YB1 + 1, 2.9)
+add("Back bar", back, STEEL, "back", "metal", "same bar and same taper, 199.5 mm; 1 + 2 countersunk holes, 2 tapped M4 (hinge), 2 tapped M3 in the edge (foot rail)", "1018")
 
 # ------------------------------------------------------------------ body: rear block, fixed grip, finger loop
 GF, G0 = 20.0, (-95.0, 12.0)                 # fixed grip: slope and start
@@ -174,12 +192,21 @@ for x, y in BODY_SCR:                         # CNC Kitchen M4 x 8.1 inserts
 add("Body with fixed grip", body, FRAME, "back", "print", "PETG, flat on the bed, no supports", "PETG")
 
 # ------------------------------------------------------------------ lever with hub, moving grip and thumb loop (drawn in the seated pose)
+CONE_H = float(os.environ.get("CONEH", 0.6)) + 1e-3
+FOOT_R = float(os.environ.get("FOOT", 0.8))
+def foot_of_hub():
+    """rounded foot under the thread: fillet from the plate to the thread's outer radius, then a cone into its valleys (follows the ring's bevelled mouth)"""
+    r0, f, z = R_TIP, FOOT_R, ZLEV; k = f * (1 - math.sqrt(.5))
+    e = [Line((5.0, z - 0.6), (r0 + f, z - 0.6)), Line((r0 + f, z - 0.6), (r0 + f, z)), ThreePointArc((r0 + f, z), (r0 + k, z + k), (r0, z + f)), Line((r0, z + f), (R_ROOT - 0.3, z + f + CONE_H)), Line((R_ROOT - 0.3, z + f + CONE_H), (5.0, z + f + CONE_H)), Line((5.0, z + f + CONE_H), (5.0, z - 0.6))]
+    return revolve(Plane.XZ * make_face(Curve() + e), Axis.Z)
 def LP(u, v): return lev(u, v, BETA_S)
+HUBSOL = None
 lever = cylz(0, 0, ZH0, ZLEV, 2 * 12.7)
 hub = twisted(star(R_ROOT, R_TIP), ZLEV - 0.1, ZH1)
-hub &= cylz(0, 0, ZLEV - 0.1, ZH1 - 0.7, 2 * R_TIP + 1) + conez(0, 0, ZH1 - 0.7, ZH1, 2 * R_TIP + 0.2, 2 * R_TIP - 2.2)      # bevel: a lead-in, and no thin edges at the thread's end
-lever = Pos(HUB[0], HUB[1], 0) * (lever + hub + Pos(0, 0, ZLEV + 0.45) * Cone(R_TIP + 1.4, R_ROOT + 0.05, 0.9))   # small cone: no sharp corner under the thread
+hub &= cylz(0, 0, ZLEV - 0.1, ZH1 - 0.5, 2 * R_TIP + 1) + conez(0, 0, ZH1 - 0.5, ZH1, 2 * R_TIP + 0.1, 2 * R_TIP - 1.2)      # bevel: a lead-in, and no thin edges at the thread's end
+HUBSOL = Pos(HUB[0], HUB[1], 0) * (hub + foot_of_hub()); lever = Pos(HUB[0], HUB[1], 0) * lever   # small cone: no sharp corner under the thread
 lever += prism([LP(0, -12.65), LP(60, -8.5), LP(82, -HG), LP(90, -HG), LP(90, HG), LP(82, HG), LP(60, 10), LP(0, 12.65)], ZH0, ZLEV)
+lever += HUBSOL
 lever += prism([LP(70, -HG), LP(182, -HG), LP(182, HG), LP(70, HG)], ZH0, ZGR, 4.0)
 lever += prism([LP(100, 0), LP(100, 34.5), LP(156, 34.5), LP(156, 0)], ZH0, ZGR, 6.0) - prism([LP(106, HG), LP(106, 28.5), LP(150, 28.5), LP(150, HG)], ZH0 - 1, ZGR + 1, 7.0)
 # gusset: from the thin neck up into the grip's root
@@ -198,36 +225,39 @@ lever = lever + _op * _st - _op * (Pos(0, 0, ZH0 - 1) * extrude(_cut, ZLEV + 0.0
 add("Lever with twist hub", lever, LEVER, "lever", "print", "PETG, flat on the bed, no supports; hub thread 10 starts, lead %.1f mm" % LEAD, "PETG")
 
 # ------------------------------------------------------------------ jaw block: threaded ring, latch channel (under the front bar)
-YS0, YS1 = 12.3, 14.1                         # latch strip
-blk = box(-56.5, -21, -12.9, 12.15, ZRH, ZF0)
-blk += box(-56.5, -38, 12.0, 15.8, ZRH, 4.1) + box(-56.5, -38, 14.4, 15.8, ZRH, 6.8) + box(-38.1, -21, 12.0, 14.2, ZRH, 4.1)     # ledge and lip for the strip
-blk += box(-21.1, 9.0, -1.2, 5.2, ZRING + 0.4, ZF0)          # wall beside the slide, carries the front screw
-blk += box(-21.1, 5.2, 5.1, 13.6, ZRING + 0.4, 4.4)          # floor under the slide
+YS0, YS1 = 12.8, 14.1                         # latch strip
+blk = box(-59.0, -21, -13.6, 12.65, ZRH, ZF0)
+blk += box(-59.0, -38, 12.4, 15.8, ZRH, 4.1) + box(-59.0, -38, 14.4, 15.8, ZRH, 6.8) + box(-38.1, -21, 12.0, 14.2, ZRH, 4.1)     # ledge and lip for the strip
 blk += box(-21.1, -18.5, 5.1, 11.6, ZRING, ZF0)              # spring seat
+MOUTH = float(os.environ.get('MOUTH', 1.0))
 GAPC = SIDE + CLR * (FR_ROOT - FR_TIP) / 2 * 2 * math.pi * RTM / NT / (R_TIP - R_ROOT)      # play along the circle, each side
 PLAY = -math.degrees((GAPC - 0.02) / RTM)                       # the working flanks touch in the drawn pose
-ring_gap = twisted(star(R_ROOT, R_TIP, CLR), ZRING - 1, ZF0 + 1)
+ring_gap = twisted(star(R_ROOT, R_TIP, CLR, skip=SKIP), ZRING - 2, ZF0 + 1)
 # phase: in the seated pose the lever is turned by BETA_S; hub and ring are both drawn unturned there
-blk -= Pos(HUB[0], HUB[1], 0) * (Rot(0, 0, PLAY) * ring_gap + conez(0, 0, ZRH - 0.01, ZRH + 0.4, 2 * (R_TIP + CLR) + 0.5, 2 * (R_TIP + CLR) - 0.3))       # bevelled mouth
-blk -= box(-10.0, 0.4, 7.1, 11.3, ZRING, 4.5)                 # slot for the slide's stop tooth: guides the slide sideways
-SPR_Y, SPR_Z = 9.2, 6.45
+blk -= Pos(HUB[0], HUB[1], 0) * (Rot(0, 0, PLAY) * ring_gap + conez(0, 0, ZRH - 0.01, ZRH + MOUTH, 2 * (R_TIP + CLR) + 0.5, 2 * (R_ROOT + CLR) - 0.2))       # bevelled mouth: the teeth would end in thin loaded wedges there
+SPR_Y, SPR_Z = 9.2, 5.75
 blk += cylx(SPR_Y, SPR_Z, -18.6, -7.0, 1.7)                    # pin inside the latch spring
-for x, y in SCR3:
+for x, y in SCR3[:4]:
     blk -= cylz(x, y, ZRING - 1, ZF0 + 1, 3.4) + cylz(x, y, ZRH - 1, ZSCR, 6.1)
 add("Jaw block", blk, BLOCK, "front", "print", "PETG; threaded ring for the hub, channel for the latch", "PETG")
 
 # ------------------------------------------------------------------ latch: slide, strip and finger tab in one piece
-sl = box(-5.0, CARD_X0 - 0.1, 5.5, 13.7, 4.7, ZF0 - 0.3)
-sl += box(10.4, 12.61, 5.5, 11.6, 2.9, 4.71) + box(12.6, 14.2, 5.5, 11.6, 2.9, 4.54)                    # tongue under the near edge of the card
-sl += box(-4.6, -0.6, 7.4, 11.0, -4.2, 4.8)                   # tooth: meets the board's edge (working position)
-sl += box(-80.5, -4.9, YS0, YS1, 4.4, ZF0 - 0.35) + box(-5.0, -1.0, 13.0, YS1, 4.7, ZF0 - 0.35)            # strip
-sl += prism([(-80.5, 12.9), (-80.5, 30), (-73, 30), (-73, 17.5), (-67.5, 14.1), (-67.5, 12.9)], 4.4, ZF0 - 0.35, 0)     # finger tab
-sl -= cylx(SPR_Y, SPR_Z, -6.0, 3.4, 3.7)                      # the spring runs into the slide
+SLZ, SLX = 3.4, -12.0                         # slide: underside, rear end
+LSX, LSY = SCR3[4]                             # it hangs on a button-head screw and washer in the steel bar, through this slot: no plastic floor under it
+sl = box(SLX, CARD_X0 - 0.1, -1.2, 13.7, SLZ, ZF0 - 0.3)
+sl = fillet([e for e in sl.edges().filter_by(Axis.Z) if e.center().X < 0 and e.center().Y < 0], 1.5)
+sl += box(6.0, CARD_X0 - 0.09, -0.8, 12.8, 2.4, SLZ + 0.1) + box(CARD_X0 - 0.1, 14.2, -0.8, 12.8, 2.4, 4.54)            # tongue under the near edge of the card
+sl -= cyly(12.36, 4.78, -2.0, 14.0, 1.2)                      # rounded inside corner
+sl -= box(LSX - 1.0, LSX + 5.4, LSY - 1.7, LSY + 1.7, 0, 10) + cylz(LSX - 1.0, LSY, 0, 10, 3.4) + cylz(LSX + 5.4, LSY, 0, 10, 3.4)
+sl += box(-4.6, -0.6, 7.4, 11.0, -4.2, SLZ + 0.1)                   # tooth: meets the board's edge (working position)
+sl += box(-80.5, -4.9, YS0, YS1, 4.4, ZF0 - 0.35) + box(SLX, -1.0, 13.0, YS1, 4.4, ZF0 - 0.35)            # strip
+sl += prism([(-80.5, 12.8), (-80.5, 30), (-73, 30), (-73, 17.5), (-67.5, 14.1), (-67.5, 12.8)], 4.4, ZF0 - 0.35, 0)     # finger tab
+sl -= cylx(SPR_Y, SPR_Z, SLX - 1, 3.4, 3.7)                      # the spring runs into the slide
 add("Latch slide with finger tab", sl, LATCH, "latch", "print", "PETG, one piece: replaces A/B's slide, rod and knob", "PETG")
 
 # ------------------------------------------------------------------ pads with the far hook (ESD plastic)
 WALL_Y0 = 14.8
-KAPPA, XK = 0.0125, 72.0                                # pads' taper, rad: far pad lower, so the card stays parallel while the bars flex
+KAPPA, XK = 0.006, 72.0                                # pads' taper, rad: far pad lower, so the card stays parallel while the bars flex
 def pad(x0, x1, y0, y1, extra=0.0):
     zz = lambda x: S + T + extra - KAPPA * (x - XK)
     f = make_face(Polyline((x0, zz(x0)), (x1, zz(x1)), (x1, ZF0), (x0, ZF0), close=True))
@@ -243,7 +273,7 @@ pads += box(75.5, 85.0, 4.4, 11.0, ZF0 - 1.2, ZF0)            # stiffens the hoo
 # rail along the card's lower edge: the open jaw would let the card drop out downwards (0.2 mm off the card, 0.35 mm over the RHIC connectors)
 pads += box(30.0, CARD_X1, -13.6, -13.1, 5.2, ZF0) + box(44.0, CARD_X1, -13.6, YB0 + 0.5, ZF0 - 0.9, ZF0)
 for x, y in STUD:
-    pads += cylz(x, y, ZF0 - 0.5, ZF1 - 0.3, 3.8)
+    pads += cylz(x, y, ZF0 - 0.5, ZF0 + bar_t(x) - 0.4, 3.8)
 add("Push pads with far hook", pads, ESD, "front", "print", "ESD-PETG, glued under the front bar, two studs through it", "ESD-PETG")
 
 # ------------------------------------------------------------------ anvil pads (ESD plastic, on the back bar)
@@ -267,27 +297,29 @@ add("Pivot standoff 6-32 x 3/8", so, "#c3c9d0", "back", "have", "1/4 in OD alumi
 z0 = ZSEAT
 add("Washers under the standoff (2)", cylz(*HUB, ZB1, ZSEAT - 9.525, 9.4) - cylz(*HUB, ZB1 - 1, ZSEAT, 3.8), "#8d98a5", "back", "buy", "AN960-6: 3/8 in OD x 0.032 in", "steel")
 add("Pivot top screw 6-32 x 3/16 and washer", cylz(*HUB, z0, z0 + WSH, 9.4) + cylz(*HUB, z0 + WSH, z0 + WSH + 1.85, 6.65) - cylz(*HUB, z0 + WSH + 0.75, z0 + 4, 2.2) + cylz(*HUB, z0 + WSH - 4.76, z0 + WSH + 0.1, 3.4), HW, "back", "have", "button head, McMaster 92949A143 (on hand)", "18-8")
-add("Pivot flat-head screw 6-32 x 3/8", conez(*HUB, ZB0 + 0.1, ZB0 + 2.15, 7.0, 3.5) + cylz(*HUB, ZB0 + 0.1, ZB0 + 9.6, 3.4) - cylz(*HUB, ZB0, ZB0 + 1.4, 2.2), HW, "back", "buy", "82 deg flat head, from behind", "18-8")
+add("Pivot flat-head screw 6-32 x 1/2", conez(*HUB, ZB0 + 0.1, ZB0 + 2.15, 7.0, 3.5) + cylz(*HUB, ZB0 + 0.1, ZB0 + 12.8, 3.4) - cylz(*HUB, ZB0, ZB0 + 1.4, 2.2), HW, "back", "buy", "82 deg flat head, from behind", "18-8")
 def csk4(x, y, L):   # head up, hanging down
-    return conez(x, y, ZF1 - 2.2, ZF1 - 0.05, 4.0, 8.0) + cylz(x, y, ZF1 - 0.05 - L, ZF1 - 2.1, 3.95) - cylz(x, y, ZF1 - 1.6, ZF1 + 1, 2.9)
+    return conez(x, y, ZHD - 2.2, ZHD - 0.05, 4.0, 8.0) + cylz(x, y, ZHD - 0.05 - L, ZHD - 2.1, 3.95) - cylz(x, y, ZHD - 1.6, ZHD + 1, 2.9)
 hs = csk4(XR, YH[0], 25) + csk4(XR, YH[1], 25)
 add("Hinge screws M4 x 25 flat head", hs, HW, "back", "buy", "ISO 10642, through the front bar and the springs into the back bar", "A2")
 bs = None
 for x, y in BODY_SCR:
-    b = conez(x, y, ZB0 + 0.05, ZB0 + 2.2, 8.0, 4.0) + cylz(x, y, ZB0 + 0.05, ZB0 + 12.05, 3.95) - cylz(x, y, ZB0 - 1, ZB0 + 1.6, 2.5); bs = b if bs is None else bs + b
-add("Body screws M4 x 12 flat head", bs, HW, "back", "buy", "ISO 10642, from behind", "A2")
+    b = conez(x, y, ZB0 + 0.05, ZB0 + 2.2, 8.0, 4.0) + cylz(x, y, ZB0 + 0.05, ZB0 + 16.05, 3.95) - cylz(x, y, ZB0 - 1, ZB0 + 1.6, 2.5); bs = b if bs is None else bs + b
+add("Body screws M4 x 16 flat head", bs, HW, "back", "buy", "ISO 10642, from behind", "A2")
 ins = None
 for x, y in BODY_SCR:
     b = cylz(x, y, ZB1 + 0.4, ZB1 + 8.5, 6.2) - cylz(x, y, ZB1, ZB1 + 9, 4.0); ins = b if ins is None else ins + b
 add("Threaded inserts M4 x 8.1", ins, GOLD, "back", "buy", "CNC Kitchen, heat-set into the body", "brass")
 b3 = None
-for x, y in SCR3:
+for x, y in SCR3[:4]:
     zz = ZSCR
     b = cylz(x, y, zz - 1.65, zz, 5.7) + cylz(x, y, zz - 0.1, zz + 8, 2.9) - cylz(x, y, zz - 2, zz - 0.7, 2.0); b3 = b if b3 is None else b3 + b
 add("Jaw block screws M3 x 8 button head", b3, HW, "front", "buy", "ISO 7380-1, from below into tapped holes in the front bar", "A2")
+zz = SLZ - 0.7
+add("Latch screw M3 x 10 button head and washer", cylz(LSX, LSY, zz, zz + 0.5, 7.0) + cylz(LSX, LSY, zz - 1.65, zz, 5.7) + cylz(LSX, LSY, zz - 0.1, zz + 10, 2.9) - cylz(LSX, LSY, zz - 2, zz - 0.7, 2.0), HW, "front", "buy", "ISO 7380-1 and DIN 125 washer: the latch slide hangs on it; thread locker, 0.2 mm loose", "A2")
 f3 = None
 for x in (-33.0, -15.0):
-    zc = (ZB0 + ZB1) / 2
+    zc = ZEDGE
     b = cyly(x, zc, 16.39, 18.04, 5.7) + cyly(x, zc, 8.4, 16.5, 2.9) + (cyly(x, zc, 14.3, 14.8, 7.0) - cyly(x, zc, 14.2, 14.9, 3.2)) - cyly(x, zc, 17.0, 19, 2.0); f3 = b if f3 is None else f3 + b
 add("Foot rail screws M3 x 8 and washers", f3, HW, "back", "buy", "as version B", "A2")
 

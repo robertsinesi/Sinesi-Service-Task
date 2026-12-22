@@ -9,14 +9,16 @@ USE = len(sys.argv) > 2 and sys.argv[2] == "use"      # 'use': a normal full squ
 F_D = A["FULL"] if USE else A["high1"]                               # design load: full squeeze on a card that sits 1 mm high
 import analysis_c as S
 FH = S.hand(F_D, 0.15)[2]
-NAMES = dict(hub="Lever with twist hub", lever="Lever with twist hub", jaw="Jaw block", hook="Push pads with far hook", latch="Latch slide with finger tab", body="Body with fixed grip", backbar="Back bar")
-H = dict(hub=1.5, lever=3.0, jaw=1.5, hook=0.8, latch=1.0, body=3.2, backbar=2.4)[CASE]
-E, NU = (2100.0, 0.38) if CASE != "backbar" else (205e3, 0.29)
+MU = float(os.environ.get("MU", 0.35)); TAG = ("_use" if USE else "") + ("_greased" if MU < .3 else "")
+NAMES = dict(foot="Foot rail", guide="Jaw block", hub="Lever with twist hub", lever="Lever with twist hub", jaw="Jaw block", hook="Push pads with far hook", latch="Latch slide with finger tab", body="Body with fixed grip", backbar="Back bar", frontbar="Front bar")
+H = dict(foot=1.0, guide=1.2, hub=1.5, lever=3.0, jaw=1.5, hook=0.8, latch=1.0, body=3.2, backbar=2.4, frontbar=2.4)[CASE]
+E, NU = (2100.0, 0.38) if CASE not in ("frontbar", "backbar", "foot") else (205e3, 0.29)
 sol = T.PARTS[NAMES[CASE]]["s"]
 if CASE == "hub":                              # the hub alone, cut out of the lever, with a finer mesh
     sol = (sol & T.cylz(*T.HUB, -1.5, 10, 26.0)).solids()[0]
 if CASE == "jaw":                              # the threaded ring and its four screws; the guide in front carries only the latch
     sol = max((sol & T.box(-60, -20.0, -20, 20, 0, 10)).solids(), key=lambda q: q.volume)
+if CASE == "guide": sol = max((sol & T.box(-26, 20.0, -20, 20, 0, 10)).solids(), key=lambda q: q.volume)      # the latch's channel in front of the ring
 STEP = f"/tmp/c_{CASE}.step"; export_step(sol, STEP)
 import gmsh, skfem, pypardiso
 from skfem.models.elasticity import linear_elasticity, lame_parameters
@@ -24,23 +26,27 @@ from skfem.helpers import sym_grad, trace, eye
 from scipy.spatial import cKDTree
 hx, hy = T.HUB
 LOADS, FIXES = [], []
+def carries(c):                                   # hub teeth whose working flank meets a ring tooth
+    q = np.degrees(np.arctan2(c[1] - hy, c[0] - hx)) - T.PH0 - 360 * c[2] / T.LEAD
+    r = np.hypot(c[0] - hx, c[1] - hy); mouth = T.ZRH + T.MOUTH * (T.R_TIP + T.CLR + .25 - r) / (T.R_TIP - T.R_ROOT + .35)      # the ring's bevelled mouth touches nothing
+    return ~np.isin(np.round(q / (360 / T.NT)).astype(int) % T.NT, T.SKIP) & (c[2] > mouth)
 def near(v, a, t=0.05): return np.abs(v - a) < t
 if CASE == "lever":
     R = lambda c: np.hypot(c[0] - hx, c[1] - hy)
     a = math.radians(T.BETA_S); d = np.array([-math.cos(a), math.sin(a), 0]); n = np.array([math.sin(a), math.cos(a), 0])
     U = lambda c: (c[0] - hx) * d[0] + (c[1] - hy) * d[1]; V = lambda c: (c[0] - hx) * n[0] + (c[1] - hy) * n[1]
-    us = 168.0; Tq = S.hand(F_D, 0.35)[1]; SQ = Tq / S.UH if USE else 150.0; C = (SQ * S.UH - Tq) / us + 1e-6
+    us = 168.0; Tq = S.hand(F_D, MU)[1]; SQ = 150.0; C = (SQ * S.UH - Tq) / us + 1e-6
     LOADS.append((lambda c, m: near(V(c), T.HG) & (n @ m > .9) & (np.abs(U(c) - S.UH) < 12), -SQ * n, "thumb"))
     LOADS.append((lambda c, m: near(V(c), -T.HG) & (n @ m < -.9) & (np.abs(U(c) - us) < 5), C * n, "stop post"))
-    LOADS.append((lambda c, m: (R(c) > T.R_ROOT - .05) & (R(c) < T.R_TIP + .1) & (c[2] > T.ZRH) & (c[2] < T.ZH1 - .6) & (m[2] < -.12), ("p", 2, FH, Tq), "jaw block's thread, normal pressure"))
+    LOADS.append((lambda c, m: (R(c) > T.R_ROOT - .05) & (R(c) < T.R_TIP + .1) & (c[2] > T.ZRH) & (c[2] < T.ZH1 - .45) & (m[2] < -.12) & carries(c), ("p", 2, FH, Tq), "jaw block's thread, normal pressure"))
     FIXES += [(lambda c, m: near(R(c), 3.3, .12) & (c[2] < 5.2), "bore on the standoff"), (lambda c, m: near(c[2], T.ZSEAT - .08) & (R(c) < 4.8), "washer")]
 elif CASE == "hub":
     R = lambda c: np.hypot(c[0] - hx, c[1] - hy)
-    LOADS.append((lambda c, m: (R(c) > T.R_ROOT - .05) & (R(c) < T.R_TIP + .1) & (c[2] > T.ZRH) & (c[2] < T.ZH1 - .6) & (m[2] < -.12), ("p", 2, FH, S.hand(F_D, 0.35)[1]), "jaw block's thread, normal pressure"))
+    LOADS.append((lambda c, m: (R(c) > T.R_ROOT - .05) & (R(c) < T.R_TIP + .1) & (c[2] > T.ZRH) & (c[2] < T.ZH1 - .45) & (m[2] < -.12) & carries(c), ("p", 2, FH, S.hand(F_D, MU)[1]), "jaw block's thread, normal pressure"))
     FIXES += [(lambda c, m: near(c[2], T.ZSEAT - .08) & (R(c) < 4.8), "washer"), (lambda c, m: near(c[2], -1.5) & (m[2] < -.9), "cut from the lever")]
 elif CASE == "jaw":
     R = lambda c: np.hypot(c[0] - hx, c[1] - hy)
-    LOADS.append((lambda c, m: (R(c) > T.R_ROOT + .2) & (R(c) < T.R_TIP + .5) & (c[2] < 6.9) & (c[2] > T.ZRH + .6) & (m[2] > .12), ("p", 2, -FH, S.hand(F_D, 0.35)[1]), "hub's thread, normal pressure"))
+    LOADS.append((lambda c, m: (R(c) > T.R_ROOT + .2) & (R(c) < T.R_TIP + .5) & (c[2] < T.ZH1 - .45) & (c[2] > T.ZRH + .6) & (m[2] > .12), ("p", 2, -FH, S.hand(F_D, MU)[1]), "hub's thread, normal pressure"))
     FIXES.append((lambda c, m: near(c[2], T.ZSCR) & (np.min([np.hypot(c[0] - x, c[1] - y) for x, y in T.SCR3], axis=0) < 3.1), "screw heads"))
 elif CASE == "hook":
     Fh = 40 * (64 - 13.4) / (84.6 - 13.4)
@@ -48,11 +54,14 @@ elif CASE == "hook":
     FIXES.append((lambda c, m: near(c[2], T.ZF0) & (m[2] > .9), "glued to the front bar"))
 elif CASE == "latch":
     LOADS.append((lambda c, m: near(c[2], 4.54) & (m[2] > .9) & (c[0] > 12.65), (0, 0, -40 * (84.6 - 64) / (84.6 - 13.4)), "card's near end"))
-    FIXES += [(lambda c, m: near(c[2], 4.7) & (m[2] < -.9) & (c[0] > 3.5) & (c[0] < 5.2), "floor's edge"), (lambda c, m: near(c[2], T.ZF0 - .3) & (m[2] > .9) & (c[0] < -3) & (c[0] > -5.1), "under the bar")]
+    FIXES += [(lambda c, m: near(c[2], T.SLZ) & (m[2] < -.9) & (np.hypot(c[0] - T.LSX, c[1] - T.LSY) < 3.5) & (c[0] > T.LSX), "washer under the screw's head"), (lambda c, m: near(c[2], T.ZF0 - .3) & (m[2] > .9) & (c[0] < T.SLX + 1.5) & (c[0] > T.SLX - .1), "under the bar")]
+elif CASE == "foot":
+    LOADS.append((lambda c, m: (m[2] < -.9) & (c[2] > 1.0) & (c[2] < 3.0) & (c[0] > 46.6) & (c[0] < 83.0) & (c[1] > 4.0), (0, 0, 40.0), "the board pushes on the shoe, 40 N pull-off"))
+    FIXES.append((lambda c, m: (np.abs(m[1]) > .9) & (np.min([np.hypot(c[0] - x, c[2] - T.ZEDGE) for x in (-33.0, -15.0)], axis=0) < 3.4), "clamped by its two screws"))
 elif CASE == "body":
     a = math.radians(T.GF); d = np.array([-math.cos(a), math.sin(a), 0]); n = np.array([math.sin(a), math.cos(a), 0])
     Sg = lambda c: (c[0] - T.G0[0]) * d[0] + (c[1] - T.G0[1]) * d[1]; V = lambda c: (c[0] - T.G0[0]) * n[0] + (c[1] - T.G0[1]) * n[1]
-    C = (150 * S.UH - S.hand(F_D, .35)[1]) / 168.0
+    C = (150 * S.UH - S.hand(F_D, MU)[1]) / 168.0
     LOADS.append((lambda c, m: near(V(c), -T.HG) & (n @ m < -.9) & (np.abs(Sg(c) - 60) < 18), 150 * n, "fingers, 150 N squeeze"))
     b = math.radians(T.BETA_C); nl = np.array([math.sin(b), math.cos(b), 0])
     LOADS.append((lambda c, m: (Sg(c) > 93) & (nl @ m > .98) & (V(c) > 12), -C * nl, "lever on the stop post"))
@@ -61,6 +70,10 @@ elif CASE == "backbar":
     LOADS.append((lambda c, m: near(c[2], T.ZB1) & (m[2] > .9) & (np.abs(c[0] - 64.65) < 21.6), (0, 0, -F_D), "board on the anvil"))
     FIXES += [(lambda c, m: near(c[2], T.ZB1) & (m[2] > .9) & (np.hypot(c[0] - hx, c[1] - hy) < 3.2), None), (lambda c, m: near(c[2], T.ZB1) & (m[2] > .9) & (np.min([np.hypot(c[0] - T.XR, c[1] - y) for y in T.YH], axis=0) < 5), "hinge")]
     FIXES[0] = (lambda c, m: (np.hypot(c[0] - hx, c[1] - hy) < 4.0) & (c[2] < T.ZB0 + 2.25) & (np.abs(m[2]) > .2) & (c[2] > T.ZB0 + .05), "flat-head screw's cone")
+elif CASE == "frontbar":
+    for (x0, x1, y0, y1, _), w in ((( *T.PAD_A, 0), S.fA), ((*T.PAD_B, 0), S.fB)):
+        LOADS.append((lambda c, m, x0=x0, x1=x1, y0=y0, y1=y1: near(c[2], T.ZF0) & (m[2] < -.9) & (c[0] > x0) & (c[0] < x1) & (c[1] > y0) & (c[1] < y1), (0, 0, F_D * w), "card's push on a pad"))
+    FIXES += [(lambda c, m: (np.min([np.hypot(c[0] - x, c[1] - y) for x, y in T.SCR3[:4]], axis=0) < 1.6) & (np.abs(m[2]) < .3), "threads of the block's screws"), (lambda c, m: (np.min([np.hypot(c[0] - T.XR, c[1] - y) for y in T.YH], axis=0) < 4.6) & (np.abs(m[2]) > .3) & (np.abs(m[2]) < .95), "hinge screws' cones")]
 def run(h, balls=()):
     gmsh.initialize(); gmsh.option.setNumber("General.Terminal", 0); gmsh.model.occ.importShapes(STEP); gmsh.model.occ.synchronize()
     gmsh.option.setNumber("Mesh.MeshSizeMax", h); gmsh.option.setNumber("Mesh.MeshSizeMin", .45); gmsh.option.setNumber("Mesh.MeshSizeFromCurvature", 9 if CASE not in ("jaw", "lever") else 7)
@@ -99,7 +112,7 @@ def run(h, balls=()):
     ar = .5 * np.linalg.norm(nr, axis=0); nr = nr / np.linalg.norm(nr, axis=0); ins = m.p[:, m.t[:, m.f2t[0, bf]]].mean(axis=1); nr[:, np.einsum("ij,ij->j", nr, cen - ins) < 0] *= -1
     f = np.zeros(K.shape[0]); uf = []; info = []
     for sel, F, lab in LOADS:
-        s = sel(cen, nr); fi = bf[s]; assert len(fi), lab; uf.append(fi)
+        s = sel(cen, nr); fi = bf[s]; assert len(fi), lab
         fb = skfem.FacetBasis(m, e, facets=fi, intorder=3)
         if F[0] == "p":                           # normal pressure with the given resultant along an axis
             p = F[2] / -(nr[F[1], s] * ar[s]).sum(); assert p > 0, (lab, p)
@@ -114,13 +127,22 @@ def run(h, balls=()):
     D = []
     for sel, lab in FIXES:
         fi = bf[sel(cen, nr)]; assert len(fi), lab; uf.append(fi); D.append(ib.get_dofs(facets=fi).all())
-    A_, b, u, I = skfem.condense(K, f, D=np.unique(np.concatenate(D))); u[I] = pypardiso.spsolve(A_.tocsr(), b)
+    D0 = np.unique(np.concatenate(D)); act = np.array([], int)
+    if CASE == "jaw":                             # the block's top face can press on the steel bar, not pull: contact found by iteration
+        cf_ = bf[near(cen[2], T.ZF0) & (nr[2] > .9)]; cd = np.setdiff1d(ib.get_dofs(facets=cf_).all(["u^3"]), D0); act = cd
+    for it in range(25):
+        A_, b, u, I = skfem.condense(K, f, D=np.union1d(D0, act)); u[I] = pypardiso.spsolve(A_.tocsr(), b)
+        if CASE != "jaw": break
+        r_ = (K @ u - f); new = np.union1d(act[r_[act] < 0], np.setdiff1d(cd[u[cd] > 1e-6], act))
+        if len(np.setxor1d(new, act)) <= 2: break
+        act = new
+    if CASE == "jaw": print(f"contact: {len(act)} of {len(cd)} points press on the bar with {-(K @ u - f)[act].sum():.0f} N, {it + 1} rounds"); global CONTACT; CONTACT = float(-(K @ u - f)[act].sum())
     lam, mu = lame_parameters(E, NU); ep = sym_grad(skfem.Basis(mc, e, intorder=2).interpolate(u)); sg = 2 * mu * ep + lam * eye(trace(ep), 3)
     vq = np.sqrt(.5 * ((sg[0, 0] - sg[1, 1])**2 + (sg[1, 1] - sg[2, 2])**2 + (sg[2, 2] - sg[0, 0])**2) + 3 * (sg[0, 1]**2 + sg[1, 2]**2 + sg[0, 2]**2))
     s1 = skfem.Basis(mc, skfem.ElementTetP1(), intorder=2); M1 = skfem.asm(skfem.BilinearForm(lambda a, b, w: a * b), s1).tocsr()
     pr = lambda q: pypardiso.spsolve(M1, skfem.asm(skfem.LinearForm(lambda b, w: w["s"] * b), s1, s=q))
     vm, sz = pr(vq), pr(np.array(sg[2, 2])); nn = np.unique(np.concatenate([m.facets[:, x].ravel() for x in uf]))
-    aw = cKDTree(m.p[:, nn].T).query(m.p.T)[0] > (1.0 if CASE != "backbar" else 2.0)
+    aw = cKDTree(m.p[:, nn].T).query(m.p.T)[0] > (1.0 if CASE not in ("frontbar", "backbar", "foot") else 2.0)
     dp = np.linalg.norm(np.stack([u[ib.nodal_dofs[k]] for k in range(3)]), axis=0)
     return m, vm, sz, aw, dp, info
 m, vm, sz, aw, dp, info = run(H)
@@ -129,8 +151,8 @@ for i in o:
     p = m.p[:, i]
     if all(np.linalg.norm(p - q) > 7 for q in si): si.append(p)
     if len(si) == 4: break
-m, vm, sz, aw, dp, info = run(H, [(tuple(map(float, p)), 3.5, max(H / 2.5, .4)) for p in si])
+if not os.environ.get("QUICK"): m, vm, sz, aw, dp, info = run(H, [(tuple(map(float, p)), 3.5, max(H / 2.5, .4)) for p in si])
 ia, iz = int(np.argmax(np.where(aw, vm, -1))), int(np.argmax(np.where(aw, sz, -1e9)))
-YS = dict(xy=36.0, z=20.0) if CASE != "backbar" else dict(xy=370.0, z=370.0)
+YS = dict(xy=36.0, z=20.0) if CASE not in ("frontbar", "backbar", "foot") else (dict(xy=370.0, z=370.0) if CASE != "foot" else dict(xy=517.0, z=517.0))
 res = dict(case=CASE, loads=info, peak=float(vm.max()), away=float(vm[ia]), at=[round(float(x), 1) for x in m.p[:, ia]], across=float(sz[iz]), across_at=[round(float(x), 1) for x in m.p[:, iz]], disp=float(dp.max()), f_in=YS["xy"] / float(vm[ia]), f_across=YS["z"] / max(float(sz[iz]), 1e-9), nodes=int(m.p.shape[1]))
-print(json.dumps(res, indent=1)); json.dump(res, open(f"fea_{CASE}{"_use" if USE else ""}.json", "w"), indent=1); np.savez_compressed(f"fea_{CASE}{"_use" if USE else ""}.npz", p=m.p, t=m.t, vm=vm, sz=sz, dp=dp)
+print(json.dumps(res, indent=1)); json.dump(res, open(f"fea_{CASE}{TAG}.json", "w"), indent=1); np.savez_compressed(f"fea_{CASE}{TAG}.npz", p=m.p, t=m.t, vm=vm, sz=sz, dp=dp)

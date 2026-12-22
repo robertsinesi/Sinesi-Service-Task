@@ -21,7 +21,7 @@ BB = {p[0]: (CV[p[4]:p[4]+p[5]].min(0), CV[p[4]:p[4]+p[5]].max(0)) for p in D["p
 def around(slot, reach=45):
     k, _ = SL[slot]; mb, mz = BB[f"motherboard_{k}_s{slot}"], BB[f"{k}_mezz_conn"]; yf, xs, za = mb[1][1], mb[0][0], (mz[0][2] + mz[1][2]) / 2; out = []
     for n, g, c, o, v0, kk, i0, ni in D["parts"]:
-        if g in SKIP or n == "front_bar_top_rear": continue
+        if g in SKIP or n == "front_bar_top_rear" or n.startswith("SRAM_aux"): continue
         lo, hi = BB[n]; a = [yf - hi[1], lo[2] - za, xs - hi[0]]; b = [yf - lo[1], hi[2] - za, xs - lo[0]]
         if a[0] > 90 + 5 or b[0] < -330 or a[1] > 130 or b[1] < -40 or a[2] > reach or b[2] < -reach: continue
         if n in (f"motherboard_{k}_s{slot}", f"{k}_mezz_conn", f"SRAM_aux_{k}_s{slot}"): continue
@@ -29,6 +29,13 @@ def around(slot, reach=45):
         m = man_mesh(q, f)
         if m.status() != mf.Error.NoError or m.volume() <= 0: m = mf.Manifold.hull_points(q.astype(np.float32))
         out.append((n, g, m, a, b))
+    if slot - 1 in SL:                            # the card on the board behind, from KiCad (the crate model draws it as a 9.8 mm block)
+        for cn, cs in T.CARD.items():
+            for so in cs.solids():
+                bb = so.bounding_box(); out.append(("SRAM card behind: " + cn, "card", man_solid(Pos(0, 0, -21.3) * so), [bb.min.X, bb.min.Y, bb.min.Z - 21.3], [bb.max.X, bb.max.Y, bb.max.Z - 21.3]))
+    bx = Pos(125/2+0.0, 0, 0) ; from build123d import Box
+    if slot + 1 in SL or True:
+        so = T.box(0, 125, -45, 40, T.GAP - T.STUB, T.GAP + T.T); out.append(("next board's solder pins (1 mm allowed)", "env", man_solid(so), [0, -45, T.GAP - T.STUB], [125, 40, T.GAP + T.T]))
     return out
 def gaps(poses, env, limit=8.0, parts=None):
     best = {}
