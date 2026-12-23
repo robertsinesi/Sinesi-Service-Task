@@ -9,7 +9,7 @@ This state: 5/16 in bars with one straight taper (7.9 mm at the hub, 3.4 mm at t
 | File or folder | Contents |
 | --- | --- |
 | `tool_C_explainer.mp4` | The whole tool in three minutes, narrated |
-| `tool_C_3D_model.html` | The tool, the SRAM card and the whole crate in 3D with real materials: take apart, inspect, cut open, animations, blueprint view. One file, open in a browser |
+| `tool_C_3D_model.html` | Scroll through the tool: close-ups, all parts laid out, the crate, the drawing; then turn it, take it apart, cut it open, animate it. Bright and dark look. One file, open in a browser |
 | `tool_C_how_it_works.html`, `tool_C_assembly.html` | Simpler 3D pages, step by step |
 | `3D-Models/` | The same models as `.glb` files for Blender, PowerPoint and other programs (the tool carries the animations "Squeeze" and "Take apart"), and `tool_C_studio.blend`, a studio scene for Blender 5.3 or newer |
 | `Presentation/` | Slides (PDF, LaTeX source) |
