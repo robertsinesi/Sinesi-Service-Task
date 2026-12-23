@@ -1,5 +1,5 @@
 """stored light of the crate, one slot in full, the other seven share it"""
-import sys, os, json, time; RES, SPP = int(sys.argv[1]), int(sys.argv[2])
+import sys, os, json, time; RES, SPP = int(sys.argv[1]), int(sys.argv[2]); LK = os.environ.get("LOOK", ""); DK = LK == "dark"; SF = {"dark": "_d", "bright": "_b"}.get(LK, "")
 sys.path.insert(0, "/home/claude/bl"); sys.path.insert(0, "/home/claude/show")
 import contextlib, io, pickle, numpy as np
 with contextlib.redirect_stdout(io.StringIO()): import build as B
@@ -24,10 +24,10 @@ for Nd in C.NODES:
     for s, no, d in (C.INST if Nd.kw.get("proto") else [(16, 0, (0, 0, 0))]):
         o = bpy.data.objects.new(f"{Nd.name} {no}", me); bpy.context.collection.objects.link(o); o.location = (-d[0] * .001, -d[1] * .001, d[2] * .001)
         if has and s == 16: (COV if Nd.kw.get("wall") or Nd.kw.get("cover") else OB).append(o)
-pp = paper((.115, .118, .12), z=-.2115, back=6, r=2, center=(-.242, 0)); pp.scale = (3, 3, 1)
-w = bpy.data.worlds.new("W"); S.world = w; w.use_nodes = True; N, L = w.node_tree.nodes, w.node_tree.links; e = N.new("ShaderNodeTexEnvironment"); e.image = bpy.data.images.load("/home/claude/bl/env.exr"); mp = N.new("ShaderNodeMapping"); mp.inputs["Rotation"].default_value = (0, 0, -math.pi / 2); tc = N.new("ShaderNodeTexCoord"); L.new(tc.outputs["Generated"], mp.inputs[0]); L.new(mp.outputs[0], e.inputs[0]); L.new(e.outputs[0], N["Background"].inputs[0]); w.cycles.sampling_method = "MANUAL"; w.cycles.sample_map_resolution = 1024
+pp = paper((.6, .603, .606) if LK == "bright" else (.115, .118, .12), z=-.2115, back=6, r=2, center=(-.242, 0)); pp.scale = (3, 3, 1); pp.hide_render = DK
+w = bpy.data.worlds.new("W"); S.world = w; w.use_nodes = True; N, L = w.node_tree.nodes, w.node_tree.links; e = N.new("ShaderNodeTexEnvironment"); e.image = bpy.data.images.load(f"/home/claude/bl/env{SF}.exr"); mp = N.new("ShaderNodeMapping"); mp.inputs["Rotation"].default_value = (0, 0, -math.pi / 2); tc = N.new("ShaderNodeTexCoord"); L.new(tc.outputs["Generated"], mp.inputs[0]); L.new(mp.outputs[0], e.inputs[0]); L.new(e.outputs[0], N["Background"].inputs[0]); w.cycles.sampling_method = "MANUAL"; w.cycles.sample_map_resolution = 1024
 S.cycles.samples = SPP; S.cycles.use_adaptive_sampling = False; b = S.render.bake; b.use_pass_direct = True; b.use_pass_indirect = True; b.use_pass_color = False; b.margin = 3; b.target = "IMAGE_TEXTURES"
 def go(L, clear, show):
     for o in COV: o.hide_render = not show
     [o.select_set(False) for o in bpy.data.objects]; [o.select_set(True) for o in L]; bpy.context.view_layer.objects.active = L[0]; t = time.time(); bpy.ops.object.bake(type="DIFFUSE", pass_filter={"DIRECT", "INDIRECT"}, use_clear=clear, margin=3); print("baked", len(L), round(time.time() - t), "s", flush=True)
-go(OB, True, False); go(COV, False, True); a = np.empty(RES * RES * 4, "f4"); img.pixels.foreach_get(a); np.save(B.BD + "light_crate.npy", a.reshape(RES, RES, 4)[::-1, :, :3].astype("f2")); print("done", a.max())
+go(OB, True, False); go(COV, False, True); a = np.empty(RES * RES * 4, "f4"); img.pixels.foreach_get(a); np.save(B.BD + f"light_crate{SF}.npy", a.reshape(RES, RES, 4)[::-1, :, :3].astype("f2")); print("done", a.max())

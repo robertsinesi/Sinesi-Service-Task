@@ -1,5 +1,5 @@
 """light calculated by path tracing and stored for the page: python3 bake.py C|D size samples"""
-import sys, os, json, time; VER, RES, SPP = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]); WHAT = sys.argv[4].split(",") if len(sys.argv) > 4 else ["rest", "apart", "env"]; os.environ["VER"] = VER
+import sys, os, json, time; VER, RES, SPP = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]); WHAT = sys.argv[4].split(",") if len(sys.argv) > 4 else ["rest", "apart", "env"]; os.environ["VER"] = VER; LK = os.environ.get("LOOK", ""); DK = LK == "dark"; SF = {"dark": "_d", "bright": "_b"}.get(LK, "")
 sys.path.insert(0, "/home/claude/bl"); sys.path.insert(0, "/home/claude/show")
 import contextlib, io, numpy as np
 with contextlib.redirect_stdout(io.StringIO()): import export as X
@@ -31,13 +31,14 @@ def place(ex):
         o.rotation_mode = "QUATERNION"; o.rotation_quaternion = (q[3], q[0], q[1], q[2]); o.location = [x * .001 for x in t]; o.hide_render = g == "mb" and not ex
         if not o.hide_render: v = np.empty(3 * len(o.data.vertices), "f4"); o.data.vertices.foreach_get("co", v); z = min(z, float((X.rot(q, v.reshape(-1, 3)) + t * .001)[:, 2].min()))
     return z
-pp = paper((.115, .118, .12), z=0, center=(-.05, .02)); lights(1.0, (-.05, .03, 0))
+if LK == "bright": bright(0); pp = bpy.data.objects["Paper"]
+else: pp = paper((.115, .118, .12), z=0, center=(-.05, .02)); dark() if DK else lights(1.0, (-.05, .03, 0)); pp.hide_render = DK
 def bake(name, ex):
-    z = place(ex); pp.location.z = z - .0002; bpy.context.view_layer.update(); L = [o for o in OB.values() if not o.hide_render]; [o.select_set(False) for o in bpy.data.objects]; [o.select_set(True) for o in L]; bpy.context.view_layer.objects.active = L[0]; S.cycles.samples = SPP; S.cycles.use_adaptive_sampling = False; b = S.render.bake; b.use_pass_direct = True; b.use_pass_indirect = True; b.use_pass_color = False; b.margin = 3; b.use_clear = True; b.target = "IMAGE_TEXTURES"; t = time.time(); bpy.ops.object.bake(type="DIFFUSE", pass_filter={"DIRECT", "INDIRECT"}, use_clear=True, margin=3); a = np.empty(RES * RES * 4, "f4"); img.pixels.foreach_get(a); a = a.reshape(RES, RES, 4)[::-1, :, :3]; np.save(f"{BD}light_{name}.npy", a.astype("f2")); print("baked", VER, name, a.max(), a.mean(), round(time.time() - t), "s", flush=True)
+    z = place(ex); pp.location.z = z - .0002; bpy.context.view_layer.update(); L = [o for o in OB.values() if not o.hide_render]; [o.select_set(False) for o in bpy.data.objects]; [o.select_set(True) for o in L]; bpy.context.view_layer.objects.active = L[0]; S.cycles.samples = SPP; S.cycles.use_adaptive_sampling = False; b = S.render.bake; b.use_pass_direct = True; b.use_pass_indirect = True; b.use_pass_color = False; b.margin = 3; b.use_clear = True; b.target = "IMAGE_TEXTURES"; t = time.time(); bpy.ops.object.bake(type="DIFFUSE", pass_filter={"DIRECT", "INDIRECT"}, use_clear=True, margin=3); a = np.empty(RES * RES * 4, "f4"); img.pixels.foreach_get(a); a = a.reshape(RES, RES, 4)[::-1, :, :3]; np.save(f"{BD}light_{name}{SF}.npy", a.astype("f2")); print("baked", VER, name, a.max(), a.mean(), round(time.time() - t), "s", flush=True)
 S.cycles.max_bounces = 3; S.cycles.diffuse_bounces = 3
 if "rest" in WHAT: bake("rest", False)
 if "apart" in WHAT: bake("apart", True)
 if "env" in WHAT:
     [setattr(o, "hide_render", True) for o in OB.values()]; pp.location.z = -.0142
-    for n in ("Top", "Left strip", "Back rim", "Front fill"): bpy.data.objects[n].visible_camera = True
-    c = camera((-.05, .03, .012), (-.05, 1.03, .012)); c.data.type = "PANO"; c.data.panorama_type = "EQUIRECTANGULAR"; S.render.resolution_x, S.render.resolution_y = 1024, 512; S.cycles.samples = 256; S.cycles.use_denoising = True; S.render.image_settings.file_format = "OPEN_EXR"; S.render.filepath = "/home/claude/bl/env.exr"; bpy.ops.render.render(write_still=True); im = bpy.data.images.load("/home/claude/bl/env.exr"); a = np.array(im.pixels[:], "f4").reshape(512, 1024, 4)[::-1, :, :3]; np.save("/home/claude/bl/env.npy", a); print("env", a.max(), a.mean())
+    for o in bpy.data.objects: o.visible_camera = True
+    c = camera((-.05, .03, .012), (-.05, 1.03, .012)); c.data.type = "PANO"; c.data.panorama_type = "EQUIRECTANGULAR"; S.render.resolution_x, S.render.resolution_y = 1024, 512; S.cycles.samples = 256; S.cycles.use_denoising = True; S.render.image_settings.file_format = "OPEN_EXR"; S.render.filepath = f"/home/claude/bl/env{SF}.exr"; bpy.ops.render.render(write_still=True); im = bpy.data.images.load(f"/home/claude/bl/env{SF}.exr"); a = np.array(im.pixels[:], "f4").reshape(512, 1024, 4)[::-1, :, :3]; np.save(f"/home/claude/bl/env{SF}.npy", a); print("env", a.max(), a.mean())

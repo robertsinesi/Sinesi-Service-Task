@@ -25,3 +25,13 @@ def camera(eye, at, lens=85, fstop=0, W=1920, H=1080):
     if fstop: c.dof.use_dof = True; c.dof.aperture_fstop = fstop; c.dof.focus_distance = d.length
     S = bpy.context.scene; S.camera = o; S.render.resolution_x = W; S.render.resolution_y = H; return o
 def render(fn, spp): S = bpy.context.scene; S.cycles.samples = spp; S.render.filepath = fn; S.render.image_settings.file_format = "PNG"; t = time.time(); bpy.ops.render.render(write_still=True); print("rendered", fn, round(time.time() - t), "s", flush=True)
+def dark(k=1.0, c=(-.05, .03, 0)):
+    """one-light scene: black room, a long strip overhead, a cool rim from behind, a narrow kicker, hardly any fill"""
+    c = Vector(c); f = lambda *p: tuple(c + Vector(p))
+    box("Key strip", f(.05, .40, .74), f(0, 0, 0), 1.25, .20, 30 * k, (1, .965, .91), .5); box("Rim", f(-.70, 1.05, .16), f(0, 0, .02), 1.2, .22, 26 * k, (.60, .81, 1), .5); box("Kicker", f(1.15, -.35, .22), f(0, 0, 0), .12, .9, 20 * k, (.88, .95, 1), .5); box("Edge strip", f(-.15, -1.25, .20), f(0, 0, 0), 1.7, .10, 7.5 * k, (.86, .94, 1), .5); box("Front fill", f(-.5, -1.3, .8), f(0, 0, 0), 1.3, .7, .9 * k, (.86, .93, 1), .6); box("Under", f(0, -.1, -.9), f(0, 0, 0), 1.2, .8, .6 * k, (.55, .75, 1), .6)
+    w = bpy.data.worlds.new("W"); bpy.context.scene.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.35, .45, .55, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .022 * k
+def bright(z, k=1.0, c=(-.05, .03, 0), tone=.60):
+    """high-key studio for showing: near-white sweep, big soft top light, crisp strip for the steel, darker sides so that edges keep their outline"""
+    paper((tone, tone * 1.005, tone * 1.01), z=z, center=(c[0], c[1])); c = Vector(c); f = lambda *p: tuple(c + Vector(p))
+    box("Top", f(-.25, .20, 1.15), f(0, 0, 0), 1.35, .85, 5.6 * k, (1, .99, .975)); box("Strip", f(-1.25, -.35, .55), f(0, 0, .02), .26, 1.5, 7 * k, (.95, .98, 1)); box("Back rim", f(.75, 1.25, .62), f(0, 0, .03), 1.3, .26, 9 * k, (1, 1, 1)); box("Front fill", f(.9, -1.5, .5), f(0, 0, 0), .8, .8, 1.2 * k, (1, 1, 1))
+    w = bpy.data.worlds.new("W"); bpy.context.scene.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.30, .33, .36, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .30 * k

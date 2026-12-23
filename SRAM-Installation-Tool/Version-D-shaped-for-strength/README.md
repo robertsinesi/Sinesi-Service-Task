@@ -8,7 +8,7 @@ Status: proposal, nothing built yet. Version D is version C with bars that need 
 | --- | --- |
 | `tool_D_presentation.html` | 20 slides with live 3D animations, one file, open in a browser (arrow keys, F for full screen) |
 | `tool_D_explainer.mp4` | The whole tool in just under four minutes, narrated |
-| `tool_D_3D_model.html` | The tool, the SRAM card and the whole crate in 3D with real materials: take apart, inspect, cut open, animations, blueprint view. One file, open in a browser |
+| `tool_D_3D_model.html` | Scroll through the tool: close-ups, all parts laid out, the crate, the drawing; then turn it, take it apart, cut it open, animate it. Bright and dark look. One file, open in a browser |
 | `tool_D_how_it_works.html`, `tool_D_assembly.html` | Simpler 3D pages, step by step |
 | `3D-Models/` | The same models as `.glb` files for Blender, PowerPoint and other programs; the tool carries the animations "Squeeze" and "Take apart". `tool_D_studio.blend` is a studio scene for Blender 5.3 or newer |
 | `force_analysis_D.pdf` | Loads, bars, thread, force limit, stresses, clearances |
