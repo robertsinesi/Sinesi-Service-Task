@@ -6,10 +6,10 @@ Status: proposal, nothing built yet. Version D is version C with bars that need 
 
 | File or folder | Contents |
 | --- | --- |
-| `tool_D_presentation.html` | 20 slides with live 3D animations, one file, open in a browser (arrow keys, F for full screen) |
+| `tool_D_presentation.html` | 21 slides with live 3D animations, dimensions and a view into the crate; drag to look around, S for the skeleton. One file, open in a browser (arrow keys, F for full screen) |
 | `tool_D_explainer.mp4` | The whole tool in just under four minutes, narrated |
-| `tool_D_3D_model.html` | Scroll through the tool: close-ups, all parts laid out, the crate, the drawing; then turn it, take it apart, cut it open, animate it. Bright and dark look. One file, open in a browser |
-| `tool_D_how_it_works.html`, `tool_D_assembly.html` | Simpler 3D pages, step by step |
+| `tool_D_3D_model.html` | Scroll through the tool: close-ups, a skeleton view, all parts laid out, a card going into the crate; drag to look around at any point. At the end: take it apart, cut it open, animate it. Bright and dark look. One file, open in a browser |
+| `tool_D_how_it_works.html`, `tool_D_assembly.html` | The same model, step by step |
 | `3D-Models/` | The same models as `.glb` files for Blender, PowerPoint and other programs; the tool carries the animations "Squeeze" and "Take apart". `tool_D_studio.blend` is a studio scene for Blender 5.3 or newer |
 | `force_analysis_D.pdf` | Loads, bars, thread, force limit, stresses, clearances |
 | `build_guide_D.pdf` | Metal parts, printing, assembly, bench tests |

@@ -1,18 +1,17 @@
-"""Explainer film of version D.  python3 video.py still 03:4.5 07:12 ...  -> stills;  python3 video.py render [scene ...] -> clips/NN.mp4"""
+"""Explainer film of version D, or C with VER=C.  python3 video.py still 03:4.5 07:12 ...  -> stills;  python3 video.py render [scene ...] -> clips/NN.mp4"""
 import sys, os, math, json, subprocess, numpy as np, cv2, time
 import scene as S, tool_d as T, crate as C
 from draw2d import *
 W, H, FPS = 1920, 1080, 30
 if os.environ.get("HALF"): W, H = 960, 540
 import soundfile as sf
-LINES = json.load(open("/home/claude/tts/lines.json")); DUR = {k: sf.info(f"/home/claude/tts/{k}.wav").duration for k in LINES}       # measured, never typed in
+V = S.VER; TTS = "/home/claude/tts/" if V == "D" else "/home/claude/film/tts_C/"; LINES = json.load(open(TTS + "lines.json")); DUR = {k: sf.info(TTS + k + ".wav").duration for k in LINES}       # measured, never typed in
 class Fr(S.Frame):                      # a picture whose 3D part has not changed is not drawn again
     key, img = None, None
     def draw(s):
-        k = hash((s.O.tobytes(), s.c.tobytes(), s.bA.tobytes(), s.bB.tobytes(), S.v[DYN0:].tobytes()))
+        k = hash((s.O.tobytes(), s.c.tobytes(), s.bA.tobytes(), s.bB.tobytes(), json.dumps(s.spr).encode(), s.ex if hasattr(s, "ex") else 0))
         if k != Fr.key: Fr.img = S.Frame.draw(s); Fr.key = k
         return Fr.img
-DYN0 = min(m["v0"] for m in S.META if m["kind"] == "spring")
 SPR = [n for n in S.IDX if n.startswith("spring ")]
 def ez(t, a, b): x = min(max((t - a) / (b - a), 0), 1); return x * x * x * (x * (6 * x - 15) + 10)
 def pulse(t, a, b, f=.35): return min(ez(t, a, a + f), 1 - ez(t, b - f, b))
@@ -48,10 +47,11 @@ SCN = {}
 def scene(name, *a, **k):
     def w(fn): s = Scene(name, *a, **k); s.draw = lambda F, t, s=s: fn(F, t, s); SCN[name] = s; return fn
     return w
+JS, LS = [next(n for n in S.TOOL if n.startswith(x)) for x in ("Jaw block screws", "Latch screw")]
 OP, SE, CL = T.BETA_O, T.BETA_S, T.BETA_C
 F76, F101 = S.A["FULL"], S.A["jam4"]
 CLR_ = S.A[f"clear_{F76:.0f}"]
-BARS = json.load(open("/home/claude/d/bars_d.json")); BF, BT = [np.load(f"/home/claude/d/bars_{k}.npz") for k in ("flat", "strip")]
+BARS = json.load(open(S.CAD + "/bars_d.json")); BF, BT = [np.load(f"{S.CAD}/bars_{k}.npz") for k in ("flat", "strip" if V == "D" else "tapered")]
 def force_of(beta, stop=0.0): return S.S.card_force((SE - beta) / 360 * T.LEAD, stop)
 def sink_of(F): return max(0, F - S.S.F_TH) * S.S.a / S.S.c / (2 * S.S.S_SPR["k"])
 def squeeze(F, beta, stop=0.0, **k):
@@ -63,7 +63,7 @@ def plain(F): F.show(S.CRATE, False); F.board(False)
 def s01(F, t, s):
     plain(F); b = path(t, [(2.6, OP), (4.2, CL + 1), (4.7, CL + 1), (6.0, OP)]); F.pose(beta=b, card=None); F.floor(-14.2)
     a = math.radians(-46 + 26 * ez(t, -2, s.D + 2)); F.cam((-52 + 500 * math.sin(a), 200, 500 * math.cos(a)), (-62, 34, 0), fov=31, lr=210, shift=(410 * W / 1920, 130 * W / 1920)); p = Pen(F.draw())
-    k = ez(t, .3, 1.1); p.text("SRAM card installation tool", 110, 232, 74, INK, k, True); p.text("Version D: the twist hub,", 110, 304, 50, GREEN, ez(t, .7, 1.5), True); p.text("shaped for strength", 110, 364, 50, GREEN, ez(t, .7, 1.5), True); p.text("Belle II KLM  ·  design proposal, 22 December 2026", 110, 422, 32, GREY, ez(t, 1.0, 1.8)); return p
+    k = ez(t, .3, 1.1); p.text("SRAM card installation tool", 110, 232, 74, INK, k, True); nm = ["Version D: the twist hub,", "shaped for strength"] if V == "D" else ["Version C: the twist hub"]; [p.text(x, 110, 304 + 60 * i, 50, GREEN, ez(t, .7, 1.5), True) for i, x in enumerate(nm)]; p.text("Belle II KLM  ·  design proposal, 23 December 2026", 110, 302 + 60 * len(nm), 32, GREY, ez(t, 1.0, 1.8)); return p
 
 @scene("02", ["02a", "02b"], tail=1.0, lead=.4, chip="The job")
 def s02(F, t, s):
@@ -102,14 +102,15 @@ def s03(F, t, s):
 @scene("04", ["04"], tail=1.8, lead=.4, chip="How the squeeze becomes push")
 def s04(F, t, s):
     plain(F); b = path(t, [(1.0, OP), (3.4, CL + 5.5), (4.0, CL + 5.5), (5.6, OP), (6.2, OP), (8.8, CL + 5.5), (10.2, CL + 5.5), (11.8, OP)]); F.pose(beta=b, card=None); F.floor(-14.2)
-    cut = ["Front bar", "Jaw block", "Jaw block screws M3 x 12 button head", "Latch slide with finger tab", "spring latch"]; F.section((0, -1, 0), 0.4, cut, mix=.35); F.c[0]["capcol"] = S.lin("#e9a08c")
+    cut = ["Front bar", "Jaw block", JS, "Latch slide with finger tab", "spring latch"]; F.section((0, -1, 0), 0.4, cut, mix=.35); F.c[0]["capcol"] = S.lin("#e9a08c")
     F.show([n for n in S.TOOL if n.startswith("Foot rail")], False)
     F.cam((-190, 235, 215), (-42, 14, 2), fov=27, lr=150, shift=(110 * W / 1920, 120 * W / 1920)); q = (OP - b) / (OP - CL - 5.5); p0 = F.on("Front bar", (4, 14, T.ZF1)); z = (F.front @ np.array([30, -6, T.ZF1, 1]))[2]
     F.arrow(0, (25, -6, z + 24), (25, -6, z + 3), "#0b7a4b", min(1, max(0, 1 - abs(2 * ((t * .0) + .5) - 1))) if (1.0 < t < 4.0 or 6.2 < t < 10.2) else 0, .8); p = Pen(F.draw())
     p.label(f"Hub: 10-start thread, {S.A['lam']:.0f}° steep", P(F, F.on("Lever with twist hub", (-40, 9.8, 5)), False), (1180, 170), pulse(t, .8, 40), ORANGE); p.label("Threaded block under the front bar", P(F, F.on("Jaw block", (-28, 0.4, 5)), False), (1540, 330), pulse(t, 1.8, 40), sub="cut open here"); p.label(f"Lever turns {OP - CL:.0f}°", P(F, F.on("Lever with twist hub", T.lev(60, 0, SE) + (0,)), False), (250, 600), pulse(t, 2.6, 40)); m = np.add(*T.rs_ends(b)) / 2; p.label("Return spring", P(F, (m[0], m[1], T.RS_Z + 4)), (400, 880), pulse(t, 6.4, 40), sub="short and wide, so it cannot buckle"); return p
 
-COST_C, LINES_C = open("/home/claude/d/cost.txt").read().split() if os.path.exists("/home/claude/d/cost.txt") else ("$145", "26")
-@scene("12", ["12", "12b"], tail=1.8, lead=.4, gap=.7, chip="A second strip where it bends")
+COST_C, LINES_C = open(S.CAD + "/cost.txt").read().split()
+BN = "strip, 3/16 + 1/8 in" if V == "D" else "tapered, 5/16 in"
+@scene("12", ["12", "12b"], tail=1.8, lead=.4, gap=.7, chip="A second strip where it bends" if V == "D" else "Thick where it bends")
 def s12(F, t, s):
     b2 = s.v["12b"]; k2 = ez(t, b2 - .3, b2 + .9); plain(F); F.board(True, nxt=True, rhic=False, scrod=False); F.show("next board", True, alpha=.92)
     beta = path(t, [(.6, OP), (2.2, CL), (b2 - .2, CL), (b2 + 1.0, OP)]); f = squeeze(F, beta, 0, card="board"); F.show([n for n in S.TOOL if n.startswith("Foot rail")], False)
@@ -121,15 +122,15 @@ def s12(F, t, s):
     for x, lab in ((T.HUB[0], "hub"), (64, "connector")): p.line([(fx(x), 372), (fx(x), y0)], GREY, .55 * a, 2, (8, 8)); p.text(lab, fx(x), y0 + 38, 28, INK, a, True, "c")
     g = ez(t, 2.6, 5.4); n = max(2, int(g * len(X))); q = [(fx(u), fy(v)) for u, v in zip(X[:n:12], BF["sf"][:n:12])]; p.line(q, GREY, a, 5)
     g = ez(t, 7.0, 9.6); n = max(2, int(g * len(X))); q = [(fx(u), fy(v)) for u, v in zip(X[:n:12], BT["sf"][:n:12])]; p.line(q, GREEN, 1 if t > 7 else 0, 6)
-    i, j = int(np.argmax(BF["sf"])), int(np.argmax(BT["sf"])); p.text(f"flat bar: {BF['sf'][i]:.0f}", fx(X[i]) + 26, fy(BF["sf"][i]) + 4, 32, GREY, ez(t, 4.6, 5.2), True); p.text(f"with the strip: {BT['sf'][j]:.0f}", fx(X[j]) + 40, fy(BT["sf"][j]) - 6, 32, GREEN, ez(t, 9.0, 9.6), True)
-    e = pulse(t, 6.6, b2 - .4); p.label("glued strip, 1/8 in", P(F, (-60, -11, T.ZF1 - 1)), (fx(-12), 112), e, ORANGE); p.label("flat bar, 3/16 in", P(F, (70, -11, T.ZF0 + 3)), (fx(98), 432), e, ORANGE)
-    e = pulse(t, 11.2, b2 - .4); p.text(f"flex at 72 N: {BARS['flat 3/16 in']['flex']:.1f} mm flat, {BARS['strip, 3/16 + 1/8 in']['flex']:.1f} mm with the strip", XR_ + 196, y0 - h - 34, 27, INK, e, True, "r")
-    if k2 > 0: p.label("next board", P(F, (118, -45, T.GAP + .8)), (fx(118) + 10, 60), k2); p.label(f"{BARS['strip, 3/16 + 1/8 in']['gap']:.1f} mm left, solder pins allowed for", P(F, (60, -11, 18.6)), (fx(20), 60), k2, GREEN)
+    i, j = int(np.argmax(BF["sf"])), int(np.argmax(BT["sf"])); p.text(f"flat bar: {BF['sf'][i]:.0f}", fx(X[i]) + 26, fy(BF["sf"][i]) + 4, 32, GREY, ez(t, 4.6, 5.2), True); p.text(f"with the strip: {BT['sf'][j]:.0f}", fx(X[j]) + 40, fy(BT["sf"][j]) - 6, 32, GREEN, ez(t, 9.0, 9.6), True) if V == "D" else p.text(f"tapered: {BT['sf'][j]:.0f}", fx(X[j]) + 24, fy(BT["sf"][j]) + 62, 32, GREEN, ez(t, 9.0, 9.6), True)
+    e = pulse(t, 6.6, b2 - .4); L1, L2 = ("glued strip, 1/8 in", "flat bar, 3/16 in") if V == "D" else ("8 mm thick", "3.4 mm at the tip"); p.label(L1, P(F, (-60, -11, T.ZF1 - 1)) if V == "D" else P(F, (-44, -11, T.ZF1)), (fx(-12), 112), e, ORANGE); p.label(L2, P(F, (70 if V == "D" else 86, -11, T.ZF0 + 3)), (fx(98), 432), e, ORANGE)
+    e = pulse(t, 11.2, b2 - .4); p.text(f"flex at 72 N: {BARS['flat 3/16 in']['flex']:.1f} mm flat, {BARS[BN]['flex']:.1f} mm {'with the strip' if V == 'D' else 'tapered'}", XR_ + 196, y0 - h - 34, 27, INK, e, True, "r")
+    if k2 > 0: p.label("next board", P(F, (118, -45, T.GAP + .8)), (fx(118) + 10, 60), k2); p.label(f"{BARS[BN]['gap']:.1f} mm left, solder pins allowed for", P(F, (60, -11, 18.6)), (fx(20), 60), k2, GREEN)
     return p
 GR = None
 @scene("05", ["05"], tail=1.6, lead=.4, chip="The force has a limit")
 def s05(F, t, s):
-    plain(F); F.board(True, rhic=False, scrod=False); jam = t > 8.7; stop = 4.0 if jam else 0.0
+    plain(F); F.matte = 2.5; F.board(True, rhic=False, scrod=False); jam = t > 8.7; stop = 4.0 if jam else 0.0
     b = path(t, [(2.6, OP), (6.4, CL), (7.5, CL), (8.6, OP), (9.3, OP), (12.6, CL), (40, CL)]); f = squeeze(F, b, stop, card="board") if (b < SE + .5 or jam) else squeeze(F, b, 0, card="jaw")
     if jam:                                 # the card stands on something 4 mm high
         d = max(0, f / 1e9); F.pose(beta=b, force=f, sink=sink_of(f), card="board", cardloc=S.M4(t=(0, 0, 4.0))); F.show("mb plug", True, col="#c62b2b"); F.O[S.IDX["mb plug"]]["m"] = 0; F.mat("mb plug", np.diag([1, 1, 5.5 / 4.2, 1]))
@@ -196,7 +197,7 @@ def s08(F, t, s):
     for i, (t0, x) in enumerate(st): p.text(x, 1864, 100, 34, INK, pulse(t, t0, st[i + 1][0] if i + 1 < len(st) else 99, .25), True, "r")
     p.label("hook under the far end", P(F, (dx + 85, 3, 4)), (1520, 640), pulse(t, b + 6.0, c + 2.0), size=28); p.label("latch under the near end", P(F, (dx + 13.4, 8, 3.7)), (1130, 760), pulse(t, b + 6.0, c + 2.0), RED, 28); return p
 
-REST = float(min(S.v[S.META[S.IDX["Back bar"]]["v0"]:][:S.META[S.IDX["Back bar"]]["nv"], 2])) - .1
+REST = -14.14                      # the back bar's underside, both versions
 @scene("09", ["09a", "09b"], tail=3.6, lead=.4, chip="Assembly", at={"09b": 8.6}, D=16.9)
 def s09(F, t, s):
     plain(F); F.world = np.eye(4); e = lambda a, b: 1 - ez(t, a, b); B = "Body with fixed grip"; ex = {}; vis = set(["Back bar"]); H0 = 70
@@ -210,7 +211,7 @@ def s09(F, t, s):
     fr = 78 * (1 - ez(t, T0[3], T0[3] + 2.0) ** .8) if t < T0[3] + 2.0 else 0.0; FRN = [n for n in S.TOOL if n != "Lift spring" and T.PARTS[n]["g"] in ("front", "latch")] + ["spring latch"]
     for n in FRN:
         if t > T0[2]: vis.add(n)
-        d = {"Front bar": 0, "Jaw block": -32, "Latch slide with finger tab": -18, "spring latch": -18, "Push pads with far hook": -30, "Jaw block screws M3 x 12 button head": -62, "Latch screw M3 x 12 button head and washer": -62}[n]; w = {"Push pads with far hook": (1.6, 2.4), "Jaw block screws M3 x 12 button head": (1.1, 1.9), "Latch screw M3 x 12 button head and washer": (1.3, 2.1)}.get(n, (.3, 1.3)); ex[n] = (0, 0, fr + d * e(T0[2] + w[0], T0[2] + w[1]))
+        d = {"Front bar": 0, "Jaw block": -32, "Latch slide with finger tab": -18, "spring latch": -18, "Push pads with far hook": -30, JS: -62, LS: -62}[n]; w = {"Push pads with far hook": (1.6, 2.4), JS: (1.1, 1.9), LS: (1.3, 2.1)}.get(n, (.3, 1.3)); ex[n] = (0, 0, fr + d * e(T0[2] + w[0], T0[2] + w[1]))
     put(["Hinge screws M4 x 25 flat head"], T0[4], T0[4] + 1.0, (0, 0, 60))
     FT = [n for n in S.TOOL if n.startswith("Foot rail")]; put(FT, T0[5], T0[5] + 1.0, (0, 60, 0)); put(["Anvil pad", "Front anvil with deep stop"], T0[5] + .3, T0[5] + 1.2, (40, 0, 50)); 
     ex["Foot rail screws M3 x 8 and washers"] = (0, 90 * e(T0[5] + .8, T0[5] + 1.7), 0)
@@ -226,13 +227,14 @@ def s09(F, t, s):
 @scene("10", ["10", "11"], tail=2.6, lead=.5, gap=.8, chip="Cost, and what to check first")
 def s10(F, t, s):
     plain(F); F.pose(beta=path(t, [(0, OP), (3, OP), (4.4, CL + 6), (5, CL + 6), (6.4, OP)]), card=None); F.floor(-14.2); a = math.radians(-30 + 18 * t / s.D); F.cam((-52 + 520 * math.sin(a), 210, 520 * math.cos(a)), (-62, 34, 0), fov=35, lr=210, shift=(-440 * W / 1920, 20 * W / 1920)); p = Pen(F.draw()); k = ez(t, .3, 1.0)
-    X = 1010; p.rrect(X, 160, 850, 330, 18, (1, 1, 1), .94 * k); c1, c2 = X + 560, X + 800; p.text("Version B", c1, 218, 32, GREY, k, True, "r"); p.text("Version D", c2, 218, 32, GREEN, k, True, "r")
+    X = 1010; p.rrect(X, 160, 850, 330, 18, (1, 1, 1), .94 * k); c1, c2 = X + 560, X + 800; p.text("Version B", c1, 218, 32, GREY, k, True, "r"); p.text("Version " + V, c2, 218, 32, GREEN, k, True, "r")
     for i, (n, x, y) in enumerate((("Parts for four tools", "$294", COST_C), ("Lines on the parts list", "43", LINES_C), ("Brazed joints", "1", "0"), ("Linear rails and bearings", "2", "0"))):
         q = ez(t, .7 + .25 * i, 1.3 + .25 * i); yy = 276 + 56 * i; p.line([(X + 30, yy - 38), (X + 820, yy - 38)], LINE, .4 * q, 1.5); p.text(n, X + 34, yy, 31, INK, q); p.text(x, c1, yy, 33, GREY, q, True, "r"); p.text(y, c2, yy, 33, GREEN, q, True, "r")
     b = s.v["11"]; k = ez(t, b - .2, b + .5); p.rrect(X, 520, 850, 320, 18, (1, 1, 1), .94 * k); p.text("Before cutting steel", X + 34, 578, 34, INK, k, True)
     for i, (n, d, t0) in enumerate((("Real push and pull force", "72 N and 40 N are assumed", 2.6), ("Board edge to connector", "known to about 2 mm; the tooth can be trimmed", 4.2), ("Printed fit test in the crate", "all plastic, no steel yet", 6.4))):
         q = ez(t, b + t0, b + t0 + .5); yy = 640 + 76 * i; p.dot(X + 48, yy - 10, 8, GREEN, q); p.text(n, X + 74, yy, 32, INK, q, True); p.text(d, X + 74, yy + 32, 26, GREY, q)
     return p
+if V == "C": LINES["13"] = LINES["13b"] = ""; DUR["13"] = DUR["13b"] = 1.0      # version C has no shape search
 @scene("13", ["13", "13b"], tail=2.0, lead=.4, gap=.7, chip="Plastic shaped for strength")
 def s13(F, t, s):
     """left: the search, round by round; right after it: old and new parts"""
@@ -246,21 +248,20 @@ def s13(F, t, s):
         for i, (n, x, y) in enumerate(TOPO_ROWS): yy = 262 + 56 * i; p.line([(1220, yy - 38), (1830, yy - 38)], LINE, .4 * e, 1.5); p.text(n, 1222, yy, 29, INK, e); p.text(x, 1660, yy, 30, GREY, e, True, "r"); p.text(y, 1820, yy, 30, GREEN, e, True, "r")
     return p
 TOPO_ROWS = json.load(open("/home/claude/docs/words.json"))["film_rows"] if os.path.exists("/home/claude/docs/words.json") else []
-ORDER = ["01", "02", "03", "04", "05", "12", "13", "06", "07", "08", "09", "10"]
+ORDER = ["01", "02", "03", "04", "05", "12"] + (["13"] if V == "D" else []) + ["06", "07", "08", "09", "10"]
 def fades(im, t, D, first, last):
     k = min(1, t / (.5 if not first else .6), (D - t) / (.35 if not last else 1.0)); k = max(k, 0); 
     return im if k >= .999 else cv2.addWeighted(im, k, np.full_like(im, 246), 1 - k, 0)
 if __name__ == "__main__":
-    os.makedirs("clips", exist_ok=True); os.makedirs("st", exist_ok=True)
-    if sys.argv[1] == "times": print({k: round(SCN[k].D, 2) for k in ORDER}, sum(SCN[k].D for k in ORDER)); print({k: SCN[k].v for k in ORDER})
-    if sys.argv[1] == "still":
-        ims = []
-        for q in sys.argv[2:]: k, t = q.split(":"); ims.append(SCN[k].frame(float(t)))
-        for i in range(0, len(ims), 4):
-            g = ims[i:i+4] + [np.full_like(ims[0], 255)] * (4 - len(ims[i:i+4])); g = [cv2.resize(x, (960, 540), interpolation=cv2.INTER_AREA) if x.shape[0] != 540 else x for x in g]; cv2.imwrite(f"st/s{i // 4}.png", np.vstack([np.hstack(g[:2]), np.hstack(g[2:])]))
-    if sys.argv[1] == "render":
+    CL_, ST = f"clips_{V}", "st"; os.makedirs(CL_, exist_ok=True); os.makedirs(ST, exist_ok=True); cmd = sys.argv[1]
+    if cmd == "times": print({k: round(SCN[k].D, 2) for k in ORDER}, sum(SCN[k].D for k in ORDER)); print({k: SCN[k].v for k in ORDER})
+    if cmd == "still":
+        for q in sys.argv[2:]: k, t = q.split(":"); cv2.imwrite(f"{ST}/{V}_{k}_{t}.jpg", SCN[k].frame(float(t)), [1, 92])
+    if cmd == "render":
         for k in (sys.argv[2:] or ORDER):
-            s = SCN[k]; n = round(s.D * FPS); t0 = time.time(); tmp = f"clips/{k}.tmp.mp4"
-            ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-video_track_timescale", "15360", tmp], stdin=subprocess.PIPE)
+            if os.path.exists(f"{CL_}/{k}.mp4"): continue
+            s = SCN[k]; n = round(s.D * FPS); t0 = time.time(); tmp = f"{CL_}/{k}.tmp.mp4"
+            ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "17", "-pix_fmt", "yuv420p", "-video_track_timescale", "15360", tmp], stdin=subprocess.PIPE)
             for i in range(n): ff.stdin.write(fades(s.frame(i / FPS), i / FPS, s.D, k == ORDER[0], k == ORDER[-1]).tobytes())
-            ff.stdin.close(); assert ff.wait() == 0; os.rename(tmp, f"clips/{k}.mp4"); print(k, n, "frames", round(time.time() - t0), "s", flush=True)
+            ff.stdin.close(); assert ff.wait() == 0; os.rename(tmp, f"{CL_}/{k}.mp4"); print(k, n, "frames", round(time.time() - t0), "s", flush=True)
+    if S.ENG.pg: S.ENG.br.close(); S.ENG.pw.stop()

@@ -1,0 +1,90 @@
+// the tool, the card and the crate: loading, surfaces, and the motion with the same formulas as the design model
+import {inflateSync} from "fflate";
+import * as THREE from "three";
+import {GLTFLoader} from "three/examples/jsm/loaders/GLTFLoader.js";
+import {MeshoptDecoder} from "three/examples/jsm/libs/meshopt_decoder.module.js";
+import {V3,clamp} from "./gfx.js";
+export const rad=Math.PI/180;
+export const T4=(x,y,z)=>new THREE.Matrix4().makeTranslation(x,y,z),mul=(...a)=>a.reduce((p,q)=>p.multiply(q),new THREE.Matrix4());
+export const ez=(t,a,b)=>{const x=clamp((t-a)/(b-a),0,1);return x*x*x*(x*(6*x-15)+10)},path=(t,...k)=>{for(let i=0;i<k.length-1;i++)if(t<k[i+1][0])return t<=k[i][0]?k[i][1]:Array.isArray(k[i][1])?k[i][1].map((v,j)=>v+(k[i+1][1][j]-v)*ez(t,k[i][0],k[i+1][0])):k[i][1]+(k[i+1][1]-k[i][1])*ez(t,k[i][0],k[i+1][0]);return k[k.length-1][1]};
+const el=i=>document.getElementById(i);
+export const load=async n=>{const e=el("a-"+n);let b;if(e){const s=atob(e.textContent.trim()),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);b=(e.dataset.z?inflateSync(u):u).slice().buffer;e.remove()}else{const r=await fetch(n);if(!r.ok)throw Error(n+" "+r.status);b=await r.arrayBuffer()}return b};
+export const text=async n=>JSON.parse(new TextDecoder().decode(await load(n)));
+export const pic=async n=>createImageBitmap(new Blob([await load(n)],{type:n.endsWith("png")?"image/png":"image/webp"}),{premultiplyAlpha:"none",colorSpaceConversion:"none"});
+const pause=()=>new Promise(r=>setTimeout(r));
+const SIDE=[32,25.6],FACE=[23.7588,23.7588];
+const kindOf=(n,g)=>g=="front"||g=="latch"?1:g=="back"&&!n.startsWith("Body")?2:0;
+export function makeModel(S,META,opt={}){
+ const K=S.K,maxA=Math.min(8,S.R.capabilities.getMaxAnisotropy()),M={},CARD=[],MB=[],SPR={},UW={},UX={},UD={},LA={value:null},LB={value:null},LC={value:null};
+ const uwOf=k=>UW[k]||(UW[k]={value:0}),uxOf=k=>UX[k]||(UX[k]={value:0}),dimOf=k=>UD[k]||(UD[k]={value:1});
+ // pictures go straight from the file to the graphics card; those that are worked out per pixel instead are not even opened
+ const SKIP=/^(steel|layers|raster)_/;
+ const PICS=p=>({name:"EXT_texture_webp",loadTexture(i){const d=p.json.textures[i],s=d.extensions&&d.extensions.EXT_texture_webp?d.extensions.EXT_texture_webp.source:d.source,q=p.json.images[s];if(SKIP.test(q.name||d.name||""))return Promise.resolve(new THREE.Texture());return p.getDependency("bufferView",q.bufferView).then(b=>createImageBitmap(new Blob([b],{type:q.mimeType}),{premultiplyAlpha:"none",colorSpaceConversion:"none"})).then(b=>{const t=new THREE.Texture(b);t.flipY=false;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.anisotropy=maxA;t.needsUpdate=true;p.associations.set(t,{textures:i});return t})}});
+ const GL=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).register(PICS),parse=b=>new Promise((a,r)=>GL.parse(b,"",a,r));
+ // the picture's own colours are sRGB; turning them into light happens in the graphics card
+ const srgb=t=>{if(t&&t.colorSpace!==THREE.SRGBColorSpace){t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true}return t};
+ function surface(m,o){const n=m.name,c=m.color,q=Object.assign({name:n,base:[c.r,c.g,c.b],metal:m.metalness,rough:m.roughness,two:m.side==THREE.DoubleSide},o);
+  if(/^petg/.test(n)){q.surf=n.endsWith("side")?"petgS":"petgF";q.tile=n.endsWith("side")?SIDE:FACE;q.metal=0;q.rough=n.endsWith("side")?.40:.42;if(n.startsWith("petg black")){const k=new THREE.Color("#33363b");q.base=[k.r,k.g,k.b]}q.cap=[c.r,c.g,c.b]}
+  else if(n=="steel"){q.surf="steel";q.tile=[120,30];q.metal=1;q.rough=.25;q.base=[.545,.542,.535];q.cap=[.255,.279,.305]}
+  else{q.map=srgb(m.map);q.nor=m.normalMap;q.mr=m.roughnessMap;q.ns=m.normalScale?m.normalScale.x*(/sheet/.test(n)?.55:1):1;q.mask=m.alphaTest>0;q.cap=/sheet/.test(n)?[.255,.279,.305]:[.184,.184,.184]}
+  return S.material(q)}
+ const lodOf=async n=>{const [j,b]=await Promise.all([text(n+".json"),load(n+".bin")]);await MeshoptDecoder.ready;const u=new Uint8Array(b);let i=0;return ()=>{const [o,l,c]=j[i++],t=new Uint8Array(c*4);MeshoptDecoder.decodeGltfBuffer(t,c,4,u.subarray(o,o+l),"TRIANGLES");return new THREE.BufferAttribute(new Uint32Array(t.buffer),1)}};
+ const lower=(g,ix)=>{const h=new THREE.BufferGeometry();for(const n in g.attributes)h.setAttribute(n,g.attributes[n]);h.setIndex(ix);g.computeBoundingSphere();g.computeBoundingBox();h.boundingSphere=g.boundingSphere;h.boundingBox=g.boundingBox;return h};
+ function toFloat(g){for(const n in g.attributes){const a=g.attributes[n],s=a.itemSize,f=new Float32Array(a.count*s);for(let i=0;i<a.count;i++)for(let j=0;j<s;j++)f[i*s+j]=a.getComponent(i,j);g.setAttribute(n,new THREE.BufferAttribute(f,s))}return g}
+ const tool=opt.group||new THREE.Group();const LOOK={};
+ const lines=opt.lines!==false;
+ async function boot(looks,def){
+  const [tb,ej,eb,nx,lod]=await Promise.all([load("tool.glb"),lines?text("edges.json"):{},lines?load("edges.bin"):null,pic("noise.png"),lodOf("lod"),look(looks,def)]);S.noise(nx);const G=await parse(tb);await pause();G.scene.updateMatrixWorld(true);const EV=eb&&new Int16Array(eb);
+  const card=[];for(const n of [...G.scene.children]){const p=n.userData.part||n.name,g=n.userData.g,h=new THREE.Group();h.name=p;h.matrixAutoUpdate=false;h.userData={part:p,g};const k=kindOf(p,g),own=g=="card"?"card":g=="mb"?"mb":p;
+   n.traverse(o=>{if(!o.isMesh)return;const ix=lod(),geo=toFloat(o.geometry.clone()).applyMatrix4(o.matrixWorld),lit=geo.attributes.uv1;const q=new THREE.Mesh(geo,surface(o.material,lit?{bend:k,lit:{L0:LA,L1:LB},uw:uwOf(own),ux:uxOf(own),dim:dimOf(own)}:{bend:k,dim:dimOf(own),tool:false}));q.userData={part:p};q.g0=geo;q.g1=lower(geo,ix);S.add(q);h.add(q)});if(g=="card"&&!opt.apart){card.push([h,ej[p]]);continue}
+   if(lines&&ej[p]){const o=ej[p][0],c=ej[p][1]*3,f=new Float32Array(c);for(let i=0;i<c;i++)f[i]=EV[o/2+i]/100;const lg=new THREE.BufferGeometry();lg.setAttribute("position",new THREE.BufferAttribute(f,3));const l=new THREE.LineSegments(lg,S.lineMat);l.matrixAutoUpdate=false;l.frustumCulled=false;S.lines.add(l);h.userData.line=l}
+   tool.add(h);M[p]=h;if(g=="mb")MB.push(p)}
+  // the card is one rigid thing: one mesh for each surface
+  if(card.length){const h=card.find(c=>c[0].name=="card PCB")[0],all=card.flatMap(c=>c[0].children.slice());h.clear();for(const o of all)S.meshes.splice(S.meshes.indexOf(o),1);for(const q of merge(all,o=>o.material.name,true)){q.userData={part:"card PCB"};S.add(q);h.add(q)}
+   const E=card.map(c=>c[1]).filter(Boolean),c=E.reduce((a,e)=>a+e[1]*3,0);if(c){const f=new Float32Array(c);let k=0;for(const e of E)for(let i=0;i<e[1]*3;i++)f[k++]=EV[e[0]/2+i]/100;const lg=new THREE.BufferGeometry();lg.setAttribute("position",new THREE.BufferAttribute(f,3));const l=new THREE.LineSegments(lg,S.lineMat);l.matrixAutoUpdate=false;l.frustumCulled=false;S.lines.add(l);h.userData.line=l}
+   tool.add(h);M["card PCB"]=h;CARD.push("card PCB")}
+  for(const [n,k,c,r] of [["Limiter spring 1","limiter",0xc3c6cc,.27],["Limiter spring 2","limiter",0xc3c6cc,.27],["Return spring","return",0xb2b4b8,.24],["Lift spring","return",0xb2b4b8,.24],["Latch spring","latch",0xb2b4b8,.24]]){const s=K.SP[k],C=new THREE.Color(c),coil={value:new THREE.Vector4((s.od-s.wire)/2,0,s.n,s.free)},m=S.material({name:"spring",base:[C.r,C.g,C.b],metal:1,rough:r,open:.6,spring:1,coil,wr:s.wire/2,dim:dimOf(n),tool:false}),h=new THREE.Group(),q=new THREE.Mesh(coilGeo(s.n),m);q.geometry.boundingBox=new THREE.Box3(V3(-s.od/2,-s.od/2,0),V3(s.od/2,s.od/2,s.free));q.geometry.boundingSphere=new THREE.Sphere(V3(0,0,s.free/2),s.free*.6+s.od);q.userData={part:n,spring:coil,r:s.od/2};S.add(q);h.name=n;h.matrixAutoUpdate=false;h.userData={part:n,g:"spring",k};h.add(q);tool.add(h);M[n]=h;SPR[n]=q}
+  if(opt.extra)await opt.extra(A)}
+ // several meshes with the same surface as one: fewer calls to the graphics driver
+ function merge(L,key,both,world){const by=new Map();for(const o of L){const a=o.geometry.attributes,k=key(o)+"|"+Object.keys(a).sort().join();(by.get(k)||by.set(k,[]).get(k)).push(o)}const out=[],v=V3(),nm=new THREE.Matrix3();for(const list of by.values()){const f=list[0].g0,names=Object.keys(f.attributes),g=new THREE.BufferGeometry(),nv=list.reduce((s,o)=>s+o.g0.attributes.position.count,0),A={};for(const n of names)A[n]=new Float32Array(nv*f.attributes[n].itemSize);const ix=[0,1].map(l=>new Uint32Array(list.reduce((s,o)=>s+(l?o.g1:o.g0).index.count,0)));let b=0,i0=0,i1=0;for(const o of list){const t=o.g0.attributes,c=t.position.count,X=world?world(o):null;if(X)nm.getNormalMatrix(X);for(const n of names){const a=t[n],s=a.itemSize,d=A[n];for(let i=0;i<c;i++){if(X&&(n=="position"||n=="normal")){v.fromBufferAttribute(a,i);n=="position"?v.applyMatrix4(X):v.applyMatrix3(nm).normalize();d[3*(b+i)]=v.x;d[3*(b+i)+1]=v.y;d[3*(b+i)+2]=v.z}else for(let j=0;j<s;j++)d[(b+i)*s+j]=a.getComponent(i,j)}}const p=o.g0.index.array,q=o.g1.index.array;for(let i=0;i<p.length;i++)ix[0][i0++]=p[i]+b;for(let i=0;i<q.length;i++)ix[1][i1++]=q[i]+b;b+=c}
+  for(const n of names)g.setAttribute(n,new THREE.BufferAttribute(A[n],f.attributes[n].itemSize));g.setIndex(new THREE.BufferAttribute(ix[both?0:1],1));const q=new THREE.Mesh(g,list[0].material);q.g0=g;q.g1=lower(g,new THREE.BufferAttribute(ix[1],1));if(S.lod)q.geometry=q.g1;out.push(q)}return out}
+ // a coil as (turn, angle, end) triples; where the points lie follows in the graphics card from its length
+ function coilGeo(turns){const N=Math.round(turns*22),m=10,v=[],ix=[];for(let i=0;i<=N;i++)for(let j=0;j<=m;j++)v.push(i/22*turns*22/N,j/m*2*Math.PI,0);for(let i=0;i<N;i++)for(let j=0;j<m;j++){const c=i*(m+1)+j,d=c+m+1;ix.push(c,c+1,d,c+1,d+1,d)}for(const e of [0,1]){const t=e?turns:0,b=v.length/3;v.push(t,0,2);for(let j=0;j<=m;j++)v.push(t,j/m*2*Math.PI,1);for(let j=0;j<m;j++)e?ix.push(b,b+1+j,b+2+j):ix.push(b,b+2+j,b+1+j)}const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(new Float32Array(v),3));g.setIndex(ix);return g}
+ function look(L,n){if(LOOK[n])return Promise.resolve(put(n));const l=L[n];return Promise.all([Promise.all(l.f.map(n=>n?pic(n):null)),lightSH||(lightSH=text("env.json"))]).then(([[a,b,c,e],J])=>{LOOK[n]=Object.assign({a:S.light(a),b:S.light(b),c:c&&S.light(c),cube:S.cube(e),sh:J[l.env].sh},l);return put(n)})}
+ let lightSH=null;const put=n=>{const l=LOOK[n];LA.value=l.a;LB.value=l.b;LC.value=l.c;S.setLook(l);return n};
+ // ---------- crate
+ let crateP=null;const crate=new THREE.Group(),crateItems=[];crate.matrixAutoUpdate=false;crate.visible=false;
+ function loadCrate(){return crateP||(crateP=(async()=>{const [cb,lod]=await Promise.all([load("crate.glb"),lodOf("lodK")]),G=await parse(cb),r=G.scene.children[0];uwOf("crate");let k=0;const L=[],mats=new Map();for(const n of [...r.children]){const h=new THREE.Group();h.name=n.name;h.userData=Object.assign({crate:1},n.userData);h.add(n);const am=h.userData.slot||/back|rail/i.test(h.name)?.30:.10,shared=new Map();n.traverse(o=>{if(!o.isMesh)return;L.push(o);const lit=o.geometry.attributes.uv1;const src=o.material,op=/connectors/.test(h.name)?.35:.8,k=o.material.name+(lit?"L"+am:"o"+op);o.material=opt.apart?null:mats.get(k);if(!o.material)o.material=mats.set(k,surface(src,lit?{lit:{L0:LC,amb:am},uw:uwOf("crate"),tool:false,ghost:.16}:{open:op,tool:false,ghost:.16})).get(k);o.key=k;o.userData={crate:h.name}});crate.add(h);crateItems.push(h)}
+  for(const o of L){const ix=lod();o.g0=o.geometry;o.g1=lower(o.geometry,ix);if(S.lod)o.geometry=o.g1;S.add(o);if(++k%12==0)await pause()}
+  // what never moves on its own is also kept as one mesh for each surface, for the usual view
+  if(opt.apart){S.scene.add(crate);return crate}
+  crate.updateMatrixWorld(true);const inv=crate.matrixWorld.clone().invert(),still=L.filter(o=>{const u=crateItems.find(h=>h.name==o.userData.crate).userData;return !(u.cover||u.wall||u.card||LOOSE.includes(u.kind))});for(const o of still)o.solid=1;const byKey=new Map();for(const o of still)(byKey.get(o.key)||byKey.set(o.key,[]).get(o.key)).push(o);for(const l of byKey.values()){for(const q of merge(l,o=>o.key,false,o=>inv.clone().multiply(o.matrixWorld))){q.userData={solid:1};S.add(q);solid.add(q)}await pause()}
+  crate.add(solid);S.scene.add(crate);return crate})())}
+ // the crate as few large meshes, or item by item when something in it is moved, hidden or lit up
+ const solid=new THREE.Group();solid.matrixAutoUpdate=false;let asOne=null;function whole(v){if(v===asOne||!solid.children.length)return;asOne=v;solid.visible=v;for(const h of crateItems)h.traverse(o=>{if(o.solid)o.visible=!v||!!o.userData.glow})}
+ const LOOSE=["Network and fiber cables","Power harness","High-voltage cables","SRAM card"];
+ // ---------- motion
+ const PV=V3(),QV=V3(),ZA=V3(0,0,1),QQ=new THREE.Quaternion(),ONE=V3(1,1,1);
+ function putSpring(n,p,q){const m=SPR[n],h=M[n],d=q.clone().sub(p),L=Math.max(3,Math.min(d.length(),K.SP[h.userData.k].free)),c=m.userData.spring.value;if(c.w!==L){c.w=L;m.geometry.boundingBox.max.z=L}(h.base||(h.base=new THREE.Matrix4())).compose(p,QQ.setFromUnitVectors(ZA,d.normalize()),ONE)}
+ const lev=(u,v,b)=>{b*=rad;return[K.HUB[0]-u*Math.cos(b)+v*Math.sin(b),K.HUB[1]+u*Math.sin(b)+v*Math.cos(b)]};
+ const phiOf=b=>{const l=(b-K.SEAT)/360*K.LEAD;return l/(K.HUB[0]-K.XR+(l>0?K.RTM:0))};
+ const bendAt=(w,x)=>{const q=clamp((x-K.bx[0])/K.bx[1],0,w.length-1.001),i=Math.floor(q);return(w[i]*(1-q+i)+w[i+1]*(q-i))*S.uF.value*.001};
+ function forceOf(b,stop){const d=(K.SEAT-b)/360*K.LEAD*K.RAT-K.off+(stop||0);if(d<=0)return 0;const F=d/K.flex;return F<=K.FTH?F:K.FTH+(d-K.FTH*K.flex)*K.KJ}
+ const A={S,K,M,META,CARD,MB,SPR,UW,UX,UD,uwOf,uxOf,dimOf,tool,crate,crateItems,loadCrate,whole,LOOSE,get asOne(){return asOne},boot,look,LOOK,lev,phiOf,bendAt,forceOf,surface,cur:{},LA,LB,LC,
+  pose(o){o=Object.assign({beta:K.OPEN,dx:0,latch:0,force:0,card:"jaw",stop:0,ex:{},cardOff:null,phi:null},o);A.cur=o;const ph=o.phi===null?phiOf(o.beta):o.phi;S.uF.value=o.force;S.uS.value=Math.max(0,o.force-K.FTH)*K.a/K.c/(2*K.kl);
+   const d=T4(o.dx,0,0),tilt=mul(T4(K.XR,0,K.ZPIV),new THREE.Matrix4().makeRotationY(-ph),T4(-K.XR,0,-K.ZPIV)),Z={back:d,front:mul(d,tilt),latch:mul(d,tilt,T4(-o.latch*K.LATCH,0,0)),lever:mul(d,T4(K.HUB[0],K.HUB[1],0),new THREE.Matrix4().makeRotationZ(-(o.beta-K.SEAT)*rad),T4(-K.HUB[0],-K.HUB[1],0)),mb:new THREE.Matrix4()};
+   let cm=T4(0,0,o.stop);if(o.card=="jaw")cm=mul(d,tilt,T4(K.XK,0,K.S+K.T),new THREE.Matrix4().makeRotationY(K.KAPPA),T4(-K.XK,0,-K.S-K.T));if(o.card=="hooks")cm=mul(d,tilt,T4(0,0,K.LEDGE-K.S));if(o.cardOff)cm=mul(d,tilt,T4(...o.cardOff));Z.card=cm;
+   const s=S.uS.value,q=(x,y,z)=>V3(x,y,z).applyMatrix4(Z.front),fz=x=>bendAt(K.wf,x)-s*clamp((K.HUB[0]-x)/K.c,0,2);
+   for(const i of[0,1])putSpring("Limiter spring "+(i+1),V3(K.XR+o.dx,K.YH[i],K.ZB1),V3(K.XR+o.dx,K.YH[i],K.ZF0-s));const re=lev(K.RSU,K.RSV,o.beta);putSpring("Return spring",V3(K.RSB[0]+o.dx,K.RSB[1],K.RSZ),V3(re[0]+o.dx,re[1],K.RSZ));const a=q(K.LSP[0],K.LSP[1],K.ZF0);putSpring("Lift spring",V3(K.LSP[0]+o.dx,K.LSP[1],K.ZB1+1.6),V3(K.LSP[0]+o.dx,K.LSP[1],a.z+fz(K.LSP[0])));const b=q(-18.5,K.SPY,K.SPZ),c=q(3.4-o.latch*K.LATCH,K.SPY,K.SPZ);b.z+=fz(-18.5);c.z+=fz(0);putSpring("Latch spring",b,c);
+   return Z},
+  // place of a point of a part, bars bent as they are now, in the tool's axes
+  spot(n,p){const m=M[n],v=V3(...p).applyMatrix4(m.matrix),g=m.userData.g;if(g=="front"||g=="latch")v.z+=bendAt(K.wf,p[0])-S.uS.value*clamp((K.HUB[0]-p[0])/K.c,0,2);return v},
+  cutPlane(on,test,y){const P=S.G.uPl.value;P.set(...on||[0,0,0],on?-y:0);for(const n in M){const c=!!on&&test(n);for(const o of M[n].children){if(!o.isMesh)continue;const m=o.material,b=o.plain||m;if(c&&!o.plain){o.plain=m;o.material=S.cutOf(m)}else if(!c&&o.plain){o.material=o.plain;o.plain=null}}}},
+  follow(f){for(const n in M){const h=M[n],l=h.userData.line;if(l){l.visible=h.visible;if(h.visible)l.matrixWorld.copy(h.matrixWorld)}}}};
+ return A}
+// which part lies under the pointer: a ray against the coarse triangles, sorted into boxes the first time
+const RAY=new THREE.Raycaster(),IM=new THREE.Matrix4(),LR=new THREE.Ray(),HB=V3(),A3=V3(),B3=V3(),C3=V3(),HP=V3();
+class Tree{constructor(g){const P=this.p=g.attributes.position,I=this.i=g.index.array,n=I.length/3,c=new Float32Array(3*n),v=V3();this.o=new Uint32Array(n);for(let t=0;t<n;t++){this.o[t]=t;for(let k=0;k<3;k++){v.fromBufferAttribute(P,I[3*t+k]);c[3*t]+=v.x/3;c[3*t+1]+=v.y/3;c[3*t+2]+=v.z/3}}this.c=c;this.r=this.node(0,n)}
+ node(a,b){const B=new THREE.Box3(),v=V3();for(let q=a;q<b;q++)for(let k=0;k<3;k++)B.expandByPoint(v.fromBufferAttribute(this.p,this.i[3*this.o[q]+k]));const N={B,a,b};if(b-a>24){const s=B.getSize(V3()),x=s.x>s.y&&s.x>s.z?0:s.y>s.z?1:2,c=this.c,m=(a+b)>>1;const t=Array.from(this.o.subarray(a,b)).sort((p,q)=>c[3*p+x]-c[3*q+x]);this.o.set(t,a);N.l=this.node(a,m);N.r=this.node(m,b)}return N}
+ hit(ray,far,test){let best=far;const go=N=>{if(!ray.intersectBox(N.B,HB)||(!N.B.containsPoint(ray.origin)&&HB.distanceTo(ray.origin)>best))return;if(N.l){go(N.l);go(N.r);return}for(let q=N.a;q<N.b;q++){const t=3*this.o[q],I=this.i;A3.fromBufferAttribute(this.p,I[t]);B3.fromBufferAttribute(this.p,I[t+1]);C3.fromBufferAttribute(this.p,I[t+2]);if(ray.intersectTriangle(A3,B3,C3,false,HP)){const d=HP.distanceTo(ray.origin);if(d<best&&(!test||test(HP)))best=d}}};go(this.r);return best}}
+export function pickMesh(S,x,y,list,test){S.jitter(-1,S.W,S.H);const p=new THREE.Vector2(x/S.w*2-1,1-y/S.h*2);RAY.setFromCamera(p,S.cam);let best=1e9,hit=null;for(const o of list){const g=o.g1||o.geometry;if(!g.boundingBox)continue;IM.copy(o.matrixWorld).invert();LR.copy(RAY.ray).applyMatrix4(IM);const k=o.matrixWorld.getMaxScaleOnAxis();if(!LR.intersectBox(g.boundingBox,HB))continue;if(o.userData.spring){const d=HB.applyMatrix4(o.matrixWorld).distanceTo(RAY.ray.origin)+2;if(d<best){best=d;hit=o}continue}const t=g.tree||(g.tree=new Tree(g));const d=t.hit(LR,best/k,test&&(q=>test(o,q)))*k;if(d<best){best=d;hit=o}}return hit}

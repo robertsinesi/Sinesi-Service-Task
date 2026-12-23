@@ -6,7 +6,7 @@ def anchor(slot):
     k = SL[slot]; mb, mz = CR[f"motherboard_{k}_s{slot}"], CR[f"{k}_mezz_conn"]; return np.array([mb[1][0], mb[2][1], (mz[1][2] + mz[2][2]) / 2])
 def place(F, slot, on=True, hide=()):
     """crate around the tool's slot, in room axes"""
-    t = anchor(slot); m = S.M4(t=-t)
+    t = anchor(slot); m = S.M4(t=-t); F.crate = [float(x) for x in m[:3].ravel()] if on else None; F.ex = 1.3
     for n in S.CRATE:
         F.mat(n, m, world=False); r = F.O[S.IDX[n]]; r["visible"] = on; op = S.META[S.IDX[n]].get("op", 1); r["alpha"] = 1.0 if op > .95 else max(op * .5, .05); r["edge"] = .55; r["shadow"] = op > .95
         if n == f"SRAM card {NAME[slot]}" or any(h in n for h in hide): r["visible"] = 0

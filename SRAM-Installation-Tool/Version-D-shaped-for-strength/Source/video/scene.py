@@ -1,53 +1,27 @@
-"""Scene: poses of the tool, springs, flexing bars, crate, camera; draws a frame with librender.so"""
-import sys, json, math, ctypes, numpy as np
-sys.path.insert(0, "/home/claude/d")
+"""Scene: poses of the tool, springs, flexing bars, crate, camera. The 3D picture is drawn by the same engine as the web pages
+(kit/src/film.js in a browser without a window). VER=D or VER=C picks the version."""
+import sys, os, json, math, base64, time, cv2, numpy as np
+VER = os.environ.get("VER", "D"); CAD = "/home/claude/d" if VER == "D" else "/home/claude/version_c"; HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, CAD); os.chdir(HERE)
 import contextlib, io
 import tool_d as T
-A = json.load(open("/home/claude/d/analysis_d.json"))
+A = json.load(open(CAD + "/analysis_d.json"))
 OBJ = np.dtype([("m", "f4", 12), ("col", "f4", 3), ("metal", "f4"), ("rough", "f4"), ("emis", "f4"), ("alpha", "f4"), ("edge", "f4"), ("visible", "i4"), ("clip", "i4"), ("bend", "i4"), ("shadow", "i4"), ("zb", "f4"), ("tex", "f4")])
 CAM = np.dtype([("eye", "f4", 3), ("right", "f4", 3), ("up", "f4", 3), ("fwd", "f4", 3), ("fx", "f4"), ("cx", "f4"), ("cy", "f4"), ("ortho", "f4"), ("light", "f4", 3), ("key", "f4"), ("amb", "f4"), ("lc", "f4", 3), ("lr", "f4"),
     ("plane", "f4", 4), ("capcol", "f4", 3), ("capmix", "f4"), ("bg0", "f4", 3), ("bg1", "f4", 3), ("fog0", "f4"), ("fog1", "f4"), ("ao_r", "f4"), ("ao_s", "f4"), ("edge_w", "f4"), ("floorfade", "f4"), ("focus", "f4", 3), ("bx0", "f4"), ("bdx", "f4"), ("bn", "i4"), ("floor_obj", "i4"), ("sky", "f4", 3), ("fill", "f4"), ("soft", "f4"), ("softmax", "f4")])
-L = ctypes.CDLL("/home/claude/vid4/librender.so"); PT = ctypes.c_void_p
 def lin(h):
     if isinstance(h, str): h = [int(h[i:i+2], 16) / 255 for i in (1, 3, 5)]
     return [c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4 for c in h]
-Q = np.load("/home/claude/vid4/meshes.npz"); META = json.load(open("/home/claude/vid4/meta.json"))
-def tube_mesh(path, r, sides=9):
-    P = np.asarray(path, float); d = np.gradient(P, axis=0); d /= np.linalg.norm(d, axis=1)[:, None]
-    ref = np.zeros_like(P); c = P.mean(0); ax = P[-1] - P[0]; ax = ax / (np.linalg.norm(ax) + 1e-9)
-    n1 = np.cross(d, ax); n1 /= np.linalg.norm(n1, axis=1)[:, None] + 1e-9; n2 = np.cross(d, n1)
-    a = np.linspace(0, 2 * np.pi, sides, endpoint=False); N = n1[:, None] * np.cos(a)[None, :, None] + n2[:, None] * np.sin(a)[None, :, None]
-    return (P[:, None] + r * N).reshape(-1, 3), N.reshape(-1, 3)
-def tube_faces(n, sides=9):
-    i = np.arange(n - 1)[:, None] * sides; j = np.arange(sides)[None]; a = i + j; b = i + (j + 1) % sides; c = a + sides; e = b + sides
-    return np.concatenate([np.stack([a, b, e], -1).reshape(-1, 3), np.stack([a, e, c], -1).reshape(-1, 3)])
+META = [dict(m) for m in json.load(open(HERE + "/meta.json"))]
+if VER == "C":
+    for m in META: m["name"] = {"Jaw block screws M3 x 12 button head": "Jaw block screws M3 x 8 button head", "Latch screw M3 x 12 button head and washer": "Latch screw M3 x 10 button head and washer"}.get(m["name"], m["name"])
+def addobj(name, **kw): META.append(dict(name=name, **kw))
 def basis(ax):
     ax = np.asarray(ax, float); ax /= np.linalg.norm(ax); u = np.cross(ax, [0, 0, 1.0] if abs(ax[2]) < .9 else [1.0, 0, 0]); u /= np.linalg.norm(u); return np.stack([u, np.cross(ax, u), ax], 1)
-def coil_pts(k, L): s = T.SPRINGS[k]; return np.array(T.coil(s["od"], s["wire"], s["n"], L, 20))
-# ---- dynamic objects appended to the static meshes: 4 springs, arrows
-v, n, f, o, vo = [Q[k] for k in ("v", "n", "f", "o", "vo")]; v = v.copy(); n = n.copy()
-DYN = {}
-def addobj(name, V, N, F, **kw):
-    global v, n, f, o, vo
-    i = len(META); META.append(dict(name=name, v0=len(v), nv=len(V), nf=len(F), **kw)); f = np.concatenate([f, (F + len(v)).astype(np.int32)]); o = np.concatenate([o, np.full(len(F), i, np.int32)]); vo = np.concatenate([vo, np.full(len(V), i, np.int32)])
-    v = np.concatenate([v, V.astype(np.float32)]); n = np.concatenate([n, N.astype(np.float32)])
-for nm, k, L0 in (("spring limiter 1", "limiter", 14.45), ("spring limiter 2", "limiter", 14.45), ("spring return", "return", 30.0), ("spring lift", "return", 13.0), ("spring latch", "latch", 21.9)):
-    P = coil_pts(k, L0); V, N = tube_mesh(P, T.SPRINGS[k]["wire"] / 2); addobj(nm, V, N, tube_faces(len(P)), kind="spring", g="none", col=lin("#cfd1d5" if "limiter" in nm else "#b9bbbf"), metal=1, rough=.26)
-def arrow_mesh(L, r=2.2, head=7.0, rh=5.2, seg=24):
-    a = np.linspace(0, 2 * np.pi, seg, endpoint=False); prof = [(0, 0), (0, r), (L - head, r), (L - head, rh), (L, 0)]; V, N, F = [], [], []; k = 0
-    for (z0, r0), (z1, r1) in zip(prof[:-1], prof[1:]):
-        nz, nr = -(r1 - r0), (z1 - z0); l = math.hypot(nz, nr); nz, nr = nz / l, nr / l
-        for z, q in ((z0, r0), (z1, r1)): V.append(np.stack([q * np.cos(a), q * np.sin(a), np.full(seg, z)], 1)); N.append(np.stack([nr * np.cos(a), nr * np.sin(a), np.full(seg, nz)], 1))
-        i = np.arange(seg); j = (i + 1) % seg; F += [np.stack([k + i, k + j, k + seg + j], 1), np.stack([k + i, k + seg + j, k + seg + i], 1)]; k += 2 * seg
-    return np.concatenate(V), np.concatenate(N), np.concatenate(F)
-ARROWS = []
-for i in range(6):
-    V, N, F = arrow_mesh(30.0); addobj(f"arrow {i}", V, N, F, kind="arrow", col=lin("#0b7a4b"), metal=0, rough=.6); ARROWS.append(f"arrow {i}")
-# contact patches of pads / parts, drawn as thin plates in colour
+for nm in ("spring limiter 1", "spring limiter 2", "spring return", "spring lift", "spring latch"): addobj(nm, kind="spring", g="none", col=lin("#cfd1d5"), metal=1, rough=.26)
+ARROWS = [f"arrow {i}" for i in range(6)]
+for nm in ARROWS: addobj(nm, kind="arrow", col=lin("#0b7a4b"), metal=0, rough=.6)
 IDX = {m["name"]: i for i, m in enumerate(META)}; NO = len(META)
-f = np.ascontiguousarray(f.astype(np.int32)); o = np.ascontiguousarray(o); vo = np.ascontiguousarray(vo); v = np.ascontiguousarray(v); n = np.ascontiguousarray(n)
-uv = np.ascontiguousarray(np.concatenate([Q["uv"], np.zeros((len(v) - len(Q["uv"]), 2), np.float32)])); tm = np.ascontiguousarray(np.concatenate([Q["tm"], np.full(len(f) - len(Q["tm"]), -1, np.int32)])); MATS = np.load("/home/claude/vid4/mats.npy"); TXI = np.load("/home/claude/vid4/texidx.npy"); TXB = np.fromfile("/home/claude/vid4/tex.bin", np.uint8)
-L.set_tex(*[a.ctypes.data_as(PT) for a in (uv, tm, MATS, TXB, TXI)], len(TXI), v.ctypes.data_as(PT), f.ctypes.data_as(PT), len(f))
 TOOL = [m["name"] for m in META if m["kind"] == "tool"]; CARD = [m["name"] for m in META if m["kind"] == "card"]; CRATE = [m["name"] for m in META if m["kind"] == "crate"]
 R_W = np.array([[0, 0, -1.0], [-1, 0, 0], [0, 1, 0]])      # tool axes to the room: x into the crate = -Y, y up = Z, z = -X
 def M4(R=np.eye(3), t=(0, 0, 0)): m = np.eye(4); m[:3, :3] = R; m[:3, 3] = t; return m
@@ -68,7 +42,7 @@ class Frame:
     def __init__(s, W=1920, H=1080):
         s.W, s.H = W, H; s.O = np.zeros(NO, OBJ); s.c = np.zeros(1, CAM); I = np.eye(4)[:3].ravel()
         for i, m in enumerate(META): s.O[i] = (I, m["col"], m["metal"], m["rough"], 0, 1, 1, 0, 0, 0, 1, 0, 1 if m["kind"] in ("tool", "card", "mb", "nb", "crate") else 0)
-        s.v, s.n = v, n; c = s.c[0]; c["key"] = 1.18; c["amb"] = .62; c["light"] = (-.95, .55, 1.25); c["sky"] = (0, 0, 1); c["fill"] = .15; c["soft"] = .10; c["softmax"] = 7; c["bg0"] = lin("#f7f9fb"); c["bg1"] = lin("#dde3ea"); c["ao_r"] = 9; c["ao_s"] = 1.25; c["edge_w"] = .55; c["floorfade"] = 900; c["floor_obj"] = -1; c["capcol"] = lin("#e2574c"); c["capmix"] = 0; c["bx0"] = BX[0]; c["bdx"] = BX[1] - BX[0]; c["bn"] = len(BX)
+        s.spr = {}; s.expl = {}; s.force = s.sink = 0.0; s.cardw = 0.0; s.crate = None; c = s.c[0]; c["key"] = 1.18; c["amb"] = .62; c["light"] = (-.95, .55, 1.25); c["sky"] = (0, 0, 1); c["fill"] = .15; c["soft"] = .10; c["softmax"] = 7; c["bg0"] = lin("#f7f9fb"); c["bg1"] = lin("#dde3ea"); c["ao_r"] = 9; c["ao_s"] = 1.25; c["edge_w"] = .55; c["floorfade"] = 900; c["floor_obj"] = -1; c["capcol"] = lin("#e2574c"); c["capmix"] = 0; c["bx0"] = BX[0]; c["bdx"] = BX[1] - BX[0]; c["bn"] = len(BX)
         s.F = 0.0; s.world = np.eye(4); s.world[:3, :3] = R_W; s.mats = {}
         s.bA = np.zeros(len(BX), np.float32); s.bB = np.zeros(len(BX), np.float32)
     def mat(s, name, m4, world=True):
@@ -77,7 +51,7 @@ class Frame:
         """beta: lever angle; dx: tool along the slot (0 = working position, - = out); latch 0..1; force: N on the card (bends the bars); card: jaw | board | hooks | None"""
         phi = phi_of(beta) if phi is None else phi; expl = expl or {}
         from build123d import Pos
-        s.dx = dx; s.beta = beta; s.phi = phi; s.latch = latch
+        s.dx = dx; s.beta = beta; s.phi = phi; s.latch = latch; s.expl = expl; s.force = force; s.sink = sink
         cache = {}
         for nm in TOOL:
             if nm == "Lift spring": continue
@@ -90,8 +64,7 @@ class Frame:
         tilt = cache["front"]; s.front = tilt
         # springs
         def put(nm, k, p, q, bendz=0):
-            Lx = min(float(np.linalg.norm(np.subtract(q, p))), T.SPRINGS[k]["free"]); q = np.asarray(p, float) + np.subtract(q, p) / np.linalg.norm(np.subtract(q, p)) * Lx; P = coil_pts(k, max(Lx, 2)) @ basis(np.subtract(q, p)).T + np.asarray(p) + np.array([dx, 0, 0]) + np.array(expl.get(nm, (0, 0, 0)))
-            V, N = tube_mesh(P, T.SPRINGS[k]["wire"] / 2); a = META[IDX[nm]]; s.v[a["v0"]:a["v0"] + a["nv"]] = V; s.n[a["v0"]:a["v0"] + a["nv"]] = N; s.mat(nm, np.eye(4)); s.O[IDX[nm]]["visible"] = tool
+            Lx = min(float(np.linalg.norm(np.subtract(q, p))), T.SPRINGS[k]["free"]); u = np.subtract(q, p) / np.linalg.norm(np.subtract(q, p)); a = np.asarray(p, float) + np.array([dx, 0, 0]) + np.array(expl.get(nm, (0, 0, 0))); s.spr[nm] = ((s.world[:3, :3] @ a + s.world[:3, 3]).tolist(), (s.world[:3, :3] @ u).tolist(), max(Lx, 2)); s.O[IDX[nm]]["visible"] = tool
         zt = T.ZF0 - sink; put("spring limiter 1", "limiter", (T.XR, T.YH[0], T.ZB1), (T.XR, T.YH[0], zt)); put("spring limiter 2", "limiter", (T.XR, T.YH[1], T.ZB1), (T.XR, T.YH[1], zt))
         a, b = T.rs_ends(beta); put("spring return", "return", (a[0], a[1], T.RS_Z), (b[0], b[1], T.RS_Z))
         lq = lambda x: (tilt @ np.array([x, T.SPR_Y, T.SPR_Z, 1]))[:3]; w = lambda x: np.array([0, 0, np.interp(x, BX, s.bA)])
@@ -101,6 +74,7 @@ class Frame:
         cm = np.eye(4) if card == "board" else None
         if card in ("jaw", "hooks"): cm = M4(t=(dx, 0, 0)) @ loc4(T.moving("card", (phi, beta), "hooks" if card == "hooks" else True))
         if cardloc is not None: cm = cardloc
+        if cm is not None: jw = M4(t=(dx, 0, 0)) @ loc4(T.moving("card", (phi, beta), True)); away = lambda m: float(np.linalg.norm(m[:3, 3] - cm[:3, 3])); s.cardw = sm(away(jw), 2, 30) if card == "jaw" else sm(abs(dx), 4, 60)
         for nm in CARD: s.O[IDX[nm]]["visible"] = card is not None; s.mat(nm, cm if cm is not None else np.eye(4)); s.O[IDX[nm]]["bend"] = 0
         return s
     def show(s, names, on=True, **kw):
@@ -132,8 +106,38 @@ class Frame:
         return float(c["cx"] + d @ c["right"] / z * c["fx"]), float(c["cy"] - d @ c["up"] / z * c["fx"])
     def on(s, name, p):                 # a point fixed on a part, where it is now (room axes)
         return (s.mats[name] @ np.append(np.asarray(p, float), 1))[:3]
-    _size = None
-    def draw(s):
-        if Frame._size != (s.W, s.H): L.init(s.W, s.H); Frame._size = (s.W, s.H)
-        out = np.empty((s.H, s.W, 3), np.uint8); P = lambda a: a.ctypes.data_as(PT)
-        L.render(P(s.v), P(s.n), P(vo), len(vo), P(f), P(o), len(f), P(s.O), P(s.c), P(s.bA), P(s.bB), P(out)); return out
+    def draw(s): return ENG.draw(s)
+def sm(x, a, b): x = min(max((x - a) / (b - a), 0), 1); return x * x * (3 - 2 * x)
+WEB = {"spring limiter 1": "Limiter spring 1", "spring limiter 2": "Limiter spring 2", "spring return": "Return spring", "spring lift": "Lift spring", "spring latch": "Latch spring", "mb board": "Motherboard", "mb plug": "Motherboard plug", "mb scrod": "SCROD edge", "mb rhic": "RHIC tops", "next board": "Next board"}
+class Engine:
+    """the drawing engine of the pages, in a browser without a window"""
+    def __init__(s): s.pg = None; s.n = int(os.environ.get("SAMPLES", "6")); s.ms = []
+    def start(s):
+        from playwright.sync_api import sync_playwright
+        s.pw = sync_playwright().start(); s.br = s.pw.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader", "--disable-dev-shm-usage"]); s.pg = s.br.new_page(viewport=dict(width=1280, height=720)); s.er = []
+        s.pg.on("pageerror", lambda e: s.er.append(str(e)[:600])); s.pg.on("console", lambda m: s.er.append(m.text[:900]) if m.type == "error" else None)
+        s.pg.goto(f"file:///home/claude/kit/dist/film_{VER}.html"); s.pg.wait_for_function("window.ready||window.bad", timeout=240000); assert not s.pg.evaluate("window.bad||0"), (s.pg.evaluate("window.bad"), s.er[:3])
+    def state(s, F):
+        c = F.c[0]; objs = []; spr = []; near = 0
+        vis = {m["name"]: float(F.O[i]["alpha"]) if F.O[i]["visible"] and F.O[i]["alpha"] > .004 else 0.0 for i, m in enumerate(META)}; clip = []
+        cuts = any(F.O[IDX[n]]["clip"] and vis[n] for n in TOOL); fx = float(np.linalg.norm(F.expl.get("Front bar", (0, 0, 0)))); tool = any(vis[n] for n in TOOL)
+        bare = max(1 - min(vis["Front bar"], vis["Back bar"]), sm(fx, 4, 50), .85 if cuts else 0) if tool else 1.0; free = bare * (.5 if cuts and not fx else 1)
+        for i, m in enumerate(META):
+            n, k = m["name"], m["kind"]; r = F.O[i]
+            if k == "floor" or not vis[n]: continue
+            if k == "spring": spr.append([WEB[n], *F.spr[n]]); continue
+            if k == "crate" and F.crate is None: continue
+            tk = 1.0 if k == "arrow" else float(np.clip(1 - r["tex"], 0, 1)) if not np.allclose(r["col"], m["col"], atol=1e-5) else 0.0
+            objs.append([WEB.get(n, n), [float(x) for x in r["m"]], vis[n], [float(x) for x in r["col"]], tk, float(r["emis"]), int(r["clip"]), max(sm(float(np.linalg.norm(F.expl.get(n, (0, 0, 0)))), 1, 26), bare if k == "tool" else 0)])
+            if r["clip"]: clip.append(WEB.get(n, n))
+        for n in SPRN:
+            if F.O[IDX[n]]["clip"] and vis[n]: clip.append(WEB[n])
+        l3 = lambda q: [float(x) for x in c[q]]; d = float(np.linalg.norm(c["focus"] - c["eye"])); fl = IDX["floor"]
+        return dict(W=F.W, H=F.H, n=s.n, F=float(F.force), sink=float(F.sink), objs=objs, spr=spr, world=[float(x) for x in F.world[:3].ravel()], free=free if tool else 0, cardw=max(F.cardw, bare if vis["card PCB"] else 0), clip=clip, plane=[float(x) for x in c["plane"]],
+            cam=dict(eye=l3("eye"), right=l3("right"), up=l3("up"), fwd=l3("fwd"), fx=float(c["fx"]), cx=float(c["cx"]), cy=float(c["cy"]), dist=d), near=max(4.0, d - 700), far=d + (4000 if F.crate else 1200), centre=l3("focus"), floor=float(F.O[fl]["m"][11]) if F.O[fl]["visible"] else None, crate=F.crate, yaw=math.pi, ex=getattr(F, "ex", 1.0), matte=getattr(F, "matte", 1.0))
+    def draw(s, F):
+        if s.pg is None: s.start()
+        t = time.time(); j = s.pg.evaluate("s=>film.draw(s)", s.state(F)); s.ms.append(time.time() - t)
+        assert not s.er or all("GPU" in e or "GL Driver" in e for e in s.er), s.er[:3]
+        return cv2.imdecode(np.frombuffer(base64.b64decode(j), np.uint8), cv2.IMREAD_COLOR)
+SPRN = [m["name"] for m in META if m["kind"] == "spring"]; ENG = Engine()
