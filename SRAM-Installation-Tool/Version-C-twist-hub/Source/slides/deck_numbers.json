@@ -1,0 +1,262 @@
+{
+ "N": {
+  "cost": "$161",
+  "lines": "30",
+  "bars": [
+   {
+    "n": "Flat bar, 3/16 in",
+    "s": 102.29263029731665,
+    "x": 1.9470883315425072,
+    "g": 0.28829999999999956,
+    "m": 361.7060956002117,
+    "w": "saw, drill press",
+    "b": 0
+   },
+   {
+    "n": "Curved back, 5/16 in",
+    "s": 41.41545966489371,
+    "x": 0.6126071196887348,
+    "g": 0.777117204884668,
+    "m": 495.113380003752,
+    "w": "CNC mill, bar bows",
+    "b": 0
+   },
+   {
+    "n": "Straight taper, 5/16 in",
+    "s": 44.58846439651239,
+    "x": 0.6112223761116027,
+    "g": 1.072099999999999,
+    "m": 490.20286559099856,
+    "w": "mill with a tilted vise, bar bows",
+    "b": 0
+   },
+   {
+    "n": "Flat bar + 1/8 in strip",
+    "s": 82.61915161106091,
+    "x": 0.741456631115191,
+    "g": 0.28829999999999956,
+    "m": 479.7298879295259,
+    "w": "saw, epoxy, drill press",
+    "b": 1
+   }
+  ],
+  "topo": {
+   "wall": 3.2,
+   "rows": [
+    [
+     "Lever: 4 mm in the way, dry thread",
+     "1.9",
+     "2.2"
+    ],
+    [
+     "Lever: 4 mm in the way, greased",
+     "2.2",
+     "2.5"
+    ],
+    [
+     "Lever: hard squeeze, dry thread",
+     "2.2",
+     "2.6"
+    ],
+    [
+     "Lever: hard squeeze, greased",
+     "2.5",
+     "3.0"
+    ],
+    [
+     "Jaw block: hard squeeze, dry",
+     "3.0",
+     "3.1"
+    ],
+    [
+     "Body: hard squeeze",
+     "3.7",
+     "8.5"
+    ]
+   ],
+   "note": "Lowest factor in the part, for each load. The two parts weigh 147 g together, 138 g before."
+  },
+  "fos": [
+   [
+    "Lever, 4 mm jam, dry thread",
+    2.1706054153456025
+   ],
+   [
+    "Jaw block, 4 mm jam, greased",
+    2.285070292397646
+   ],
+   [
+    "Lever, 4 mm jam, greased",
+    2.497096334956966
+   ],
+   [
+    "Lever, hard squeeze, dry",
+    2.620039169916571
+   ],
+   [
+    "Lever, hard squeeze, greased",
+    2.9890375313664035
+   ],
+   [
+    "Front bar",
+    3.0672212162271504
+   ],
+   [
+    "Jaw block, hard squeeze, dry",
+    3.101346610243185
+   ],
+   [
+    "Far hook",
+    3.3900620137680484
+   ],
+   [
+    "Foot rail",
+    3.763782994491322
+   ],
+   [
+    "Latch",
+    3.7905081865965267
+   ],
+   [
+    "Back bar",
+    5.666710668351031
+   ],
+   [
+    "Body",
+    8.548733151906553
+   ]
+  ],
+  "fosnote": "Below 3: a dry thread, or something 4 mm high in the way. So grease the thread, and stop squeezing if a card does not go down.",
+  "fs": 123,
+  "weak": {
+   "max": 18,
+   "r": 14.0,
+   "nb": 12.163542163970657,
+   "na": 11.011057422438196,
+   "ab": 10.077298854189063,
+   "aa": 3.705043686023579
+  }
+ },
+ "fea": [
+  {
+   "case": "frontbar",
+   "title": "Front bar",
+   "x": -262,
+   "y": 94,
+   "az": -1.0821037493149586,
+   "el": -0.9075708865222233,
+   "s": 0.98,
+   "max": 123,
+   "mpa": "121",
+   "cx": 319,
+   "cy": 388
+  },
+  {
+   "case": "lever_use_greased",
+   "title": "Lever, squeezed hard",
+   "x": 0,
+   "y": 94,
+   "az": 0.4886920158196587,
+   "el": -0.8377577414051292,
+   "s": 1.0,
+   "max": 12,
+   "mpa": "9",
+   "cx": 800,
+   "cy": 388
+  },
+  {
+   "case": "body",
+   "title": "Body",
+   "x": 262,
+   "y": 94,
+   "az": 0.43633215698183814,
+   "el": -0.8377577414051292,
+   "s": 1.1,
+   "max": 12,
+   "mpa": "4",
+   "cx": 1281,
+   "cy": 388
+  },
+  {
+   "case": "jaw_use",
+   "title": "Jaw block",
+   "x": -262,
+   "y": -56,
+   "az": 0.3490657255854705,
+   "el": 2.234020643747011,
+   "s": 2.5,
+   "max": 12,
+   "mpa": "11",
+   "cx": 319,
+   "cy": 663
+  },
+  {
+   "case": "latch",
+   "title": "Latch",
+   "x": 0,
+   "y": -56,
+   "az": 0.43633215698183814,
+   "el": 2.268927216305558,
+   "s": 1.7,
+   "max": 12,
+   "mpa": "9",
+   "cx": 800,
+   "cy": 663
+  },
+  {
+   "case": "hook",
+   "title": "Pads and far hook",
+   "x": 262,
+   "y": -56,
+   "az": 0.3490657255854705,
+   "el": 2.234020643747011,
+   "s": 2.0,
+   "max": 12,
+   "mpa": "6",
+   "cx": 1281,
+   "cy": 663
+  },
+  {
+   "txt": "18 MPa at the thread\u2019s roots, factor 1.9",
+   "mpa": "",
+   "view": "weak",
+   "file": "/home/claude/c_before/fea_lever_usejam.npz",
+   "case": "weak before",
+   "title": "Before",
+   "x": -170,
+   "y": 0,
+   "az": -0.2,
+   "el": -0.75,
+   "s": 4.6,
+   "max": 18,
+   "clip": [
+    -52,
+    14,
+    40
+   ],
+   "cx": 426,
+   "cy": 136
+  },
+  {
+   "txt": "16 MPa, factor 2.2",
+   "mpa": "",
+   "view": "weak",
+   "file": "/home/claude/c/fea_lever_use_jam.npz",
+   "case": "weak after",
+   "title": "Now",
+   "x": 170,
+   "y": 0,
+   "az": -0.2,
+   "el": -0.75,
+   "s": 4.6,
+   "max": 18,
+   "clip": [
+    -52,
+    14,
+    40
+   ],
+   "cx": 1174,
+   "cy": 136
+  }
+ ]
+}

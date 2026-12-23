@@ -19,47 +19,57 @@
 \renewcommand{\arraystretch}{1.12}
 \begin{document}
 {\sffamily\color{brand}\Large\bfseries SRAM installation tool, version C: force analysis}\par
-\vspace{2pt}{\sffamily\small Belle II KLM SRAM-card service task. Twist hub, tapered bars.\quad 22 December 2026}\par
+\vspace{2pt}{\sffamily\small Belle II KLM SRAM-card service task. Twist hub, bars with a strip, plastic shaped for strength.\quad 22 December 2026}\par
 \vspace{2pt}{\sffamily\footnotesize\color{dim}Every number is computed from the 3D model (\texttt{tool\_c.py}) by \texttt{analysis\_c.py} (bars, thread, springs), \texttt{fea\_c.py} (finite elements) and \texttt{clear\_c.py} (clearances).}\par\medskip
 \section*{Summary}
-Squeezing the grips turns a steep thread by 22\textdegree{} and pulls two steel bars together with the card and the motherboard between them. A greased tool needs 19\,N at the grips to seat a 72\,N card. Two springs in the hinge give at 72\,N on the card, so a full squeeze puts 79\,N on a seated card, and at most 107\,N if something 4\,mm high is in the way.
+Squeezing the grips turns a steep thread by 22\textdegree{} and pulls two steel bars together with the card and the motherboard between them. A greased tool needs 19\,N at the grips to seat a 72\,N card. Two springs in the hinge give at 72\,N on the card, so a full squeeze puts 78\,N on a seated card, and at most 106\,N if something 4\,mm high is in the way.
 
-\textbf{The bars now taper.} Bending is largest at the hub, so each bar is 7.94\,mm thick there and thins to 3.4\,mm at the tip. Against the flat 3/16\,in bars this cuts the highest stress from 105 to 45\,MPa and the flex at 72\,N from 1.96 to 0.61\,mm, and leaves 1.1 instead of 0.3\,mm to the next board.
+\textbf{Bars.} Bending is largest at the hub, so each flat 3/16\,in bar carries a second strip, 1/8\,in thick and 96\,mm long, glued on around the hub. Against the plain bars this cuts the highest stress from 102 to 83\,MPa and the flex at 72\,N from 1.95 to 0.74\,mm. Both pieces are sawn and drilled; nothing is milled.
 
-\textbf{Design rule:} a factor of at least 3 on ordinary materials. Every part meets it except one spot: the roots of the hub's thread, printed into the lever. There the factor is 3.8 along the printed layers and 2.5 across them with a greased thread, and 2.5 and 2.2 with a dry one, all under a hard 150\,N squeeze. These are peaks at a notch; the plastic around them is far below its strength. Greasing the thread is therefore part of the assembly, and the first printed lever should be squeezed hard on a strip of wood before it goes near a board.
+\textbf{Plastic.} The weakest place of the tool is the root of the hub's thread on the printed lever. The hardest case for it is something 4\,mm high in the way with a dry thread, which an earlier version of this report did not test: a factor of 1.9 before, 2.2 now. The outlines of the lever and the body come from a topology optimization whose only goal is the lowest peak stress; the body's falls from 9.7 to 3.7\,MPa.
+
+\textbf{Design rule:} a factor of at least 3 on ordinary materials. With a greased thread, every part meets it in normal use, even under a hard 150\,N squeeze; the lowest is the lever, 3.0. Harder cases stay below it: a hard squeeze with a dry thread (2.6), something 4\,mm high in the way (lever 2.5 greased and 2.2 dry, jaw block 2.3, front bar 2.5 against yielding), and pulling the grips open with 30\,N against their stop (2.8, where the lever touches the foot rail). So grease the thread, stop squeezing if a card does not go down, and squeeze the first printed lever hard on a strip of wood before it goes near a board.
 
 \begin{table}[htbp]\centering\footnotesize\caption{All strength checks. FE: finite elements, highest point of the part away from the surfaces it is held by. Orange: below the rule.}\label{tab:all}
 \begin{tabular}{p{6.6cm}p{4.1cm}rrr}\toprule Part & load case & computed & strength & factor \\ \midrule
-\multicolumn{5}{l}{\textit{Steel bars: minimum yield 205 MPa (annealed 304, the weakest stock considered)}} \\
-Front bar, net section & full squeeze, 79 N & 44.4 MPa & 205 MPa & 4.6 \\
-Back bar, net section & full squeeze, 79 N & 40.5 MPa & 205 MPa & 5.1 \\
-Front bar, net section & jammed 4 mm high, 107 N & 60.4 MPa & 205 MPa & 3.4 \\
-Back bar, net section & jammed 4 mm high, 107 N & 55.0 MPa & 205 MPa & 3.7 \\
-\multicolumn{5}{l}{\textit{Steel bars, local peaks: yield 370 MPa (1018 cold-finished, the stock priced)}} \\
-Front bar, edge of the latch screw's hole (FE) & card 1 mm high, 86 N & 105 MPa & 370 MPa & 3.5 \\
-Back bar, edge of a foot-rail screw hole (FE) & card 1 mm high, 86 N & 66.8 MPa & 370 MPa & 5.5 \\
+\multicolumn{5}{l}{\textit{Steel bars, whole section: yield 370 MPa (1018 cold-finished)}} \\
+Front bar, net section & full squeeze, 78 N & 78.2 MPa & 370 MPa & 4.7 \\
+Back bar, net section & full squeeze, 78 N & 55.9 MPa & 370 MPa & 6.6 \\
+Front bar, net section & jammed 4 mm high, 106 N & 106 MPa & 370 MPa & 3.5 \\
+Back bar, net section & jammed 4 mm high, 106 N & 76.1 MPa & 370 MPa & 4.9 \\
+\multicolumn{5}{l}{\textit{Steel bars, local peaks: yield 370 MPa (1018 cold-finished)}} \\
+Front bar, corner of the notch (FE) & card 1 mm high, 85 N & 121 MPa & 370 MPa & 3.1 \\
+Front bar, corner of the notch (FE) & jammed 4 mm high, 106 N & 151 MPa & 370 MPa & \textbf{\color{warn}2.5} \\
+Back bar, highest point (FE) & card 1 mm high, 85 N & 65.3 MPa & 370 MPa & 5.7 \\
 \multicolumn{5}{l}{\textit{Foot rail: 4130 sheet, yield 517 MPa}} \\
-Foot rail with its new hole (FE) & pull-off, 40 N & 139 MPa & 517 MPa & 3.7 \\
+Foot rail with its new hole (FE) & pull-off, 40 N & 137 MPa & 517 MPa & 3.8 \\
 \multicolumn{5}{l}{\textit{Printed PETG: 36 MPa along the layers}} \\
-Jaw block, ring wall (FE) & 150 N squeeze, dry thread & 11.8 MPa & 36 MPa & 3.0 \\
-Lever, thread root (FE) & 150 N squeeze, greased & 9.6 MPa & 36 MPa & 3.8 \\
-Lever, thread root (FE) & 150 N squeeze, dry thread & 14.4 MPa & 36 MPa & \textbf{\color{warn}2.5} \\
-Body and fixed grip (FE) & 150 N squeeze & 9.7 MPa & 36 MPa & 3.7 \\
-Latch slide, over its screw (FE) & pull-off, 40 N & 8.8 MPa & 36 MPa & 4.1 \\
+Jaw block, ring (FE) & 150 N squeeze, dry thread & 11.3 MPa & 36 MPa & 3.2 \\
+Lever, thread root (FE) & 150 N squeeze, greased & 8.8 MPa & 36 MPa & 4.1 \\
+Lever, thread root (FE) & 150 N squeeze, dry thread & 12.1 MPa & 36 MPa & 3.0 \\
+Lever (FE) & 4 mm jam, greased & 11.6 MPa & 36 MPa & 3.1 \\
+Lever (FE) & 4 mm jam, dry thread & 15.9 MPa & 36 MPa & \textbf{\color{warn}2.3} \\
+Lever (FE) & pulled open, 30 N & 12.7 MPa & 36 MPa & \textbf{\color{warn}2.8} \\
+Jaw block, ring (FE) & 4 mm jam, greased & 14.9 MPa & 36 MPa & \textbf{\color{warn}2.4} \\
+Body and fixed grip (FE) & 150 N squeeze & 3.7 MPa & 36 MPa & 9.6 \\
+Latch slide, over its screw (FE) & pull-off, 40 N & 9.5 MPa & 36 MPa & 3.8 \\
 Far hook (FE) & pull-off, 40 N & 5.5 MPa & 36 MPa & 6.5 \\
-Hub under its washer, bearing & full squeeze, 79 N & 5.9 MPa & 36 MPa & 6.1 \\
-Body's plastic around an insert, bearing & 150 N squeeze & 1.5 MPa & 36 MPa & 24.7 \\
+Hub under its washer, bearing & full squeeze, 78 N & 5.8 MPa & 36 MPa & 6.2 \\
+Body's plastic around an insert, bearing & 150 N squeeze & 1.5 MPa & 36 MPa & 24.5 \\
 \multicolumn{5}{l}{\textit{Printed PETG: 20 MPa across the layers}} \\
-Jaw block (FE) & 150 N squeeze, dry thread & 6.6 MPa & 20 MPa & 3.0 \\
-Lever, thread root (FE) & 150 N squeeze, greased & 8.0 MPa & 20 MPa & \textbf{\color{warn}2.5} \\
-Lever, thread root (FE) & 150 N squeeze, dry thread & 8.9 MPa & 20 MPa & \textbf{\color{warn}2.2} \\
+Jaw block (FE) & 150 N squeeze, dry thread & 6.4 MPa & 20 MPa & 3.1 \\
+Lever, thread root (FE) & 150 N squeeze, greased & 6.7 MPa & 20 MPa & 3.0 \\
+Lever, thread root (FE) & 150 N squeeze, dry thread & 7.6 MPa & 20 MPa & \textbf{\color{warn}2.6} \\
+Lever (FE) & 4 mm jam, greased & 8.0 MPa & 20 MPa & \textbf{\color{warn}2.5} \\
+Lever (FE) & 4 mm jam, dry thread & 9.2 MPa & 20 MPa & \textbf{\color{warn}2.2} \\
+Jaw block (FE) & 4 mm jam, greased & 8.8 MPa & 20 MPa & \textbf{\color{warn}2.3} \\
 Far hook (FE) & pull-off, 40 N & 5.9 MPa & 20 MPa & 3.4 \\
 Latch slide (FE) & pull-off, 40 N & 2.9 MPa & 20 MPa & 7.0 \\
 \multicolumn{5}{l}{\textit{Screws: A2-70 proof stress 450 MPa}} \\
-Jaw block screws M3, tension with prying & full squeeze, 79 N & 70.5 N & 2264 N & 32.1 \\
-Pivot screws 6-32, tension & full squeeze, 79 N & 207 N & 2637 N & 12.7 \\
+Jaw block screws M3, tension with prying & full squeeze, 78 N & 69.8 N & 2264 N & 32.4 \\
+Pivot screws 6-32, tension & full squeeze, 78 N & 204 N & 2637 N & 12.9 \\
 Hinge screws M4, tension & spring preload & 58.8 N & 3951 N & 67.2 \\
-Latch screw M3, tension & pull-off, 40 N & 32.7 N & 2264 N & 69.3 \\
+Latch screw M3, tension & pull-off, 40 N & 35.4 N & 2264 N & 64.0 \\
 \bottomrule\end{tabular}\end{table}
 
 \clearpage\section{Loads}
@@ -70,24 +80,25 @@ Force to pull a card off & 40\,N & assumed; not measured \\
 Hard squeeze of the grips & 150\,N & assumed, as in versions A and B \\
 Friction of the thread & 0.15 greased, 0.35 dry & assumed bounds, as in versions A and B \\
 Strength of printed PETG & 36\,MPa along, 20\,MPa across the layers & as in versions A and B \\
-Yield of the steel & 205\,MPa / 370\,MPa & annealed 304 / cold-finished 1018 \\ \bottomrule\end{tabular}\end{table}
+Yield of the steel & 370\,MPa & cold-finished 1018 (annealed 304, 205\,MPa, is too soft) \\ \bottomrule\end{tabular}\end{table}
 
 \section{Where the forces go}
 Each bar is a lever held at three points (Fig.~\ref{fig:fbd}). The card pushes at the connector, $a = 104$\,mm in front of the hub; the hinge holds the rear end, $c = 64$\,mm behind it. Moments about the hinge give the pull of the hub,
 \begin{equation} F_\mathrm{hub} = F_\mathrm{card}\,\frac{a+c}{c} = 2.62\,F_\mathrm{card}, \end{equation}
-that is 207\,N at a full squeeze. The motherboard only feels the card's force, straight through the connector onto the anvil pad behind it.
+that is 204\,N at a full squeeze. The motherboard only feels the card's force, straight through the connector onto the anvil pad behind it.
 \begin{figure}[htbp]\centering\includegraphics[width=.86\textwidth]{fig/fbd.pdf}\caption{Forces on the two bars at a full squeeze, card seated.}\label{fig:fbd}\end{figure}
 
-\section{The bars: flat, curved or tapered}
+\section{The bars: a second strip where they bend}
 The bending moment rises in a straight line from the connector to the hub and falls again to the hinge (Fig.~\ref{fig:bend}). A bar's bending stress goes with $1/t^2$ and its flex with $1/t^3$, so steel is worth most at the hub and almost nothing at the tip. The tip is also where room is short: with the grips open the front bar tilts by 1.6\textdegree{} towards the next board.
-\begin{figure}[htbp]\centering\includegraphics[width=.9\textwidth]{fig/bending.pdf}\caption{Bending moment and stress along the bars at a full squeeze (79\,N on the card). Steps and peaks are the screw holes and the notch over the regulator and the power monitor.}\label{fig:bend}\end{figure}
+\begin{figure}[htbp]\centering\includegraphics[width=.9\textwidth]{fig/bending.pdf}\caption{Bending moment and stress along the bars at a full squeeze (78\,N on the card). Steps and peaks are the screw holes, the strip's ends and the notch over the regulator and the power monitor.}\label{fig:bend}\end{figure}
 
-Two shapes were compared from 5/16\,in stock (Fig.~\ref{fig:shape}): a curved back, and one straight taper of 1.95\textdegree. They are equally strong within a few percent. The straight taper was chosen because it is a single cut on a tilted vise, the same for both bars, and because it leaves a little more room at the board's edge.
+Four shapes were compared (Fig.~\ref{fig:shape}, Table~\ref{tab:bars}). A curved or tapered back is the strongest, but it has to be milled on a tilted vise, and cold-finished bar bows when one face is milled off, because the rolling left stresses in its skin. The strip needs a saw, epoxy and a drill press.
 \begin{figure}[htbp]\centering\includegraphics[width=.82\textwidth]{fig/shapes.pdf}\caption{Thickness of the front bar along the tool, and the room it has with the grips open.}\label{fig:shape}\end{figure}
-\begin{table}[htbp]\centering\small\caption{The three shapes at a full squeeze.}
-\begin{tabular}{lrrrrr}\toprule Bars & highest stress & flex at 72\,N & to the next board & to the card behind & both bars \\ \midrule
-Flat, 3/16\,in & 105\,MPa & 1.96\,mm & 0.3\,mm & 2.1\,mm & 362\,g \\ Curved back, 5/16\,in & 42\,MPa & 0.62\,mm & 0.8\,mm & 1.3\,mm & 495\,g \\ \textbf{Straight taper, 5/16\,in} & \textbf{45\,MPa} & \textbf{0.61\,mm} & \textbf{1.1\,mm} & \textbf{0.9\,mm} & \textbf{490\,g} \\ \bottomrule\end{tabular}\end{table}
-The price is 128\,g more steel per tool. Rounding the backs across their width instead of along their length would only remove steel: it makes a bar weaker.
+\begin{table}[htbp]\centering\small\caption{The shapes at a full squeeze.}\label{tab:bars}
+\begin{tabular}{lrrrrr}\toprule Bars & highest stress & flex at 72\,N & to the next board & both bars & made with \\ \midrule
+Flat, 3/16\,in & 102\,MPa & 1.95\,mm & 0.3\,mm & 362\,g & saw, drill \\ Curved back, 5/16\,in & 41\,MPa & 0.61\,mm & 0.8\,mm & 495\,g & CNC mill \\ Straight taper, 5/16\,in & 45\,MPa & 0.61\,mm & 1.1\,mm & 490\,g & mill, tilted vise \\ \textbf{Flat 3/16\,in + 1/8\,in strip} & \textbf{83\,MPa} & \textbf{0.74\,mm} & \textbf{0.3\,mm} & \textbf{480\,g} & \textbf{saw, epoxy, drill} \\ \bottomrule\end{tabular}\end{table}
+
+\textbf{The glue.} A finite-element model with the epoxy as a layer of its own (0.15\,mm, 3\,GPa) gives a mean shear stress of about 1\,MPa and a peak of 14\,MPa at the last tenths of a millimetre of the strip. J-B Weld states 1040\,psi (7.2\,MPa) as the mean shear strength of a standard lap joint on steel, which has the same kind of peak at its ends. The joint should therefore hold, but it does not have to: the pivot, body and jaw-block screws clamp the strips as well, and if the glue lets go altogether, the two pieces sliding on each other reach 83\,MPa and flex 1.6\,mm, still within the rule.
 
 \section{The hub's thread and the hand}
 The thread has ten starts, a mean radius of 9.95\,mm and a lead of 42.6\,mm per turn, a slope of 34\textdegree. The torque that pulls the bars together is
@@ -98,23 +109,42 @@ with $\mu'$ the friction coefficient corrected for the slanted flanks and $r_w =
 \section{The force limit}
 The hinge screws pass through two springs, each set to 59\,N by a 14.45\,mm gap between the bars. When the card pushes back with more than
 \begin{equation} F_\mathrm{limit} = 2\,F_\mathrm{spring}\,\frac{c}{a} = 72\,\mathrm{N}, \end{equation}
-the rear end of the front bar sinks onto the springs instead of pushing harder on the card (Fig.~\ref{fig:lim}). With the stiffer bars this matters more than before: without the springs, a 4\,mm obstacle would see over 600\,N.
+the rear end of the front bar sinks onto the springs instead of pushing harder on the card (Fig.~\ref{fig:lim}). Without the springs, a 4\,mm obstacle would see over 500\,N.
 \begin{figure}[htbp]\centering\includegraphics[width=.92\textwidth]{fig/limiter.pdf}\caption{Force on the card during the last part of the squeeze.}\label{fig:lim}\end{figure}
 
-The limit follows the springs one to one: springs 10\,\% soft or stiff move it to 65 or 80\,N, and 0.1\,mm on the gap moves it by 1.2\,N. Check each pair on a kitchen scale and correct it with a thin washer. A jam loads the spring wire to 1002\,MPa, so the limit should be checked again after one.
+The limit follows the springs one to one: springs 10\,\% soft or stiff move it to 65 or 80\,N, and 0.1\,mm on the gap moves it by 1.2\,N. Check each pair on a kitchen scale and correct it with a thin washer. A jam loads the spring wire to 990\,MPa, so the limit should be checked again after one.
+
+\section{Shaping the plastic for strength}
+\textbf{The weak spot.} With the grips closed, a hard squeeze ends on the stop post and hardly loads the lever near the hub. Half way it is different: if something 4\,mm high is in the way and the thread is dry, the hand pushes 37\,N on a 128\,mm arm and the bars pull on the hub with 278\,N. The roots of the thread then reached 18\,MPa along and 10.5\,MPa across the layers. With new teeth (below) it is 16 and 9.2\,MPa. The next place is the lever's neck, beside the hub, where the lever stops against the end of the foot rail. That inside corner had a radius of 1.2\,mm. The foot rail now ends 5\,mm sooner (its rear screw moves along), the radius is 14\,mm, and the neck's stress falls from 12 to 11\,MPa. The arm outside falls from 10 to 4\,MPa with its new outline.
+
+\textbf{The outlines.} Topology optimization starts from a block that fills all the room the lever and the body may take over the whole stroke, and repeats three steps: compute the stresses, add plastic where they peak, take it from where it carries nothing. The only quantity made as small as possible is the highest von Mises stress over six load cases at once: a 150\,N squeeze with the hand in three positions, the stroke with a sticky thread (40\,N), the grips pulled open against their stop (30\,N) and a 10\,N push sideways.
+
+Rules built in: every wall runs straight up from the print bed, so the parts print flat without supports; no wall and no gap is thinner than 3.2\,mm; the finger holes, the hub, the stops, the spring seats and the screw holes stay as they are. The search ran 280 rounds on a flat model (about 12\,000 cells per part). A first run with a tight limit on the plastic made a lighter lever, but its neck reached 20\,MPa in the 4\,mm case; so the limit was raised until it no longer mattered. Allowing a quarter more plastic for the lever did not lower the peak any further (7.6 against 7.5\,MPa in the stroke), and neither did filling the whole room: the neck between the bars decides, not the amount of plastic. The outlines were smoothed into splines, and the finished CAD parts were checked with the same finer finite elements as every other part.
+\begin{figure}[htbp]\centering\includegraphics[width=.95\textwidth]{fig/topo_rounds.png}\caption{The search from the full block (left) to the final outline (right). Dark: plastic.}\end{figure}
+\begin{table}[htbp]\centering\small\caption{Lowest factor of safety before and now, from the finite elements of the finished CAD parts.}
+\begin{tabular}{p{8.2cm}rr}\toprule & before & now \\ \midrule
+Lever: 4 mm in the way, dry thread & 1.9 & 2.2 \\ 
+Lever: 4 mm in the way, greased & 2.2 & 2.5 \\ 
+Lever: hard squeeze, dry thread & 2.2 & 2.6 \\ 
+Lever: hard squeeze, greased & 2.5 & 3.0 \\ 
+Jaw block: hard squeeze, dry & 3.0 & 3.1 \\ 
+Body: hard squeeze & 3.7 & 8.5 \\ \bottomrule\end{tabular}\end{table}
+
+\textbf{The thread's teeth.} The outlines do nothing for the roots of the thread, where the stress is a local peak. There a second search varied eight dimensions of the teeth (root and tip radius, width at root and tip, rounding, foot): a statistical model of all designs tried so far picks the next one to compute (47 tried, 20 of them could be built and were computed). The best teeth are narrower at the tip (30\,\% of the pitch instead of 41\,\%), which leaves room for a larger round at the root (1.4\,mm instead of 1.1\,mm). The grooves now run out into the plate in a 1.1\,mm round instead of a sharp corner. More or fewer teeth, deeper teeth and a wider hub were tried on the finished part and were not better. This is as far as the shape goes in the 14.4\,mm between the bars; a stronger filament for this one part would be the next step.
+
 
 \section{Stresses in the parts}
 
 
-Figure~\ref{fig:fe} shows the parts at their hardest loads. Three of them changed because of these checks:
+Figure~\ref{fig:fe} shows the parts at their hardest loads. Besides the lever, three of them changed because of these checks:
 \begin{itemize}
-\item \textbf{Jaw block.} The thread is taller and the mouth of the ring has a deep bevel. Before, each tooth ended in a thin wedge that carried load.
-\item \textbf{Latch.} In the first model a 1.7\,mm printed floor held the slide when a card is pulled off, and it reached 31\,MPa. The slide now hangs on a screw in the steel bar.
-\item \textbf{Foot rail.} Version B's part with a 4.5\,mm hole over capacitor C2 was recalculated: 139\,MPa against 135\,MPa without the hole.
+\item \textbf{Jaw block.} The mouth of the ring has a deep bevel. Before, each tooth ended in a thin wedge that carried load.
+\item \textbf{Latch.} In an earlier model a 1.7\,mm printed floor held the slide when a card is pulled off, and it reached 31\,MPa. The slide now hangs on a screw in the front bar. That screw's hole sits 5\,mm behind the strip's end, where the strip still helps.
+\item \textbf{Foot rail.} Version B's part with a 4.5\,mm hole over capacitor C2, cut 5\,mm shorter at the rear with that screw's hole moved to $x=-27.4$, was recalculated: 137\,MPa, a factor of 3.8.
 \end{itemize}
 \begin{figure}[htbp]\centering
-\begin{minipage}{.49\textwidth}\centering\includegraphics[width=\linewidth]{fig/fea_frontbar.png}\\ {\sffamily\footnotesize Front bar from inside: peak 105\,MPa at a screw hole}\end{minipage}\hfill
-\begin{minipage}{.49\textwidth}\centering\includegraphics[width=\linewidth]{fig/fea_backbar.png}\\ {\sffamily\footnotesize Back bar from inside: peak 67\,MPa}\end{minipage}\\[4pt] \includegraphics[width=.42\textwidth]{fig/scale_steel.pdf}\\[8pt]
+\begin{minipage}{.49\textwidth}\centering\includegraphics[width=\linewidth]{fig/fea_frontbar.png}\\ {\sffamily\footnotesize Front bar from inside: peak 121\,MPa at the notch}\end{minipage}\hfill
+\begin{minipage}{.49\textwidth}\centering\includegraphics[width=\linewidth]{fig/fea_backbar.png}\\ {\sffamily\footnotesize Back bar from inside: peak 65\,MPa}\end{minipage}\\[4pt] \includegraphics[width=.42\textwidth]{fig/scale_steel.pdf}\\[8pt]
 \begin{minipage}{.32\textwidth}\centering\includegraphics[width=\linewidth]{fig/fea_jaw_use.png}\\ {\sffamily\footnotesize Jaw block's ring, from below}\end{minipage}\hfill
 \begin{minipage}{.32\textwidth}\centering\includegraphics[width=\linewidth]{fig/fea_hub_close.png}\\ {\sffamily\footnotesize Hub on the lever, greased}\end{minipage}\hfill
 \begin{minipage}{.32\textwidth}\centering\includegraphics[width=\linewidth]{fig/fea_lever_use_greased.png}\\ {\sffamily\footnotesize Whole lever, 150\,N squeeze}\end{minipage}\\[6pt]
@@ -122,12 +152,12 @@ Figure~\ref{fig:fe} shows the parts at their hardest loads. Three of them change
 \begin{minipage}{.32\textwidth}\centering\includegraphics[width=\linewidth]{fig/fea_body.png}\\ {\sffamily\footnotesize Body, 150\,N squeeze}\end{minipage}\hfill
 \begin{minipage}{.32\textwidth}\centering\includegraphics[width=\linewidth]{fig/fea_hook.png}\\ {\sffamily\footnotesize Pads and far hook, 40\,N pull-off}\end{minipage}\\[4pt] \includegraphics[width=.5\textwidth]{fig/scale_petg.pdf}
 \caption{Finite-element stresses (curved quadratic tetrahedra, linear elastic, mesh refined at the peaks). Dark spots on screw seats are where the model holds the part, and are not counted.}\label{fig:fe}\end{figure}
-At the edges of the bars' screw holes the stress is about twice that of the plain bar. In steel under a load that is applied a few dozen times this is harmless; the factor there is 3.5 on cold-finished 1018. On soft 304 it would be 2.0 at that one edge, while the section as a whole keeps 4.6.
+The front bar's highest point is the rounded corner of the notch, 121\,MPa with a card 1\,mm high, a factor of 3.1 on cold-finished 1018. Annealed 304 is not strong enough for these bars.
 
 \section{Springs and screws}
 \begin{table}[htbp]\centering\small\caption{Springs. None can buckle: the first two are shorter than 2.6 times their mean diameter, the third runs on a pin and in a bore.}
 \begin{tabular}{llrr}\toprule Spring & position & force (N) & wire stress (MPa) \\ \midrule
-Limiter, Acxess PC051-360-7000-SST-0801 & as set & 58.8 & 676 \\ & 4\,mm jam & 87.1 & 1002 \\ Return and lift, PC028-375-7750-MW-0880 & closed & 9.9 & 688 \\ Latch, PC015-125-18000-MW-1000 & pulled & 5.1 & 790 \\ \bottomrule\end{tabular}\end{table}
+Limiter, Acxess PC051-360-7000-SST-0801 & as set & 58.8 & 676 \\ & 4\,mm jam & 86.0 & 990 \\ Return and lift, PC028-375-7750-MW-0880 & closed & 9.9 & 688 \\ Latch, PC015-125-18000-MW-1000 & pulled & 5.1 & 790 \\ \bottomrule\end{tabular}\end{table}
 All screws are far below their proof loads (Table~\ref{tab:all}). They need thread locker because they are loaded and unloaded, not because they are weak.
 
 \section{Clearances}
@@ -135,15 +165,16 @@ All screws are far below their proof loads (Table~\ref{tab:all}). They need thre
 \caption{The tool between two boards, seen from the side and from the front of the crate, to scale.}\label{fig:clear}\end{figure}
 \begin{table}[htbp]\centering\small\caption{Smallest gaps in the crate model over all eight boards (93, 94, 95, 97, 98, 99, 101, 102), grips open and closed, in place and at four points while sliding in. Cables are left out: they have to be moved aside.}
 \begin{tabular}{p{7.6cm}p{4.6cm}r}\toprule Neighbour & nearest part of the tool & gap (mm) \\ \midrule
-Next board's solder pins, grips open (1 mm kept for the pins) & front bar & 1.1 \\ 
-Next board's solder pins, any position & foot rail's flange & 0.9 \\ 
-SRAM card on the board behind, its regulator U2 & back bar & 0.9 \\ 
-SCROD above, its fiber connector & foot rail's screw heads & 0.4 \\ 
-SCROD above & foot rail & 0.66 \\ 
-RHIC modules below & jaw block, lower rail & 0.35 \\ \bottomrule\end{tabular}\end{table}
+Next board's solder pins, grips open (1 mm kept for the pins) & Front bar & 0.3 \\ 
+Next board's solder pins, any position & Far hook & 0.86 \\ 
+SRAM card on the board behind & Back bar & 0.66 \\ 
+Motherboard behind & Front bar & 0.91 \\ 
+SCROD above & Foot rail & 0.66 \\ 
+The SCROD's fiber connector & Foot rail's screw heads & 0.41 \\ 
+RHIC modules below & Jaw block & 0.35 \\ \bottomrule\end{tabular}\end{table}
 The exact interference check finds no overlap at any of the eight boards, nor in 49 of 50 positions of closing, opening and sliding, with and without a card. The one exception is squeezing the tool shut with a card in it and no board: the card then lands on the foot rail, so do not do that. The gaps above and below are smaller than the crate's own dimensions are known (some were read off photographs), so they need the printed fit test. They only guide the tool; no force acts there.
 
-On the card itself the front jaw stays off every soldered part at a full squeeze: 0.49\,mm over the memory chip U1, 0.54\,mm over R1 and R2, 0.91\,mm over D1, and about 1\,mm over R4 to R6. Nothing passes over the regulator U2, the new power monitor U3, C5 and R3. In a 4\,mm jam the closest approach is 0.16\,mm, over D1.
+On the card itself the front jaw stays off every soldered part at a full squeeze: 0.48\,mm over the memory chip U1, 0.52\,mm over R1 and R2, 0.88\,mm over D1, and about 1\,mm over R4 to R6. Nothing passes over the regulator U2, the new power monitor U3, C5 and R3. In a 4\,mm jam the closest approach is 0.12\,mm, over D1.
 
 \section{What is still not known}
 \begin{itemize}

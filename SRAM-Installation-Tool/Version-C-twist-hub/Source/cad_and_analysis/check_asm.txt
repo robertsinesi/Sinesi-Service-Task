@@ -1,0 +1,14 @@
+  0.0 mm up, lever  35.1 deg: thread 0.00 mm3, lever/front [], front/back [], lever/body 0.0
+  0.5 mm up, lever  39.3 deg: thread 0.00 mm3, lever/front [], front/back [], lever/body 0.0
+  1.0 mm up, lever  43.5 deg: thread 0.00 mm3, lever/front [], front/back [], lever/body 0.0
+  1.8 mm up, lever  50.0 deg: thread 0.00 mm3, lever/front [], front/back [], lever/body 0.0
+  2.5 mm up, lever  56.2 deg: thread 0.00 mm3, lever/front [], front/back [], lever/body 0.0
+  3.5 mm up, lever  64.7 deg: thread 0.00 mm3, lever/front [], front/back [], lever/body 0.0
+  4.5 mm up, lever  73.1 deg: thread 0.00 mm3, lever/front [], front/back [], lever/body 0.0
+  5.2 mm up, lever  79.0 deg: thread 0.00 mm3, lever/front [], front/back [], lever/body 0.0
+  6.0 mm up, lever  82.4 deg: thread 0.00 mm3, lever/front [], front/back [], lever/body 0.0
+  8.0 mm up, lever  82.4 deg: thread 0.00 mm3, lever/front [], front/back [], lever/body 0.0
+ 12.0 mm up, lever  82.4 deg: thread 0.00 mm3, lever/front [], front/back [], lever/body 0.0
+ 20.0 mm up, lever  82.4 deg: thread 0.00 mm3, lever/front [], front/back [], lever/body 0.0
+ 30.0 mm up, lever  82.4 deg: thread 0.00 mm3, lever/front [], front/back [], lever/body 0.0
+bad 0

@@ -1,0 +1,91 @@
+{
+ "gaps": [
+  [
+   "Next board's solder pins, grips open (1 mm kept for the pins)",
+   "Front bar",
+   "0.3"
+  ],
+  [
+   "Next board's solder pins, any position",
+   "Far hook",
+   "0.86"
+  ],
+  [
+   "SRAM card on the board behind",
+   "Back bar",
+   "0.66"
+  ],
+  [
+   "Motherboard behind",
+   "Front bar",
+   "0.91"
+  ],
+  [
+   "SCROD above",
+   "Foot rail",
+   "0.66"
+  ],
+  [
+   "The SCROD's fiber connector",
+   "Foot rail's screw heads",
+   "0.41"
+  ],
+  [
+   "RHIC modules below",
+   "Jaw block",
+   "0.35"
+  ]
+ ],
+ "film_rows": [
+  [
+   "Lever, jammed, dry",
+   "1.9",
+   "2.2"
+  ],
+  [
+   "Lever, jammed, greased",
+   "2.2",
+   "2.5"
+  ],
+  [
+   "Lever, squeezed, greased",
+   "2.5",
+   "3.0"
+  ],
+  [
+   "Body, squeezed",
+   "3.7",
+   "8.5"
+  ]
+ ],
+ "fa": {
+  "HUBTXT": "\\textbf{Design rule:} a factor of at least 3 on ordinary materials. With a greased thread, every part meets it in normal use, even under a hard 150\\,N squeeze; the lowest is the lever, 3.0. Harder cases stay below it: a hard squeeze with a dry thread (2.6), something 4\\,mm high in the way (lever 2.5 greased and 2.2 dry, jaw block 2.3, front bar 2.5 against yielding), and pulling the grips open with 30\\,N against their stop (2.8, where the lever touches the foot rail). So grease the thread, stop squeezing if a card does not go down, and squeeze the first printed lever hard on a strip of wood before it goes near a board.",
+  "AB": "10",
+  "AA": "4",
+  "NB": "12",
+  "NA": "11",
+  "TB": "18",
+  "TBX": "10.5",
+  "TA": "16",
+  "TAX": "9.2",
+  "FTB": "1.9",
+  "FTA": "2.2",
+  "RC": "14",
+  "HJ": "37",
+  "PV58": "7.6",
+  "PV72": "7.5",
+  "JJ": "2.3",
+  "OPF": "2.8",
+  "RF": "137",
+  "RK": "3.8",
+  "BB": "9.7",
+  "BA": "3.7",
+  "GP": "14",
+  "GF": "83",
+  "GX": "1.6",
+  "STIFF": "500",
+  "TOPOROWS": "Lever: 4 mm in the way, dry thread & 1.9 & 2.2 \\\\ \nLever: 4 mm in the way, greased & 2.2 & 2.5 \\\\ \nLever: hard squeeze, dry thread & 2.2 & 2.6 \\\\ \nLever: hard squeeze, greased & 2.5 & 3.0 \\\\ \nJaw block: hard squeeze, dry & 3.0 & 3.1 \\\\ \nBody: hard squeeze & 3.7 & 8.5",
+  "TOPOFIG": "\\begin{figure}[htbp]\\centering\\includegraphics[width=.95\\textwidth]{fig/topo_rounds.png}\\caption{The search from the full block (left) to the final outline (right). Dark: plastic.}\\end{figure}",
+  "THREADTXT": "\n\\textbf{The thread's teeth.} The outlines do nothing for the roots of the thread, where the stress is a local peak. There a second search varied eight dimensions of the teeth (root and tip radius, width at root and tip, rounding, foot): a statistical model of all designs tried so far picks the next one to compute (47 tried, 20 of them could be built and were computed). The best teeth are narrower at the tip (30\\,\\% of the pitch instead of 41\\,\\%), which leaves room for a larger round at the root (1.4\\,mm instead of 1.1\\,mm). The grooves now run out into the plate in a 1.1\\,mm round instead of a sharp corner. More or fewer teeth, deeper teeth and a wider hub were tried on the finished part and were not better. This is as far as the shape goes in the 14.4\\,mm between the bars; a stronger filament for this one part would be the next step.\n"
+ }
+}

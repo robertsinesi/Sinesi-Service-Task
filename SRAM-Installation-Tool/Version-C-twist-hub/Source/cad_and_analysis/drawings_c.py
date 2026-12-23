@@ -5,7 +5,7 @@ from matplotlib.backends.backend_pdf import PdfPages
 from build123d import *
 import tool_c as T
 plt.rcParams.update({"font.family": "Inter", "font.size": 8.5, "pdf.fonttype": 42})
-OUT = "/mnt/user-data/outputs/Version C - twist hub/Drawings/tool_C_metal_parts_1to1.pdf"
+OUT = "/mnt/user-data/outputs/C_drive/drawings/tool_C_metal_parts_1to1.pdf"
 INK, G, B, R = "#17202a", "#5b6673", "#2f6ea5", "#c62b2b"; X0, Y0 = T.BAR_X0, T.YB0
 def page(pdf, title, sub):
     f = plt.figure(figsize=(297 / 25.4, 210 / 25.4)); ax = f.add_axes([0, 0, 1, 1]); ax.set_xlim(0, 297); ax.set_ylim(0, 210); ax.axis("off")
@@ -28,41 +28,47 @@ def table(ax, x, y, rows, w, head=("Hole", "from rear", "from lower edge", "make
         for v, ww in zip(row, w): ax.text(xx, yy, v, size=8.5, weight="bold" if i == 0 else "normal", color=INK); xx += ww
         ax.plot([x - 1, x + sum(w)], [yy - 1.8] * 2, color=G, lw=.3 if i else .8)
 def dim(ax, a, b, y, t, up=True): ax.annotate("", (a, y), (b, y), arrowprops=dict(arrowstyle="<->", color=B, lw=.7, shrinkA=0, shrinkB=0)); ax.text((a + b) / 2, y + (1 if up else -3.6), t, ha="center", size=8, color=B)
-def side(ax, ox, L, y, k):
-    """the bar seen on edge: flat inner face below, tapered outer face above"""
-    x0 = T.TAPX - X0; t = T.BAR_T; te = T.bar_t(X0 + L); ax.plot([ox, ox + L, ox + L, ox + x0, ox, ox], [y, y, y + te, y + t, y + t, y], color=INK, lw=1.1)
-    ax.plot([ox + x0] * 2, [y - 1.5, y + t + 3], color=B, lw=.5); ax.text(ox - 2 if not isinstance(ax, M_) else ox - 2, y + 2.4, f"{t:.2f}", size=8, color=B, ha="right" if not isinstance(ax, M_) else "left"); ax.text(ox + L + 2, y + .5, f"{te:.1f}", size=8, color=B, ha="left" if not isinstance(ax, M_) else "right")
-    ax.text(ox + x0 / 2, y + t + 1.6, f"{x0:.0f} full thickness", size=8, color=B, ha="center"); ax.text(ox + (x0 + L) / 2, y + t + 1.6, f"straight taper, 1.95° ({L - x0:.1f} long)", size=8, color=B, ha="center")
+def side(ax, ox, L, y, xs):
+    """the bar seen on edge: flat inner face below, the strip on the outer face"""
+    a, b = xs[0] - X0, xs[1] - X0; t, te = T.BAR_T, T.BAR_1; mir = isinstance(ax, M_)
+    ax.plot([ox, ox + L, ox + L, ox, ox], [y, y, y + te, y + te, y], color=INK, lw=1.1); ax.plot([ox + a, ox + a, ox + b, ox + b], [y + te, y + t, y + t, y + te], color=INK, lw=1.1)
+    ax.text(ox - 2, y + .8, "4.76", size=8, color=B, ha="left" if mir else "right")
+    for q in (a, b): ax.plot([ox + q] * 2, [y + t + .5, y + t + 5.5], color=B, lw=.5)
+    ax.text(ox + (a + b) / 2, y + t + 1.6, f"strip 3.18 x 25.4 x {b - a:.0f}, glued on", size=8, color=B, ha="center"); ax.text(ox + a / 2, y + t + 1.6, f"{a:.1f}", size=8, color=B, ha="center")
 class M_: pass
 fm = lambda x, y: (f"{x - X0:.1f}", f"{y - Y0:.1f}")
 with PdfPages(OUT) as pdf:
-    ox, oy = 40, 120; f, ax = page(pdf, "Front bar", "One per tool. 5/16 x 1 in (7.94 x 25.4 mm) steel flat bar, 1018 cold-finished. Seen from the outside (screw-head side). Full size.")
-    s = T.PARTS["Front bar"]["s"]; L = T.XTIP - X0; outline(ax, s, T.ZF0 + 1.5, ox, oy); side(ax, ox, 88.5 - X0, 168, 1); rows = []
+    ox, oy = 40, 120; f, ax = page(pdf, "Front bar", "One per tool. 3/16 x 1 in flat bar with a 1/8 x 1 in strip glued on, both 1018 cold-finished. Seen from the outside (strip side). Full size.")
+    s = T.PARTS["Front bar"]["s"]; L = T.XTIP - X0; outline(ax, s, T.ZF0 + 1.5, ox, oy); side(ax, ox, 88.5 - X0, 168, T.XSF); [ax.plot([ox + q - X0] * 2, [oy, oy + 25.4], color=INK, lw=.8) for q in T.XSF]; rows = []
     for i, (x, y) in enumerate(T.SCR3): hole(ax, f"A{i+1}", x, y, 2.5, ox, oy, tap=True); rows.append((f"A{i+1}", *fm(x, y), "2.5 mm through, tap M3"))
-    for i, y in enumerate(T.YH): hole(ax, f"B{i+1}", T.XR, y, 4.8, ox, oy, 9.0); rows.append((f"B{i+1}", *fm(T.XR, y), "4.8 through, bore 9.0 x 3.2 deep, csk 90° at its floor"))
+    for i, y in enumerate(T.YH): hole(ax, f"B{i+1}", T.XR, y, 4.8, ox, oy, 8.9); rows.append((f"B{i+1}", *fm(T.XR, y), "4.8 mm through, countersink 90° to 8.9 mm on this side"))
     hole(ax, "C", *T.HUB, 8.0, ox, oy); rows.append(("C", *fm(*T.HUB), "8.0 mm through (hex key access to the pivot screw)"))
     for i, (x, y) in enumerate(T.STUD): hole(ax, f"D{i+1}", x, y, 4.0, ox, oy, 5.6); rows.append((f"D{i+1}", *fm(x, y), "4.0 mm through, light countersink to 5.6 mm on this side"))
     a, b, c = T.U2_NOTCH; dim(ax, ox, ox + L, oy + 31, f"{L:.1f}"); dim(ax, ox, ox + a - X0, oy - 8, f"{a - X0:.1f}", False); dim(ax, ox + a - X0, ox + b - X0, oy - 8, f"notch {b - a:.1f}", False); ax.annotate("", (ox + 130, oy), (ox + 130, oy + c - Y0), arrowprops=dict(arrowstyle="<->", color=B, lw=.7, shrinkA=0, shrinkB=0)); ax.text(ox + 131.5, oy + 3.5, f"{c - Y0:.1f}", size=8, color=B); ax.text(ox - 3, oy + 10, "rear", ha="right", size=8, color=G); ax.text(ox + L + 3, oy + 10, "tip", size=8, color=G)
-    table(ax, 40, 98, rows, (14, 24, 30, 90)); ax.text(206, 98, "Notes", weight="bold"); ax.text(206, 93, "Taper: one straight cut on the outer face, full\nthickness for the first 68 mm, then 1.95° down to\n3.4 mm at the tip. The inner face stays flat.\nCut the taper last, on a wedge or a tilted vise.\nNotch: inside corners R4. Outer corners R2.\nBreak all edges 0.3 mm. Finish: oil or cold black.", va="top", linespacing=1.55); pdf.savefig(f); plt.close(f)
-    f, ax = page(pdf, "Back bar", "One per tool. Same stock. Seen from behind (countersunk side), rear end on the right. Full size."); s = T.PARTS["Back bar"]["s"]; L = 86.5 - X0
+    table(ax, 40, 98, rows, (14, 24, 30, 90)); ax.text(206, 98, "Notes", weight="bold"); ax.text(206, 93, "1. Saw bar and strip. Sand the faces to be glued,\n    wipe with alcohol, glue with steel epoxy, clamp\n    flat overnight.\n2. Drill and tap bar and strip as one piece.\n3. Notch: drill two 1/2 in holes in its corners\n    (R6.35), saw out the rest, file smooth.\nOuter corners R2. Break all edges 0.3 mm.\nFinish: oil or cold black.", va="top", linespacing=1.55); pdf.savefig(f); plt.close(f)
+    f, ax = page(pdf, "Back bar", "One per tool. Same bar, same strip. Seen from behind (strip side), rear end on the right. Full size."); s = T.PARTS["Back bar"]["s"]; L = 86.5 - X0
     # seen from behind: mirrored left-right
     class M(M_):                                   # mirrored axes helper
         def __init__(s, ax): s.ax = ax
         def plot(s, x, y, **k): s.ax.plot([2 * 40 + L - v for v in np.atleast_1d(x)], y, **k)
         def text(s, x, y, t, **k): s.ax.text(2 * 40 + L - x, y, t, **k)
-    m = M(ax); outline(m, s, T.ZB1 - 1.5, ox, oy); side(m, ox, 86.5 - X0, 168, 1); rows = []
+    m = M(ax); outline(m, s, T.ZB1 - 1.5, ox, oy); side(m, ox, 86.5 - X0, 168, T.XSB); [m.plot([ox + q - X0] * 2, [oy, oy + 25.4], color=INK, lw=.8) for q in T.XSB]; rows = []
     hole(m, "E", *T.HUB, 3.8, ox, oy, 7.9); rows.append(("E", *fm(*T.HUB), "3.8 mm through, countersink 82° to 7.9 mm on this side"))
     for i, (x, y) in enumerate(T.BODY_SCR): hole(m, f"F{i+1}", x, y, 4.5, ox, oy, 8.9); rows.append((f"F{i+1}", *fm(x, y), "4.5 mm through, countersink 90° to 8.9 mm on this side"))
     for i, y in enumerate(T.YH): hole(m, f"G{i+1}", T.XR, y, 3.3, ox, oy, tap=True); rows.append((f"G{i+1}", *fm(T.XR, y), "3.3 mm through, tap M4"))
-    for i, x in enumerate((-33.0, -15.0)):
+    for i, x in enumerate(T.RAIL_X):
         cx = 40 + L - (x - X0); ax.plot([cx - 1.25, cx - 1.25, cx + 1.25, cx + 1.25], [oy + 25.4, oy + 18.9, oy + 18.9, oy + 25.4], color=INK, lw=.7, ls="--"); ax.text(cx + 2, oy + 26.4, f"H{i+1}", size=7.5, color=R, weight="bold"); rows.append((f"H{i+1}", f"{x - X0:.1f}", "in the upper edge", "2.5 mm, 6.5 deep, 2.4 mm from the flat face, tap M3"))
     dim(ax, 40, 40 + L, oy + 31, f"{L:.1f}"); ax.text(40 + L + 3, oy + 10, "rear", size=8, color=G); ax.text(37, oy + 10, "tip", ha="right", size=8, color=G)
-    table(ax, 40, 98, rows, (14, 24, 34, 90)); ax.text(205, 98, "Notes", weight="bold"); ax.text(205, 93, "Same taper as the front bar. Outer corners R2.\nBreak all edges 0.3 mm.\nThe hinge gap is set with the M4 screws in G1, G2:\n14.45 ± 0.1 mm between the bars, grips at the\nseated position; then thread locker.", va="top", linespacing=1.55); pdf.savefig(f); plt.close(f)
-    f, ax = page(pdf, "Foot rail: two changes to version B's part", "One per tool. 0.063 in 4130 sheet, cut and bent as in version B's drawing. Flange seen from the card's side. Full size."); s = T.PARTS["Foot rail"]["s"]
+    table(ax, 40, 98, rows, (14, 24, 34, 90)); ax.text(205, 98, "Notes", weight="bold"); ax.text(205, 93, f"Glue the strip on first, {T.XSB[0] - X0:.1f} mm from the rear end,\nthen drill as one piece.\nOuter corners R2. Break all edges 0.3 mm.\nThe hinge gap is set with the M4 screws in G1, G2:\n14.45 ± 0.1 mm between the bars, grips at the\nseated position; then thread locker.", va="top", linespacing=1.55); pdf.savefig(f); plt.close(f)
+    f, ax = page(pdf, "Foot rail: three changes to version B's part", "One per tool. 0.063 in 4130 sheet, cut and bent as in version B's drawing. Flange seen from the card's side. Full size."); s = T.PARTS["Foot rail"]["s"]
     q = (s & T.box(40, 90, 3, 14.0, 2.6, 2.602)).faces().sort_by(Axis.Z)[-1]
     for w in q.wires(): p = np.array([(v.X, v.Y) for v in (w.position_at(i / 500) for i in range(501))]); ax.plot(p[:, 0] - 40 + 60, p[:, 1] + 120, color=INK, lw=1.1)
     bbq = q.bounding_box(); cx, cy, d = T.C2_WIN; ax.text(60 + 50, 150, "wall (bent up)", ha="right", size=8, color=G); ax.plot([60 + cx - 40 - 4, 60 + cx - 40 + 4], [120 + cy] * 2, color=B, lw=.4); ax.plot([60 + cx - 40] * 2, [120 + cy - 4, 120 + cy + 4], color=B, lw=.4)
     ax.annotate(f"1. new hole {d:.1f} mm, over capacitor C2", (60 + cx - 40 + 2, 120 + cy + 1.5), (125, 146), arrowprops=dict(arrowstyle="-", color=R, lw=.7), color=R, size=9); ax.annotate("2. flange ends 1.3 mm earlier (clear of the far hook)", (60 + bbq.max.X - 40, 120 + 6), (125, 126), arrowprops=dict(arrowstyle="-", color=R, lw=.7), color=R, size=9)
     dim(ax, 60 + cx - 40, 60 + bbq.max.X - 40, 113, f"{bbq.max.X - cx:.1f}", False); dim(ax, 60 + bbq.min.X - 40, 60 + bbq.max.X - 40, 105, f"{bbq.max.X - bbq.min.X:.1f}", False); ax.annotate("", (56, 120 + bbq.min.Y), (56, 120 + cy), arrowprops=dict(arrowstyle="<->", color=B, lw=.7, shrinkA=0, shrinkB=0)); ax.text(54.5, 120 + (cy + bbq.min.Y) / 2 - 1, f"{cy - bbq.min.Y:.1f}", ha="right", size=8, color=B)
-    ax.text(40, 88, "The rest of the part, its flat pattern and its two M3 holes stay as in Version-B-force-limiter/Drawings (foot_rail_flat.dxf). The new shape is in\nCAD/STEP metal parts/Foot rail.step. Glue the 0.9 mm ESD shoe under the flange and the 0.5 mm ESD cover on top: no steel faces a board.", va="top", linespacing=1.6); pdf.savefig(f); plt.close(f)
+    q = (s & T.box(-60, 100, 15.5, 15.502, -30, 30)).faces().sort_by(Axis.Y)[-1]; ox, oz = 60 + 31.5, 44; ax.text(60 - 20, 66, "Wall, seen from above", size=8, color=G)
+    for w in q.wires(): p = np.array([(v.X, v.Z) for v in (w.position_at(i / 600) for i in range(601))]); ax.plot(p[:, 0] + ox, p[:, 1] + oz, color=INK, lw=1.1)
+    e, (h1, h2) = T.RAIL_END, T.RAIL_X; dim(ax, ox + e, ox + h1, 24, f"{h1 - e:.1f}", False); dim(ax, ox + h1, ox + h2, 24, f"{h2 - h1:.1f}", False)
+    ax.annotate(f"3. rear end 5 mm shorter, filed flat (it stops the lever);\n    its 3.4 mm hole {h1 - e:.1f} mm from the end, the front hole stays", (ox + h1, oz + T.ZEDGE), (125, 66), arrowprops=dict(arrowstyle="-", color=R, lw=.7), color=R, size=9)
+    ax.text(40, 88, "The rest of the part, its flat pattern and front M3 hole stay as in Version-B-force-limiter/Drawings (foot_rail_flat.dxf). The new shape is in\nfoot_rail.step in this folder. Glue the 0.9 mm ESD shoe under the flange and the 0.5 mm ESD cover on top: no steel faces a board.", va="top", linespacing=1.6); pdf.savefig(f); plt.close(f)
 print("ok")
