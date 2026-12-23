@@ -16,7 +16,7 @@ const dec=(b,A)=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.len
 /* labels, in slide pixels: made once, then only moved */
 const ovl=document.createElementNS("http://www.w3.org/2000/svg","svg");ovl.setAttribute("class","ov");const labBox=document.createElement("div");labBox.className="labs";const labs=[];
 function labels(L){while(labs.length<L.length){const d=document.createElement("div");d.className="lb";labBox.appendChild(d);const l=document.createElementNS("http://www.w3.org/2000/svg","line"),c=document.createElementNS("http://www.w3.org/2000/svg","circle");l.setAttribute("stroke-width","2");c.setAttribute("r","4.5");ovl.append(l,c);labs.push({d,l,c,on:true,t:null,w:0})}
- const k=Math.min(1.15,VW/1000+.1),dark=GS.split<.5;labs.forEach((b,i)=>{const {d,l,c}=b,q=L[i],v=!!q;if(b.on!==v){b.on=v;d.style.display=l.style.display=c.style.display=v?"":"none"}if(!q)return;const p=q.p.clone().project(GS.cam),x=(p.x+1)/2*VW,y=(1-p.y)/2*VH;if(b.t!==q.t||b.r!==q.r||!b.w){d.textContent=b.t=q.t;b.r=q.r;d.className="lb"+(q.r?" r":"");b.w=d.offsetWidth;b.h=d.offsetHeight}const co=q.r?"#c62828":dark?"#cfe2f5":"#024731",w=b.w,h=b.h,X=Math.max(w/2+6,Math.min(VW-w/2-6,x+q.d[0]*k)),Y=Math.max(h/2+6,Math.min(VH-h/2-6,y+q.d[1]*k));d.style.transform="translate("+(X-w/2)+"px,"+(Y-h/2)+"px)";for(const [a,z] of [["x1",x],["y1",y],["x2",X],["y2",Y],["stroke",co]])l.setAttribute(a,z);c.setAttribute("cx",x);c.setAttribute("cy",y);c.setAttribute("fill",co)})}
+ const k=Math.min(1.15,VW/1000+.1),dark=GS.split<.5;labs.forEach((b,i)=>{const {d,l,c}=b,q=L[i],v=!!q;if(b.on!==v){b.on=v;d.style.display=l.style.display=c.style.display=v?"":"none"}if(!q)return;const p=q.p.clone().project(GS.cam),x=(p.x+1)/2*VW,y=(1-p.y)/2*VH;if(b.t!==q.t||b.r!==q.r||!b.w){d.textContent=b.t=q.t;b.r=q.r;d.className="lb"+(q.r?" r":"");b.w=d.offsetWidth;b.h=d.offsetHeight}const co=q.r?"#c62828":dark?"#cfe2f5":"#024731",w=b.w,h=b.h,X=Math.max(w/2+6,Math.min(VW-w/2-6,x+q.d[0]*k)),Y=Math.max(h/2+6,Math.min(VH-h/2-58,y+q.d[1]*k));d.style.transform="translate("+(X-w/2)+"px,"+(Y-h/2)+"px)";for(const [a,z] of [["x1",x],["y1",y],["x2",X],["y2",Y],["stroke",co]])l.setAttribute(a,z);c.setAttribute("cx",x);c.setAttribute("cy",y);c.setAttribute("fill",co)})}
 E.drag(el,()=>SCALE);
 '''
 DIMS = r'''
@@ -30,7 +30,7 @@ let dimsDone=0;async function dimsDraw(){const s=wipe($("dims")),Q=N.dim,f1=x=>x
  const l0=Math.min(Q.body[0],Q.lever[0]),l1=Q.front[1],yt=Q.lever[3],y0=Math.min(Q.front[2],Q.lever[2]),z0=Q.back[4],z1=Math.max(Q.front[5],Q.foot[5]);
  H(l0,l1,ya(yt)-22,[ya(yt)+34,ya(Q.front[3])-26],f1(l1-l0));H(Q.xr,Q.hub[0],ya(-27),[ya(4),ya(-6)],f1(Q.hub[0]-Q.xr));H(Q.hub[0],64,ya(-27),[ya(-6),ya(-12)],f1(64-Q.hub[0]));
  Vv(ya(yt),ya(y0),fx(l1)+34,[fx(-128),fx(l1)+4],f1(yt-y0),{ty:ya(62)});Vv(ya(Q.front[3]),ya(Q.front[2]),fx(l1)+10,[fx(l1)+2,fx(l1)+2],"");sv(s,"text",{x:fx(l1)-8,y:ya(24),"text-anchor":"end",class:"dm"},f1(Q.front[3]-Q.front[2]));
- Vv(yb(z1),yb(z0),fx(l1)+34,[fx(84.5),fx(-3)],f1(z1-z0));H(0,l1,yb(-24),[yb(-14.6),yb(8)],f1(l1)+" from the board’s edge to the tip");
+ Vv(yb(z1),yb(z0),fx(l1)+34,[fx(84.5),fx(-3)],f1(z1-z0));H(0,l1,yb(-27),[yb(-14.6),yb(8)],f1(l1)+" board edge to tip");
  sv(s,"text",{x:fx(-203),y:ya(148),class:"tx b"},"from the front");sv(s,"text",{x:fx(-203),y:yb(24),class:"tx b"},"from below")}
 '''
 views = open(D + "views.js").read(); charts = open(D + "charts.js").read(); slides = open(D + "slides.js").read(); main = open(D + "main.js").read()
