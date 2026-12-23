@@ -9,5 +9,5 @@ def place(F, slot, on=True, hide=()):
     t = anchor(slot); m = S.M4(t=-t)
     for n in S.CRATE:
         F.mat(n, m, world=False); r = F.O[S.IDX[n]]; r["visible"] = on; op = S.META[S.IDX[n]].get("op", 1); r["alpha"] = 1.0 if op > .95 else max(op * .5, .05); r["edge"] = .55; r["shadow"] = op > .95
-        if n == f"SRAM_aux_{SL[slot]}_s{slot}" or any(h in n for h in hide): r["visible"] = 0
+        if n == f"SRAM card {NAME[slot]}" or any(h in n for h in hide): r["visible"] = 0
     return t

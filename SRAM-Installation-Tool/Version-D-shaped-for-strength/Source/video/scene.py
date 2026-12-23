@@ -4,14 +4,14 @@ sys.path.insert(0, "/home/claude/d")
 import contextlib, io
 import tool_d as T
 A = json.load(open("/home/claude/d/analysis_d.json"))
-OBJ = np.dtype([("m", "f4", 12), ("col", "f4", 3), ("metal", "f4"), ("rough", "f4"), ("emis", "f4"), ("alpha", "f4"), ("edge", "f4"), ("visible", "i4"), ("clip", "i4"), ("bend", "i4"), ("shadow", "i4")])
+OBJ = np.dtype([("m", "f4", 12), ("col", "f4", 3), ("metal", "f4"), ("rough", "f4"), ("emis", "f4"), ("alpha", "f4"), ("edge", "f4"), ("visible", "i4"), ("clip", "i4"), ("bend", "i4"), ("shadow", "i4"), ("zb", "f4"), ("tex", "f4")])
 CAM = np.dtype([("eye", "f4", 3), ("right", "f4", 3), ("up", "f4", 3), ("fwd", "f4", 3), ("fx", "f4"), ("cx", "f4"), ("cy", "f4"), ("ortho", "f4"), ("light", "f4", 3), ("key", "f4"), ("amb", "f4"), ("lc", "f4", 3), ("lr", "f4"),
-    ("plane", "f4", 4), ("capcol", "f4", 3), ("capmix", "f4"), ("bg0", "f4", 3), ("bg1", "f4", 3), ("fog0", "f4"), ("fog1", "f4"), ("ao_r", "f4"), ("ao_s", "f4"), ("edge_w", "f4"), ("floorfade", "f4"), ("focus", "f4", 3), ("bx0", "f4"), ("bdx", "f4"), ("bn", "i4"), ("floor_obj", "i4")])
-L = ctypes.CDLL("/home/claude/vid/librender.so"); PT = ctypes.c_void_p
+    ("plane", "f4", 4), ("capcol", "f4", 3), ("capmix", "f4"), ("bg0", "f4", 3), ("bg1", "f4", 3), ("fog0", "f4"), ("fog1", "f4"), ("ao_r", "f4"), ("ao_s", "f4"), ("edge_w", "f4"), ("floorfade", "f4"), ("focus", "f4", 3), ("bx0", "f4"), ("bdx", "f4"), ("bn", "i4"), ("floor_obj", "i4"), ("sky", "f4", 3), ("fill", "f4"), ("soft", "f4"), ("softmax", "f4")])
+L = ctypes.CDLL("/home/claude/vid4/librender.so"); PT = ctypes.c_void_p
 def lin(h):
     if isinstance(h, str): h = [int(h[i:i+2], 16) / 255 for i in (1, 3, 5)]
     return [c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4 for c in h]
-Q = np.load("/home/claude/vid/meshes.npz"); META = json.load(open("/home/claude/vid/meta.json"))
+Q = np.load("/home/claude/vid4/meshes.npz"); META = json.load(open("/home/claude/vid4/meta.json"))
 def tube_mesh(path, r, sides=9):
     P = np.asarray(path, float); d = np.gradient(P, axis=0); d /= np.linalg.norm(d, axis=1)[:, None]
     ref = np.zeros_like(P); c = P.mean(0); ax = P[-1] - P[0]; ax = ax / (np.linalg.norm(ax) + 1e-9)
@@ -32,7 +32,7 @@ def addobj(name, V, N, F, **kw):
     i = len(META); META.append(dict(name=name, v0=len(v), nv=len(V), nf=len(F), **kw)); f = np.concatenate([f, (F + len(v)).astype(np.int32)]); o = np.concatenate([o, np.full(len(F), i, np.int32)]); vo = np.concatenate([vo, np.full(len(V), i, np.int32)])
     v = np.concatenate([v, V.astype(np.float32)]); n = np.concatenate([n, N.astype(np.float32)])
 for nm, k, L0 in (("spring limiter 1", "limiter", 14.45), ("spring limiter 2", "limiter", 14.45), ("spring return", "return", 30.0), ("spring lift", "return", 13.0), ("spring latch", "latch", 21.9)):
-    P = coil_pts(k, L0); V, N = tube_mesh(P, T.SPRINGS[k]["wire"] / 2); addobj(nm, V, N, tube_faces(len(P)), kind="spring", g="none", col=lin("#4d86b8" if "limiter" in nm else "#c9ced6"), metal=1, rough=.35)
+    P = coil_pts(k, L0); V, N = tube_mesh(P, T.SPRINGS[k]["wire"] / 2); addobj(nm, V, N, tube_faces(len(P)), kind="spring", g="none", col=lin("#cfd1d5" if "limiter" in nm else "#b9bbbf"), metal=1, rough=.26)
 def arrow_mesh(L, r=2.2, head=7.0, rh=5.2, seg=24):
     a = np.linspace(0, 2 * np.pi, seg, endpoint=False); prof = [(0, 0), (0, r), (L - head, r), (L - head, rh), (L, 0)]; V, N, F = [], [], []; k = 0
     for (z0, r0), (z1, r1) in zip(prof[:-1], prof[1:]):
@@ -46,6 +46,8 @@ for i in range(6):
 # contact patches of pads / parts, drawn as thin plates in colour
 IDX = {m["name"]: i for i, m in enumerate(META)}; NO = len(META)
 f = np.ascontiguousarray(f.astype(np.int32)); o = np.ascontiguousarray(o); vo = np.ascontiguousarray(vo); v = np.ascontiguousarray(v); n = np.ascontiguousarray(n)
+uv = np.ascontiguousarray(np.concatenate([Q["uv"], np.zeros((len(v) - len(Q["uv"]), 2), np.float32)])); tm = np.ascontiguousarray(np.concatenate([Q["tm"], np.full(len(f) - len(Q["tm"]), -1, np.int32)])); MATS = np.load("/home/claude/vid4/mats.npy"); TXI = np.load("/home/claude/vid4/texidx.npy"); TXB = np.fromfile("/home/claude/vid4/tex.bin", np.uint8)
+L.set_tex(*[a.ctypes.data_as(PT) for a in (uv, tm, MATS, TXB, TXI)], len(TXI), v.ctypes.data_as(PT), f.ctypes.data_as(PT), len(f))
 TOOL = [m["name"] for m in META if m["kind"] == "tool"]; CARD = [m["name"] for m in META if m["kind"] == "card"]; CRATE = [m["name"] for m in META if m["kind"] == "crate"]
 R_W = np.array([[0, 0, -1.0], [-1, 0, 0], [0, 1, 0]])      # tool axes to the room: x into the crate = -Y, y up = Z, z = -X
 def M4(R=np.eye(3), t=(0, 0, 0)): m = np.eye(4); m[:3, :3] = R; m[:3, 3] = t; return m
@@ -65,8 +67,8 @@ class Frame:
     """one picture: call pose(), show(), cam(), then draw()"""
     def __init__(s, W=1920, H=1080):
         s.W, s.H = W, H; s.O = np.zeros(NO, OBJ); s.c = np.zeros(1, CAM); I = np.eye(4)[:3].ravel()
-        for i, m in enumerate(META): s.O[i] = (I, m["col"], m["metal"], m["rough"], 0, 1, 1, 0, 0, 0, 1)
-        s.v, s.n = v, n; c = s.c[0]; c["key"] = 1.15; c["amb"] = .78; c["light"] = (-.45, .75, 1.35); c["bg0"] = lin("#f7f9fb"); c["bg1"] = lin("#dde3ea"); c["ao_r"] = 9; c["ao_s"] = 1.15; c["edge_w"] = .55; c["floorfade"] = 900; c["floor_obj"] = -1; c["capcol"] = lin("#e2574c"); c["capmix"] = 0; c["bx0"] = BX[0]; c["bdx"] = BX[1] - BX[0]; c["bn"] = len(BX)
+        for i, m in enumerate(META): s.O[i] = (I, m["col"], m["metal"], m["rough"], 0, 1, 1, 0, 0, 0, 1, 0, 1 if m["kind"] in ("tool", "card", "mb", "nb", "crate") else 0)
+        s.v, s.n = v, n; c = s.c[0]; c["key"] = 1.18; c["amb"] = .62; c["light"] = (-.95, .55, 1.25); c["sky"] = (0, 0, 1); c["fill"] = .15; c["soft"] = .10; c["softmax"] = 7; c["bg0"] = lin("#f7f9fb"); c["bg1"] = lin("#dde3ea"); c["ao_r"] = 9; c["ao_s"] = 1.25; c["edge_w"] = .55; c["floorfade"] = 900; c["floor_obj"] = -1; c["capcol"] = lin("#e2574c"); c["capmix"] = 0; c["bx0"] = BX[0]; c["bdx"] = BX[1] - BX[0]; c["bn"] = len(BX)
         s.F = 0.0; s.world = np.eye(4); s.world[:3, :3] = R_W; s.mats = {}
         s.bA = np.zeros(len(BX), np.float32); s.bB = np.zeros(len(BX), np.float32)
     def mat(s, name, m4, world=True):
@@ -104,6 +106,7 @@ class Frame:
     def show(s, names, on=True, **kw):
         for nm in ([names] if isinstance(names, str) else names):
             r = s.O[IDX[nm]]; r["visible"] = on
+            if "col" in kw and "tex" not in kw: r["tex"] = 0
             for k, x in kw.items(): r[k] = lin(x) if k == "col" and isinstance(x, str) else x
     def board(s, on=True, nxt=False, scrod=True, rhic=True):
         for nm in ("mb board", "mb plug", "mb scrod", "mb rhic", "next board"): s.mat(nm, np.eye(4)); s.O[IDX[nm]]["visible"] = on

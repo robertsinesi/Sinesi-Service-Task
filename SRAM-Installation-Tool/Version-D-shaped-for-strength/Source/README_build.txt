@@ -9,5 +9,10 @@ shape_optimization/  topo.py: stress-minimizing topology optimization (density m
 documents/           nums.py collects the numbers, figs.py, feafig.py and topofig.py draw, fa_tex.py and bg_tex.py write the PDFs.
 web/                 build_web.py makes the two 3D pages, stills.py the assembly pictures.
 slides/              build_deck.py makes tool_D_presentation.html (needs crate.mp4 from video/crate_clip.py).
-video/               meshes.py, video.py, mux.py make the film; pics.py the renders.
+model_3d/            tool_D_3D_model.html and the .glb files. geo.py: CAD to triangles with softened edges; tex.py: steel and layer lines;
+                     pcb.py: boards from KiCad; boards.py, crate_geo.py, cables.py: the crate; build.py, pack.mjs, bundle.mjs: the page
+                     (three.js, npm); export.py: the .glb files with animations.
+                     The light in the page is calculated in Blender (bpy) and stored in the model: atlas.py lays out the surfaces,
+                     light/bake.py and bake_crate.py calculate, enc.py cleans and packs. light/hero.py: pictures. VER=C makes version C.
+video/               meshes4.py (geometry and pictures from model_3d), video.py, mux.py make the film; pics.py the renders.
 The paths in the scripts point to /home/claude/... and to a clone of Sinesi-Service-Task: adjust them.
