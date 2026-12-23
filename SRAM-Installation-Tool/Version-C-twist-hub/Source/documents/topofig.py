@@ -10,5 +10,5 @@ for r, (k, c) in enumerate((("lever", "#d99a12"), ("body", "#d9701a"))):
     d = D[k]; n = d["nf"]; cm = LC.from_list("", ["white", c])
     for j, i in enumerate((0, 2, 6, 34, n - 1)):
         A = fr(d, i); a = ax[r, j]; a.imshow(A.T, origin="lower", cmap=cm, vmin=0, vmax=1, interpolation="bicubic"); a.axis("off"); q_ = np.where(fr(d, 0).max(0) > .03)[0]; a.set_ylim(q_[0] - 2, q_[-1] + 3)
-        if r == 0: a.set_title(("start", "round 16", "round 48", "round 272", "built")[j], fontsize=11, color="#1f2d3d")
+        if r == 0: a.set_title(("start", "round 16", "round 48", "round 272", "final shape")[j], fontsize=11, color="#1f2d3d")
 f.savefig("fig/topo_rounds.png", dpi=200, bbox_inches="tight", pad_inches=.05)

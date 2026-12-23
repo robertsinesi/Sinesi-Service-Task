@@ -51,3 +51,5 @@ sliding off, card stays, 110 mm out                        0 overlaps
 
 poses with overlaps: 1
 board  93 (slot  8):  51 crate parts near, 0 overlaps
+board  94 (slot  9):  77 crate parts near, 0 overlaps
+board  95 (slot 12):  51 crate parts near, 0 overlaps
