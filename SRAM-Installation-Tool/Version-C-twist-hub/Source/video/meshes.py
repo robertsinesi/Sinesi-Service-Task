@@ -32,7 +32,7 @@ for n, p in T.PARTS.items():
     c, m, r = COL.get(n, (p["c"], 1 if p["mat"] in ("steel", "18-8", "A2", "Al", "brass", "302") else 0, .35 if p["mat"] in ("steel", "18-8", "A2", "Al", "brass") else .6))
     if p["mat"] == "ESD-PETG": c = "#2a2e35"
     sol = p["s"]
-    if n in ("Body screws M4 x 16 flat head", "Hinge screws M4 x 25 flat head", "Jaw block screws M3 x 12 button head", "Foot rail screws M3 x 8 and washers", "Threaded inserts M4 x 8.1", "Anvil pad") and False: pass
+    if n in ("Body screws M4 x 16 flat head", "Hinge screws M4 x 25 flat head", "Jaw block screws M3 x 8 button head", "Foot rail screws M3 x 8 and washers", "Threaded inserts M4 x 8.1", "Anvil pad") and False: pass
     addmesh(n, *tess(sol), kind="tool", g=p["g"], col=lin(c), metal=m, rough=r)
 # the card, real parts from KiCad
 card = import_step(REPO + "/Source/card3d/sram_card_tool_frame.step")

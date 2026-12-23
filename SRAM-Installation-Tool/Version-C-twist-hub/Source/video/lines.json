@@ -13,12 +13,10 @@
  "08a": "To take a card off, pull the red tab and slide the tool all the way in, with the grips open.",
  "08b": "Close the grips until the pads touch the card. Let go of the tab, and draw the tool back until it stops. The hook and the latch are now under the card.",
  "08c": "Open the grips, and the tool lifts the card straight off its connector.",
- "10": "Parts for four tools cost about one hundred and sixty dollars. Four of version B cost two hundred and ninety-four.",
+ "10": "Parts for four tools cost about one hundred and fifty dollars. Four of version B cost two hundred and ninety-four.",
  "11": "Before cutting steel, three things need a check: the real push force, the distance from the board's edge to its connector, and a printed fit test in the crate.",
  "09a": "It goes together on a table with hand tools.",
  "09b": "The front bar simply screws itself onto the hub.",
- "12": "Under load, the bars bend the most at the hub. So each flat bar gets a second strip of steel, glued on where it bends. The stress drops by about a fifth, and the tool flexes less than half as much. Both pieces are sawn from plain flat bar. Nothing has to be milled.",
- "12b": "The bars stay thin at the tip, because the next board is close there when the grips are fully open.",
- "13": "The weakest spot is the root of the thread on the printed lever. Its teeth now have rounder roots. Then a computer shaped the rest of the plastic. It works out the stress, adds plastic where the stress peaks, takes it away where it does nothing, and repeats that a few hundred times.",
- "13b": "The only goal is the lowest peak stress, not the least plastic. Every wall runs straight up from the print bed, so nothing needs supports."
+ "12": "Under load, the bars bend the most at the hub, and not at all at the connector. So each bar is thick at the hub, and tapers toward the tip. Compared with flat bars, the stress drops by more than half, and the tool flexes only a third as much.",
+ "12b": "The thin tips also leave more room: over one millimeter to the next board, with the grips fully open."
 }

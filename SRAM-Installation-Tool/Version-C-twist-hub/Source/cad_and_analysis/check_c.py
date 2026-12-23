@@ -19,7 +19,7 @@ def thread(pose, dz=0.0):
     """overlap of the lever's and the jaw block's thread in a pose, mm3"""
     L, J = "Lever with twist hub", "Jaw block"
     for n in (L, J):
-        if n not in _MC: _MC[n] = mani(T.PARTS[n]["s"]); assert _MC[n].status() == mf.Error.NoError and T.PARTS[n]["s"].is_valid, (n, _MC[n].status(), _MC[n].volume())
+        if n not in _MC: _MC[n] = mani(T.PARTS[n]["s"]); assert _MC[n].status() == mf.Error.NoError and abs(_MC[n].volume() - T.PARTS[n]["s"].volume) < 1e-2 * T.PARTS[n]["s"].volume, (n, _MC[n].status(), _MC[n].volume(), T.PARTS[n]["s"].volume)
     a = _MC[L].transform(m34(T.moving(L, pose))); b = _MC[J].transform(m34(T.moving(J, pose))).translate([0, 0, dz])
     return (a ^ b).volume()
 def vol(a, b):
@@ -35,9 +35,9 @@ def vol(a, b):
     return v
 def phi_of(beta):
     l = (beta - T.BETA_S) / 360 * T.LEAD; return l / (T.HUB[0] - T.XR + (T.RTM if l > 0 else 0))
-OKPAIR = {frozenset(p) for p in [("Front bar", "Jaw block screws M3 x 12 button head"), ("Back bar", "Hinge screws M4 x 25 flat head"), ("Back bar", "Foot rail screws M3 x 8 and washers"),
+OKPAIR = {frozenset(p) for p in [("Front bar", "Jaw block screws M3 x 8 button head"), ("Back bar", "Hinge screws M4 x 25 flat head"), ("Back bar", "Foot rail screws M3 x 8 and washers"),
     ("Pivot standoff 6-32 x 3/8", "Pivot top screw 6-32 x 3/16 and washer"), ("Pivot standoff 6-32 x 3/8", "Pivot flat-head screw 6-32 x 1/2"),
-    ("Body with fixed grip", "Threaded inserts M4 x 8.1"), ("Threaded inserts M4 x 8.1", "Body screws M4 x 16 flat head"), ("Jaw block", "Latch spring"), ("Front bar", "Latch screw M3 x 12 button head and washer"), ("Pivot top screw 6-32 x 3/16 and washer", "Pivot flat-head screw 6-32 x 1/2"), ("Latch slide with finger tab", "Latch spring")]}   # threads and heat-set inserts: meant to overlap
+    ("Body with fixed grip", "Threaded inserts M4 x 8.1"), ("Threaded inserts M4 x 8.1", "Body screws M4 x 16 flat head"), ("Jaw block", "Latch spring"), ("Front bar", "Latch screw M3 x 10 button head and washer"), ("Pivot top screw 6-32 x 3/16 and washer", "Pivot flat-head screw 6-32 x 1/2"), ("Latch slide with finger tab", "Latch spring")]}   # threads and heat-set inserts: meant to overlap
 bad = []
 def run(label, pose, deep=0.0, latch=0.0, card=None, env=True, dx=0.0, skip=(), only_env=False, tol=0.06):
     loc = {n: Pos(dx, 0, 0) * T.moving(n, pose, deep=deep, latch=latch) for n in T.PARTS}

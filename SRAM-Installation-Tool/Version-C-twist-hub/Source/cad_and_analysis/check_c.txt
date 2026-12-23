@@ -9,7 +9,7 @@ seated, card on the connector                              0 overlaps
 seated, latch pulled, pushed 2.5 mm deeper                 0 overlaps
 open, latch pulled, 2.5 mm deeper, card on the board       0 overlaps
 squeezed shut with nothing in it                           0 overlaps
-squeezed shut on the bench with a card in it               [('Foot rail', 'card PCB', 118.08), ('Foot rail cover', 'card PCB', 123.28)]
+squeezed shut on the bench with a card in it               [('Foot rail', 'card PCB', 120.47), ('Foot rail cover', 'card PCB', 123.28)]
 sliding on, card resting on the hooks, 0 mm out            0 overlaps
 sliding on, card resting on the hooks, 2 mm out            0 overlaps
 sliding on, card resting on the hooks, 5 mm out            0 overlaps
@@ -53,3 +53,9 @@ poses with overlaps: 1
 board  93 (slot  8):  51 crate parts near, 0 overlaps
 board  94 (slot  9):  77 crate parts near, 0 overlaps
 board  95 (slot 12):  51 crate parts near, 0 overlaps
+board  97 (slot 13):  77 crate parts near, 0 overlaps
+board  98 (slot 16):  58 crate parts near, 0 overlaps
+board  99 (slot 17):  85 crate parts near, 0 overlaps
+board 101 (slot 19):  57 crate parts near, 0 overlaps
+board 102 (slot 20):  68 crate parts near, 0 overlaps
+crate overlaps: 0

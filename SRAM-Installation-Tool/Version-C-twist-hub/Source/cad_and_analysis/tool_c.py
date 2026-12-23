@@ -15,21 +15,19 @@ REPO = "/home/claude/robertsinesi/sinesi-service-task/SRAM-Installation-Tool"
 S, T, GAP, STUB = 5.0, 1.6, 19.7, 1.0
 CARD_X0, CARD_X1 = 12.7, 85.1
 YB0, YB1 = -11.1, 14.3                       # 1 in bars
-BAR_1, STRIP = 4.7625, 3.175                 # 3/16 in bar, full length, and a 1/8 in strip glued on its outside where it bends most
-XSF, XSB = (-99.0, -3.0), (-101.5, -5.5)      # where the two strips lie, front and back bar: both 96 mm long, square saw cuts, no hole of their own
-BAR_T = BAR_1 + STRIP                        # 5/16 in together
-def bar_t(x, xs=XSF): return BAR_1 + (STRIP if xs[0] < x < xs[1] else 0.0)
+BAR_T = 7.9375                               # 5/16 in at the hub ...
+TAPX, TAPER = -45.0, 0.034                   # ... and one straight taper from here to the tip (1.95 degrees), the same cut on both bars
+def bar_t(x): return BAR_T - TAPER * max(0.0, x - TAPX)
 PAD_H = 1.75
-ZF0 = S + T + PAD_H; ZF1 = ZF0 + BAR_T       # front bar 8.35 .. 13.11, strip .. 16.29
-ZB1 = -T - 4.5; ZB0 = ZB1 - BAR_T            # back bar -10.86 .. -6.1, strip -14.04 ..
-RAIL_X, RAIL_END = (-27.4, -15.0), -31.5        # the foot rail's two screws; its rear end, which stops the opening lever
+ZF0 = S + T + PAD_H; ZF1 = ZF0 + BAR_T       # front bar 8.35 .. 16.29 at the hub, .. 11.75 at the tip
+ZB1 = -T - 4.5; ZB0 = ZB1 - BAR_T            # back bar -14.04 .. -6.1 at the hub
 ZEDGE = ZB1 - 2.38125                        # height of the foot rail's two screws (version B's part)
 XTIP = 88.5
 # ------------------------------------------------------------------ the drive
 HUB = (-40.0, float(os.environ.get("HY", 0.1)))                           # hub axis
 XR = -104.0                                  # hinge: two M4 screws, each through a limiter spring
 YH = (-5.3, 8.5)                             # their y (either side of the bars' centre line 1.6)
-ZHD = ZF0 + 4.7625                           # the hinge screws' heads sit in the 3/16 in bar, behind the strip
+ZHD = ZF0 + 4.7625                           # the hinge screws' heads are sunk 3.2 mm into the front bar: keeps the bar's rocking point close to the thread
 ZPIV = ZHD - 1.1                             # height the bar rocks about (the screws' conical heads)
 BAR_X0 = -113.0                              # rear end of both bars
 PHI_OPEN = 0.0276                            # rad, front bar's tilt with the grips open
@@ -40,7 +38,8 @@ LEAD = (LIFT_OPEN + OVER) / PSI * 360.0      # lead of the hub's thread, mm per 
 BETA_C, BETA_O = 30.0, 50.0                  # lever angle above the horizontal: closed stop, open
 SIDE = 0.36                                   # side play of the thread, all of it behind the working flank: lets the bar tilt with the grips open
 BETA_S = BETA_C + OVER / (LIFT_OPEN + OVER) * PSI   # seated pose (bars drawn straight)
-_v = [float(q) for q in os.environ.get('THR', '10,9.52,10.42,0.44,0.30,1.4,0.4').split(',')]
+import os
+_v = [float(q) for q in os.environ.get('THR', '10,9.5,10.4,0.54,0.41,1.1,0.45').split(',')]
 FR_ROOT, FR_TIP = _v[3], _v[4]                  # tooth width at root and tip, as a share of the pitch
 NT, R_ROOT, R_TIP, CLR = int(_v[0]), _v[1], _v[2], 0.30    # thread: 10 starts, root and tip radius of the hub, radial and flank clearance
 RTM = (R_ROOT + R_TIP) / 2
@@ -49,10 +48,8 @@ ZH0, ZH1 = -5.9, 7.5                         # hub, bottom and top
 ZT0 = 1.3                                    # its thread starts here
 WSH = 0.81                                   # AN960-6 washer, 3/8 in OD: two under the standoff, one on the hub
 ZSEAT = ZB1 + 2 * WSH + 9.525                # top of the standoff: the washer on the hub sits here
-ZLEV = float(os.environ.get("ZLEV", 0.1))                                  # top of the lever's thin part (it turns between the bars)
-ZCOL = float(os.environ.get('ZCOL', 0.1))     # top of the lever's thin part outside the ring (a thicker neck was tried: the step round the ring is a worse notch than it helps)
-ZRB = max(1.3, ZCOL + 1.2)                             # underside of the jaw block around its ring
-ZRH, ZSCR = float(os.environ.get("ZRH", 1.3)), 4.2                         # underside of its threaded ring; seat of its screws' heads
+ZLEV = 0.1                                  # top of the lever's thin part (it turns between the bars)
+ZRH, ZSCR = 1.3, 4.2                         # underside of its threaded ring; seat of its screws' heads
 ZRING = 2.3                                  # underside of the jaw block
 ZGR = 14.0                                   # grips: z -5.9 / -6.1 .. 14
 LATCH_T, DEEP = 5.0, 2.5
@@ -62,18 +59,6 @@ LEDGE = 4.54                                 # top of the hook's ledge: 0.3 mm u
 
 def box(x0, x1, y0, y1, z0, z1):
     return Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * Box(x1 - x0, y1 - y0, z1 - z0)
-OUTL = json.load(open(os.path.join(HERE, "outlines.json")))      # outlines found by the topology optimization (topo/), mm: the lever in its own frame (u, v), the body in x, y
-def outline(key, tr=lambda p, q: (p, q)):
-    from outline import face
-    from shapely.geometry import Polygon as _P
-    R = [[tr(*q) for q in ring] for i_, ring in enumerate(OUTL[key]) if not (key == 'lever' and i_ and _P(ring).area < 150)]; return face(_P(R[0], R[1:]))
-def rrect(m, a0, b0, a1, b1, rad, grow=0.0):
-    """rounded rectangle in a turned frame: m maps (a, b) to (x, y)"""
-    return fillet(make_face(Polyline(*[m(*q) for q in ((a0 - grow, b0 - grow), (a1 + grow, b0 - grow), (a1 + grow, b1 + grow), (a0 - grow, b1 + grow))], close=True)).vertices(), rad + grow)
-def finger_hole(m, a0, b0, a1, b1, rad, z0, z1, ch=1.0):
-    """opening for the fingers, its edges broken by 1 mm above and below"""
-    f = lambda g: rrect(m, a0, b0, a1, b1, rad, g)
-    return Pos(0, 0, z0 - 1) * extrude(f(0), z1 - z0 + 2) + loft([Pos(0, 0, z0 - .01) * f(ch), Pos(0, 0, z0 + ch) * f(0)]) + loft([Pos(0, 0, z1 - ch) * f(0), Pos(0, 0, z1 + .01) * f(ch)])
 def cylz(x, y, z0, z1, d):
     return Pos(x, y, (z0 + z1) / 2) * Cylinder(d / 2, z1 - z0)
 def cyly(x, z, y0, y1, d):
@@ -97,7 +82,6 @@ def add(name, solid, color, grp, kind, note="", mat=""):
 
 # ------------------------------------------------------------------ thread of the hub (10 starts, right-hand)
 SKIP, PH0 = eval(os.environ.get("SKIP", "((), 0.0)"))                # option: ring teeth to leave out, phase of the thread (not used)
-RINGF = [float(q) for q in os.environ.get('RINGF', '0.95,0.68').split(',')]       # rounding of the ring's own teeth: tips, roots
 def star(r_root, r_tip, grow=0.0, fr_root=FR_ROOT, fr_tip=FR_TIP, skip=()):
     """cross-section with NT teeth; grow = offset outwards (for the ring's opening)"""
     pts = []
@@ -113,13 +97,12 @@ def star(r_root, r_tip, grow=0.0, fr_root=FR_ROOT, fr_tip=FR_TIP, skip=()):
     f = make_face(Polyline(*pts, close=True))
     rad = lambda v: math.hypot(v.X, v.Y)
     mid = (r_root + r_tip) / 2 + grow
-    rf = RINGF if grow else _v[5:7]
-    f = fillet([v for v in f.vertices() if rad(v) < mid], rf[0])      # round roots: the thread's root is the hub's weak spot
+    f = fillet([v for v in f.vertices() if rad(v) < mid], _v[5])      # round roots: the thread's root is the hub's weak spot
     cor = [v for v in f.vertices() if abs(rad(v) - r_tip - grow) < 1e-3]
     if skip:                                      # only true corners, not the points along the plain bore
         P_ = [(v.X, v.Y) for v in cor]; flank = [(q.X, q.Y) for e in f.edges() for q in (e.position_at(0), e.position_at(1)) if abs(rad(e.position_at(0)) - rad(e.position_at(1))) > .05]
         cor = [v for v in cor if any(math.hypot(v.X - a_, v.Y - b_) < 1e-3 for a_, b_ in flank)]
-    return fillet(cor, rf[1])
+    return fillet(cor, _v[6])
 
 
 def twisted(face, z0, z1, phase_z=0.0):
@@ -133,40 +116,38 @@ def twisted(face, z0, z1, phase_z=0.0):
 STEEL, ESD, FRAME, LEVER, BLOCK, LATCH = "#aeb6c0", "#2b2f36", "#d9822b", "#e8b64c", "#c4622d", "#c8322f"
 
 # ------------------------------------------------------------------ front bar, back bar
-XS1, XS2 = -53.4, -26.6
-SCR3 = [(XS1, -8.3), (XS1, 8.3), (XS2, -8.3), (XS2, 8.3), (-8.0, 3.8)]       # tapped M3: four for the jaw block, the fifth carries the latch slide
+XS1, XS2 = -52.4, -27.6
+SCR3 = [(XS1, -8.3), (XS1, 8.3), (XS2, -8.3), (XS2, 8.3), (-6.5, 2.6)]       # tapped M3: four for the jaw block, the fifth carries the latch slide
 STUD = [(80.0, -4.2), (80.0, 7.0)]                                                 # pads' studs in the front bar
-def laminated(x1, z0, sgn, xs):
-    """bar from BAR_X0 to x1 with the strip on its outside (sgn +1: outwards is +z)"""
-    zz = lambda t: z0 + sgn * t
-    f = make_face(Polyline((BAR_X0, z0), (BAR_X0, zz(BAR_1)), (xs[0], zz(BAR_1)), (xs[0], zz(BAR_T)), (xs[1], zz(BAR_T)), (xs[1], zz(BAR_1)), (x1, zz(BAR_1)), (x1, z0), close=True))
+def tapered(x1, z0, sgn):
+    """bar from BAR_X0 to x1: flat inner face at z0, outer face with the taper (sgn +1: outwards is +z)"""
+    f = make_face(Polyline((BAR_X0, z0), (BAR_X0, z0 + sgn * BAR_T), (TAPX, z0 + sgn * BAR_T), (x1, z0 + sgn * bar_t(x1)), (x1, z0), close=True))
     return Pos(0, YB1, 0) * extrude(Plane.XZ * f, YB1 - YB0)
-front = laminated(XTIP, ZF0, +1, XSF)
-front = fillet([e for e in front.edges().filter_by(Axis.Z) if e.center().X < BAR_X0 + .1 or e.center().X > 80], 2.0)
+front = tapered(XTIP, ZF0, +1)
+front = fillet([e for e in front.edges().filter_by(Axis.Z)], 2.0)
 for x, y in SCR3:
     front -= cylz(x, y, ZF0 - 1, ZF1 + 1, 2.9)
 for y in YH:
     front -= cylz(XR, y, ZF0 - 1, ZF1 + 1, 4.8) + conez(XR, y, ZHD - 2.15, ZHD, 4.5, 8.8) + cylz(XR, y, ZHD - 0.001, ZF1 + 1, 9.0)
-R_NOTCH = 6.35                               # corners of the notch: a 1/2 in drill
 U2_NOTCH = (-5.0, 43.5, -2.4)                # over the card's tall parts: regulator U2, power monitor U3, J2's solder tails; also clear in the deep position
-_n = box(U2_NOTCH[0], U2_NOTCH[1], YB0 - 1, U2_NOTCH[2], ZF0 - 1, ZF1 + 1)
-front -= fillet([e for e in _n.edges().filter_by(Axis.Z) if abs(e.center().Y - U2_NOTCH[2]) < 1e-3], R_NOTCH)
+front -= box(U2_NOTCH[0], U2_NOTCH[1], YB0 - 1, U2_NOTCH[2], ZF0 - 1, ZF1 + 1)
+front = fillet([e for e in front.edges().filter_by(Axis.Z) if abs(e.center().Y - U2_NOTCH[2]) < 1e-3 and -6 < e.center().X < 45], 4.0)
 front -= cylz(*HUB, ZF0 - 1, ZF1 + 1, 8.0)                 # access to the pivot screw
 for x, y in STUD:
     zt = ZF0 + bar_t(x); front -= cylz(x, y, ZF0 - 1, ZF1 + 1, 4.0) + conez(x, y, zt - 0.8, zt + 0.1, 4.0, 5.8)
-add("Front bar", front, STEEL, "front", "metal", "3/16 x 1 in steel, 201.5 mm, with a 1/8 x 1 in strip, 96 mm, glued on; one notch over U2, U3 and J2's tails, 5 tapped M3, 2 countersunk M4, 2 plain 4 mm holes", "1018")
+add("Front bar", front, STEEL, "front", "metal", "5/16 x 1 in steel, 201.5 mm, outer face tapered from 7.94 mm at the hub to 3.4 mm at the tip; one notch over U2, U3 and J2's tails, 5 tapped M3, 2 countersunk M4, 2 plain 4 mm holes", "1018")
 
 BODY_SCR = [(-93.0, -4.0), (-93.0, 8.5)]                                            # M4 x 12 flat head from behind
-back = laminated(86.5, ZB1, -1, XSB)
-back = fillet([e for e in back.edges().filter_by(Axis.Z) if e.center().X < BAR_X0 + .1 or e.center().X > 80], 2.0)
+back = tapered(86.5, ZB1, -1)
+back = fillet(back.edges().filter_by(Axis.Z), 2.0)
 back -= cylz(*HUB, ZB0 - 1, ZB1 + 1, 3.8) + conez(*HUB, ZB0 - 0.001, ZB0 + 2.2, 7.9, 3.8)
 for x, y in BODY_SCR:
     back -= cylz(x, y, ZB0 - 1, ZB1 + 1, 4.5) + conez(x, y, ZB0 - 0.001, ZB0 + 2.2, 8.9, 4.5)
 for y in YH:
     back -= cylz(XR, y, ZB0 - 1, ZB1 + 1, 3.9)
-for x in RAIL_X:
+for x in (-33.0, -15.0):
     back -= cyly(x, ZEDGE, YB1 - 6.5, YB1 + 1, 2.9)
-add("Back bar", back, STEEL, "back", "metal", "same bar and same strip, 199.5 mm; 1 + 2 countersunk holes, 2 tapped M4 (hinge), 2 tapped M3 in the edge (foot rail)", "1018")
+add("Back bar", back, STEEL, "back", "metal", "same bar and same taper, 199.5 mm; 1 + 2 countersunk holes, 2 tapped M4 (hinge), 2 tapped M3 in the edge (foot rail)", "1018")
 
 # ------------------------------------------------------------------ body: rear block, fixed grip, finger loop
 GF, G0 = 20.0, (-95.0, 12.0)                 # fixed grip: slope and start
@@ -176,6 +157,10 @@ def fix(s, v):                                # point on the fixed grip: s along
 def lev(u, v, beta=BETA_C):                   # point on the lever: u from the hub, v up from its axis
     a = math.radians(beta); return (HUB[0] - u * math.cos(a) + v * math.sin(a), HUB[1] + u * math.sin(a) + v * math.cos(a))
 ZBL = 4.5                                     # top of the rear block (the bar may sink 4 mm over it when the limiter gives)
+body = box(-114.0, -87.0, YB0, YB1, ZB1, ZBL)
+grip = prism([fix(-6, -HG), fix(104, -HG), fix(104, HG), fix(-6, HG)], ZB1, ZGR, 4.0)
+loop_o = prism([fix(26.5, 0), fix(26.5, -35.5), fix(92, -35.5), fix(92, 0)], ZB1, ZGR, 8.0)
+loop_i = prism([fix(35, -HG), fix(35, -29.5), fix(86, -29.5), fix(86, -HG)], ZB1 - 1, ZGR + 1, 8.0)
 # stop post: its top is where the lever's underside lands
 def on_lever(s):                              # v on the fixed grip where the lever's underside (closed) passes over s
     lo, hi = 0.0, 80.0
@@ -184,11 +169,10 @@ def on_lever(s):                              # v on the fixed grip where the le
         a = math.radians(BETA_C); vv = (p[0] - HUB[0]) * math.sin(a) + (p[1] - HUB[1]) * math.cos(a)
         lo, hi = (m, hi) if vv < -HG else (lo, m)
     return lo
-XLOW = -116.0                                 # in front of this and below the bars' upper edge the body stays under the front bar
-body = extrude(Pos(0, 0, ZB1) * outline("body"), ZGR - ZB1, dir=(0, 0, 1))
-body -= box(XLOW, -60, YB0 - 5, YB1 + 1.2, ZBL, ZGR + 1) + box(-87.1, -60, -30, 40, 3.9, ZGR + 1)
-_a30 = math.radians(BETA_C); _tp = lambda u, v: lev(u, v, BETA_C); body -= prism([_tp(128, -HG), _tp(190, -HG), _tp(190, 30), _tp(128, 30)], ZB1 - 1, ZGR + 1)      # stop post: its top is the plane where the lever's underside lands
-body -= finger_hole(fix, 35, -29.5, 86, -HG, 8.0, ZB1, ZGR)
+post = prism([fix(94, 0), fix(104, 0), fix(104, on_lever(104)), fix(94, on_lever(94))], ZB1, ZGR)
+body = body + grip + (loop_o - loop_i) + post
+body += prism([(-114, 5), (-87, 5), (-87, 14.3), fix(2, HG), fix(24, HG), fix(24, -HG)], ZB1, ZBL)    # web under the grip's root
+body -= box(-127, -77, YB0 - 5, YB1 + 1.2, ZBL, ZGR + 1)                              # clear of the front bar
 # return spring: short and wide (free length 2.5 x its mean diameter, so it cannot buckle even on tilting ends), close to the hub between the bars
 RS_U, RS_V, RS_LC = 34.0, -11.7, 7.0           # its seat on the lever; its length with the grips closed
 _p0, _p1 = lev(RS_U, RS_V, BETA_C), lev(RS_U, RS_V, BETA_O); _d = math.dist(_p0, _p1); RS_A = ((_p1[0] - _p0[0]) / _d, (_p1[1] - _p0[1]) / _d); _a = math.atan2(RS_A[1], RS_A[0])
@@ -198,63 +182,52 @@ def rod(p, ang, l0, l1, d, z=RS_Z):            # cylinder in the x-y plane from 
     c = (p[0] + (l0 + l1) / 2 * math.cos(ang), p[1] + (l0 + l1) / 2 * math.sin(ang))
     return Pos(c[0], c[1], z) * Rot(0, 0, math.degrees(ang)) * Rot(0, 90, 0) * Cylinder(d / 2, l1 - l0)
 _q = lambda l, w: (RS_B[0] + l * RS_A[0] + w * RS_A[1], RS_B[1] + l * RS_A[1] - w * RS_A[0])
-body -= prism([_q(0, 7), _q(3, 7), _q(3, -7), _q(0, -7)], ZB1 - 1, ZGR); body += rod(RS_B, _a, -1, 2.6, 6.8)
+body += prism([_q(0, 5.4), _q(0, -5.4), (-87.2, 9.0), (-87.2, -3.0), _q(-3.6, 5.4)], ZB1, 3.9) + rod(RS_B, _a, -1, 2.6, 6.8)
 LSP = (-68.0, -6.2)                           # lift spring between the bars: keeps the thread's working flanks together, opens the jaw
 body += box(-87.1, LSP[0] + 4.7, YB0, -1.6, ZB1, ZB1 + 1.6) + cylz(*LSP, ZB1, ZB1 + 9.5, 7.0)
 for y in YH:                                  # limiter springs stand in through holes, on the back bar
     body -= cylz(XR, y, ZB1 - 1, ZBL + 1, 10.2)
 for x, y in BODY_SCR:                         # CNC Kitchen M4 x 8.1 inserts
     body -= cylz(x, y, ZB1 - 1, ZB1 + 9.1, 5.6)
-add("Body with fixed grip", body, FRAME, "back", "print", "PETG, flat on the bed, no supports; outline from the topology optimization", "PETG")
+add("Body with fixed grip", body, FRAME, "back", "print", "PETG, flat on the bed, no supports", "PETG")
 
 # ------------------------------------------------------------------ lever with hub, moving grip and thumb loop (drawn in the seated pose)
-FOOT_R = float(os.environ.get("FOOT", 0.56))
+CONE_H = float(os.environ.get("CONEH", 0.6)) + 1e-3
+FOOT_R = float(os.environ.get("FOOT", 0.8))
 def foot_of_hub():
-    """rounded foot under the thread: fillet from the plate to the thread's outer radius, then a second round into its valleys (follows the ring's bevelled mouth)"""
-    r0, f, z = R_TIP, FOOT_R, ZLEV; k = f * (1 - math.sqrt(.5)); rv, rg = R_ROOT * math.cos(math.pi / NT * (1 - FR_ROOT)) - 0.03, float(os.environ.get("GROOVE", 1.1)); cx = rv + rg; dz = math.sqrt(rg**2 - (cx - r0)**2); zc = z + f + dz      # second round, radius rg: no sharp corner where the thread's grooves run out
-    a0, a1 = math.atan2(-dz, r0 - cx) % (2 * math.pi), math.pi; am = (a0 + a1) / 2
-    e = [Line((5.0, z - 0.6), (r0 + f, z - 0.6)), Line((r0 + f, z - 0.6), (r0 + f, z)), ThreePointArc((r0 + f, z), (r0 + k, z + k), (r0, z + f)), ThreePointArc((r0, z + f), (cx + rg * math.cos(am), zc + rg * math.sin(am)), (rv, zc)), Line((rv, zc), (5.0, zc)), Line((5.0, zc), (5.0, z - 0.6))]
+    """rounded foot under the thread: fillet from the plate to the thread's outer radius, then a cone into its valleys (follows the ring's bevelled mouth)"""
+    r0, f, z = R_TIP, FOOT_R, ZLEV; k = f * (1 - math.sqrt(.5))
+    e = [Line((5.0, z - 0.6), (r0 + f, z - 0.6)), Line((r0 + f, z - 0.6), (r0 + f, z)), ThreePointArc((r0 + f, z), (r0 + k, z + k), (r0, z + f)), Line((r0, z + f), (R_ROOT - 0.3, z + f + CONE_H)), Line((R_ROOT - 0.3, z + f + CONE_H), (5.0, z + f + CONE_H)), Line((5.0, z + f + CONE_H), (5.0, z - 0.6))]
     return revolve(Plane.XZ * make_face(Curve() + e), Axis.Z)
 def LP(u, v): return lev(u, v, BETA_S)
 HUBSOL = None
+lever = cylz(0, 0, ZH0, ZLEV, 2 * 12.7)
 hub = twisted(star(R_ROOT, R_TIP), ZLEV - 0.1, ZH1)
 hub &= cylz(0, 0, ZLEV - 0.1, ZH1 - 0.5, 2 * R_TIP + 1) + conez(0, 0, ZH1 - 0.5, ZH1, 2 * R_TIP + 0.1, 2 * R_TIP - 1.2)      # bevel: a lead-in, and no thin edges at the thread's end
-HUBSOL = Pos(HUB[0], HUB[1], 0) * (hub + foot_of_hub())   # small cone: no sharp corner under the thread
-UR = (56.0, 64.0)                             # between the bars the lever is a 6 mm slab; from here to there it ramps up to the full height of the grips
-lever = extrude(Pos(0, 0, ZH0) * outline("lever", LP), ZGR - ZH0, dir=(0, 0, 1))
-_pl = Plane(origin=(LP(0, -60)[0], LP(0, -60)[1], 0), x_dir=(LP(1, 0)[0] - LP(0, 0)[0], LP(1, 0)[1] - LP(0, 0)[1], 0), z_dir=(LP(0, 1)[0] - LP(0, 0)[0], LP(0, 1)[1] - LP(0, 0)[1], 0))
-_f = make_face(Polyline((-40, ZCOL), (UR[0], ZCOL), (UR[1], ZGR + 1), (-40, ZGR + 1), close=True)); _s = 1 if abs((_pl.to_local_coords(Vector(0, 0, 1))).Y - 1) < 1e-6 else -1
-lever -= extrude(_pl * (_f if _s == 1 else mirror(_f, Plane.XZ)), 140)
-lever -= prism([LP(58, -HG), LP(200, -HG), LP(200, -HG - 9), LP(58, -HG - 9)], ZH0 - 1, ZGR + 1)          # its underside: lands on the stop post
-lever -= finger_hole(LP, 106, HG, 150, 28.5, 7.0, ZH0, ZGR)
-def moat():
-    """room for the ring around the hub: flat, then one large round (R 2.6) up to the lever's full thickness: no sharp inside corner"""
-    f, R0, k = 2.6, 12.6, ZCOL + .3 - ZLEV; w = math.sqrt(f * f - (f - k)**2); a = math.asin(w / f) / 2
-    return Pos(HUB[0], HUB[1], 0) * revolve(Plane.XZ * make_face(Curve() + [Line((0, ZLEV), (R0, ZLEV)), ThreePointArc((R0, ZLEV), (R0 + f * math.sin(a), ZLEV + f * (1 - math.cos(a))), (R0 + w, ZLEV + k)), Line((R0 + w, ZLEV + k), (0, ZLEV + k)), Line((0, ZLEV + k), (0, ZLEV))]), Axis.Z)
-if ZCOL > ZLEV + .01: lever -= moat()
+HUBSOL = Pos(HUB[0], HUB[1], 0) * (hub + foot_of_hub()); lever = Pos(HUB[0], HUB[1], 0) * lever   # small cone: no sharp corner under the thread
+lever += prism([LP(0, -12.65), LP(60, -8.5), LP(82, -HG), LP(90, -HG), LP(90, HG), LP(82, HG), LP(60, 10), LP(0, 12.65)], ZH0, ZLEV)
 lever += HUBSOL
+lever += prism([LP(70, -HG), LP(182, -HG), LP(182, HG), LP(70, HG)], ZH0, ZGR, 4.0)
+lever += prism([LP(100, 0), LP(100, 34.5), LP(156, 34.5), LP(156, 0)], ZH0, ZGR, 6.0) - prism([LP(106, HG), LP(106, 28.5), LP(150, 28.5), LP(150, HG)], ZH0 - 1, ZGR + 1, 7.0)
+# gusset: from the thin neck up into the grip's root
+_g = Plane(origin=(LP(0, 0)[0], LP(0, 0)[1], 0), x_dir=(LP(1, 0)[0] - LP(0, 0)[0], LP(1, 0)[1] - LP(0, 0)[1], 0), z_dir=(LP(0, 1)[0] - LP(0, 0)[0], LP(0, 1)[1] - LP(0, 0)[1], 0))
 lever -= cylz(*HUB, ZH0 - 1, ZSEAT + 1, 6.6)                      # runs on the 1/4 in standoff
 lever -= cylz(*HUB, ZSEAT - 0.08, ZH1 + 1, 10.2)                     # washer in a shallow recess
 lever -= cylz(*HUB, ZH0 - 1, ZSEAT - 9.525 + 0.3, 10.2) + conez(*HUB, ZSEAT - 9.525 + 0.29, ZSEAT - 9.525 + 2.1, 10.2, 6.6)   # sloped shoulder: prints without support, no sharp corner
 BETA_M = (BETA_C + BETA_O) / 2
 _mid = Pos(*HUB, 0) * Rot(0, 0, BETA_M - BETA_S) * Pos(-HUB[0], -HUB[1], 0); _sm = lev(RS_U, RS_V, BETA_M)      # return spring's seat, square to the spring at half stroke
 _w = lambda l, w: (_sm[0] + l * RS_A[0] + w * RS_A[1], _sm[1] + l * RS_A[1] - w * RS_A[0])
-lever -= _mid * extrude(Pos(0, 0, ZH0 - 1) * fillet(make_face(Polyline(_w(0, 8), _w(-3, 8), _w(-3, -8), _w(0, -8), close=True)).vertices().sort_by_distance(_w(-1.5, 0) + (0,))[:0] or make_face(Polyline(_w(0, 8), _w(-3, 8), _w(-3, -8), _w(0, -8), close=True)).vertices(), 1.4), ZCOL + 2 - ZH0)
-lever += _mid * (extrude(fillet(make_face(Polyline(_w(0, 5.2), _w(0, -5.2), _w(5.5, -4.5), _w(7.5, 0), _w(5.5, 4.5), close=True)).vertices().sort_by_distance(_w(7.5, 0) + (0,))[:3], 1.5), 3.7) + prism([_w(0, 5.2), _w(0, -5.2), _w(3, -4.8), _w(3, 4.8)], ZLEV - 0.1, 3.7) + rod(_sm, _a, -2.4, 1, 6.8))
+lever += _mid * (prism([_w(0, 5.2), _w(0, -5.2), _w(4.0, -7.0), _w(9.0, -14.0), _w(9.0, 14.0), _w(4.0, 7.0)], ZH0, ZLEV) + extrude(fillet(make_face(Polyline(_w(0, 5.2), _w(0, -5.2), _w(5.5, -4.5), _w(7.5, 0), _w(5.5, 4.5), close=True)).vertices().sort_by_distance(_w(7.5, 0) + (0,))[:3], 1.5), 3.7) + prism([_w(0, 5.2), _w(0, -5.2), _w(3, -4.8), _w(3, 4.8)], ZLEV - 0.1, 3.7) + rod(_sm, _a, -2.4, 1, 6.8))
+_st = prism([(-36.55, 5.0), (-36.55, 16.2), (-43.0, 16.2), (-60.0, 26.0), (-56.0, 5.0)], ZH0, ZLEV) - cylz(*HUB, -20, 20, 6.7)             # open stop: this corner meets the end of the foot rail
 _op = Pos(*HUB, 0) * Rot(0, 0, BETA_O - BETA_S) * Pos(-HUB[0], -HUB[1], 0)
-RD_, RC_ = float(os.environ.get("NECK", 12.7)), 0.0; XE_, YE_ = RAIL_END - 0.05, 14.45     # the rail's end face stops the lever at XE_, above YE_; below, one large round leads into the hub's rim (radius RD_)
-RC_ = ((XE_ - HUB[0])**2 + YE_**2 - RD_**2) / (2 * (RD_ - (XE_ - HUB[0]))); _cx, _cy = XE_ + RC_ - HUB[0], YE_; _k = RD_ / (RD_ + RC_); _P = (_cx * _k + HUB[0], _cy * _k); _a1 = math.atan2(_P[1] - _cy, _P[0] - HUB[0] - _cx) % (2 * math.pi); _am = (math.pi + _a1) / 2; _a2 = math.atan2(_P[1], _P[0] - HUB[0])
-_a3 = _a2 - math.radians(115); _on = lambda a, k=0.0: (HUB[0] + RD_ * math.cos(a) + k * math.sin(a), RD_ * math.sin(a) - k * math.cos(a))      # along the rim, then off it on a tangent
-_cut = make_face(Curve() + [Line((XE_, 30), (XE_, YE_)), ThreePointArc((XE_, YE_), (_cx + HUB[0] + RC_ * math.cos(_am), _cy + RC_ * math.sin(_am)), _P), ThreePointArc(_P, _on((_a2 + _a3) / 2), _on(_a3)), Line(_on(_a3), _on(_a3, 14)), Line(_on(_a3, 14), (10, -12)), Line((10, -12), (0, 30)), Line((0, 30), (XE_, 30))])
-_nk = Pos(0, 0, ZH0) * extrude(fillet(make_face(Polyline((XE_, 2.0), (XE_, 20.0), (-38.0, 40.0), (-52.0, 40.0), (-50.0, 16.0), (-46.0, 2.0), close=True)).vertices().sort_by_distance((XE_, 20.0, 0))[:1], 20.0), ZCOL - ZH0) - (moat() if ZCOL > ZLEV + .01 else cylz(*HUB, ZLEV, 20, 19.0)) - cylz(*HUB, -20, 20, 19.0)      # as wide at the neck as the rail's end allows
-lever = lever + _op * _nk
-lever = lever - _op * (Pos(0, 0, ZH0 - 1) * extrude(_cut, ZCOL + 0.5 - ZH0 + 1, dir=(0, 0, 1)))
-add("Lever with twist hub", lever, LEVER, "lever", "print", "PETG, flat on the bed, no supports; outline from the topology optimization; hub thread 10 starts, lead %.1f mm" % LEAD, "PETG")
+_cut = make_face(Polyline((-36.55, 30.0), (-36.55, 14.3), (-28.0, 5.6), (-10.0, 5.6), (-10.0, 30.0), close=True)); _cut = fillet([v for v in _cut.vertices() if abs(v.Y - 14.3) < 1e-6], 1.2)
+lever = lever + _op * _st - _op * (Pos(0, 0, ZH0 - 1) * extrude(_cut, ZLEV + 0.01 - ZH0 + 1))
+add("Lever with twist hub", lever, LEVER, "lever", "print", "PETG, flat on the bed, no supports; hub thread 10 starts, lead %.1f mm" % LEAD, "PETG")
 
 # ------------------------------------------------------------------ jaw block: threaded ring, latch channel (under the front bar)
 YS0, YS1 = 12.8, 14.1                         # latch strip
-blk = box(-59.0, -21, -13.6, 12.65, ZRB, ZF0) + cylz(*HUB, ZRH, ZRB + .1, 2 * 12.35)
-blk += box(-59.0, -38, 12.4, 15.8, ZRB, 4.1) + box(-59.0, -38, 14.4, 15.8, ZRB, 6.8) + box(-38.1, -21, 12.0, 14.2, ZRB, 4.1)     # ledge and lip for the strip
+blk = box(-59.0, -21, -13.6, 12.65, ZRH, ZF0)
+blk += box(-59.0, -38, 12.4, 15.8, ZRH, 4.1) + box(-59.0, -38, 14.4, 15.8, ZRH, 6.8) + box(-38.1, -21, 12.0, 14.2, ZRH, 4.1)     # ledge and lip for the strip
 blk += box(-21.1, -18.5, 5.1, 11.6, ZRING, ZF0)              # spring seat
 MOUTH = float(os.environ.get('MOUTH', 1.0))
 GAPC = SIDE + CLR * (FR_ROOT - FR_TIP) / 2 * 2 * math.pi * RTM / NT / (R_TIP - R_ROOT)      # play along the circle, each side
@@ -269,7 +242,7 @@ for x, y in SCR3[:4]:
 add("Jaw block", blk, BLOCK, "front", "print", "PETG; threaded ring for the hub, channel for the latch", "PETG")
 
 # ------------------------------------------------------------------ latch: slide, strip and finger tab in one piece
-SLZ, SLX = 3.4, -13.2                         # slide: underside, rear end
+SLZ, SLX = 3.4, -12.0                         # slide: underside, rear end
 LSX, LSY = SCR3[4]                             # it hangs on a button-head screw and washer in the steel bar, through this slot: no plastic floor under it
 sl = box(SLX, CARD_X0 - 0.1, -1.2, 13.7, SLZ, ZF0 - 0.3)
 sl = fillet([e for e in sl.edges().filter_by(Axis.Z) if e.center().X < 0 and e.center().Y < 0], 1.5)
@@ -284,7 +257,7 @@ add("Latch slide with finger tab", sl, LATCH, "latch", "print", "PETG, one piece
 
 # ------------------------------------------------------------------ pads with the far hook (ESD plastic)
 WALL_Y0 = 14.8
-KAPPA, XK = 0.007, 72.0                                # pads' taper, rad: far pad lower, so the card stays parallel while the bars flex
+KAPPA, XK = 0.006, 72.0                                # pads' taper, rad: far pad lower, so the card stays parallel while the bars flex
 def pad(x0, x1, y0, y1, extra=0.0):
     zz = lambda x: S + T + extra - KAPPA * (x - XK)
     f = make_face(Polyline((x0, zz(x0)), (x1, zz(x1)), (x1, ZF0), (x0, ZF0), close=True))
@@ -312,9 +285,8 @@ add("Front anvil with deep stop", fa, ESD, "back", "print", "ESD-PETG, glued: st
 foot = import_step(REPO + "/Version-B-force-limiter/Drawings/foot_rail.step")
 foot = foot.solids()[0] if hasattr(foot, "solids") else foot
 C2_WIN = (67.6, 9.95, 4.5)
-_wl = foot.bounding_box(); foot = Solid(foot.wrapped) + cyly(-33.0, ZEDGE, _wl.max.Y - 1.6, _wl.max.Y, 5.0) - box(-40, RAIL_END, 0, 20, -20, 20) - cyly(RAIL_X[0], ZEDGE, _wl.max.Y - 3, _wl.max.Y + 1, 3.4)
-foot = foot - cylz(C2_WIN[0], C2_WIN[1], 1.0, 4.4, C2_WIN[2]) - box(83.2, 86, 3.5, WALL_Y0 - 0.0, 1, 5.4)
-add("Foot rail", foot, "#7f8d9d", "back", "metal", "as version B (4130 sheet, 0.063 in), plus one 4.5 mm hole over C2, flange 1.3 mm shorter, 5 mm shorter at the rear with that screw's hole at x -27.4", "4130")
+foot = Solid(foot.wrapped) - cylz(C2_WIN[0], C2_WIN[1], 1.0, 4.4, C2_WIN[2]) - box(83.2, 86, 3.5, WALL_Y0 - 0.0, 1, 5.4)
+add("Foot rail", foot, "#7f8d9d", "back", "metal", "as version B (4130 sheet, 0.063 in), plus one 4.5 mm hole over C2, flange 1.3 mm shorter", "4130")
 add("Foot rail cover", box(47.0, 83.0, 4.2, 13.0, 3.69, 4.19) - box(63.5, 71.7, 7.2, 14, 3, 5), ESD, "back", "print", "ESD-PETG, 0.5 mm, glued on top of the flange: no steel faces the card", "ESD-PETG")
 add("Foot rail shoe", box(46.6, 83.0, 4.3, 12.6, 1.0, 1.9) - cylz(C2_WIN[0], C2_WIN[1], 0, 3, C2_WIN[2]), ESD, "back", "print", "ESD-PETG, glued under the flange", "ESD-PETG")
 
@@ -341,12 +313,12 @@ add("Threaded inserts M4 x 8.1", ins, GOLD, "back", "buy", "CNC Kitchen, heat-se
 b3 = None
 for x, y in SCR3[:4]:
     zz = ZSCR
-    b = cylz(x, y, zz - 1.65, zz, 5.7) + cylz(x, y, zz - 0.1, zz + 12, 2.9) - cylz(x, y, zz - 2, zz - 0.7, 2.0); b3 = b if b3 is None else b3 + b
-add("Jaw block screws M3 x 12 button head", b3, HW, "front", "buy", "ISO 7380-1, from below into tapped holes through the front bar and its strip", "A2")
+    b = cylz(x, y, zz - 1.65, zz, 5.7) + cylz(x, y, zz - 0.1, zz + 8, 2.9) - cylz(x, y, zz - 2, zz - 0.7, 2.0); b3 = b if b3 is None else b3 + b
+add("Jaw block screws M3 x 8 button head", b3, HW, "front", "buy", "ISO 7380-1, from below into tapped holes in the front bar", "A2")
 zz = SLZ - 0.7
-add("Latch screw M3 x 12 button head and washer", cylz(LSX, LSY, zz, zz + 0.5, 7.0) + cylz(LSX, LSY, zz - 1.65, zz, 5.7) + cylz(LSX, LSY, zz - 0.1, zz + 12, 2.9) - cylz(LSX, LSY, zz - 2, zz - 0.7, 2.0), HW, "front", "buy", "ISO 7380-1 and DIN 125 washer: the latch slide hangs on it; thread locker, 0.2 mm loose", "A2")
+add("Latch screw M3 x 10 button head and washer", cylz(LSX, LSY, zz, zz + 0.5, 7.0) + cylz(LSX, LSY, zz - 1.65, zz, 5.7) + cylz(LSX, LSY, zz - 0.1, zz + 10, 2.9) - cylz(LSX, LSY, zz - 2, zz - 0.7, 2.0), HW, "front", "buy", "ISO 7380-1 and DIN 125 washer: the latch slide hangs on it; thread locker, 0.2 mm loose", "A2")
 f3 = None
-for x in RAIL_X:
+for x in (-33.0, -15.0):
     zc = ZEDGE
     b = cyly(x, zc, 16.39, 18.04, 5.7) + cyly(x, zc, 8.4, 16.5, 2.9) + (cyly(x, zc, 14.3, 14.8, 7.0) - cyly(x, zc, 14.2, 14.9, 3.2)) - cyly(x, zc, 17.0, 19, 2.0); f3 = b if f3 is None else f3 + b
 add("Foot rail screws M3 x 8 and washers", f3, HW, "back", "buy", "as version B", "A2")

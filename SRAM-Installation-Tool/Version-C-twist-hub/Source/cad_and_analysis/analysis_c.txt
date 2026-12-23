@@ -1,21 +1,21 @@
 limiter: each spring 14.45 mm long, 58.8 N; hinge gives at 72.4 N on the card
-flex per N at the connector: front 5.48, back 4.74 um; at 72 N 0.74 mm; angle 0.71 deg between the jaws
-full squeeze: 77.8 N on a card; card 1 mm high 84.9 N; jammed 4 mm high 105.9 N; stack 0.5 mm low 74.3 N
-rear sinks 2.73 mm when jammed (spring 11.72 long, solid 10.36)
-card's angle to the board on the way down (72 N, force building over the last 1.5 mm): ['4.0 mm: +0.98', '3.0 mm: +0.64', '2.0 mm: +0.30', '1.5 mm: +0.13', '1.0 mm: +0.19', '0.5 mm: +0.25', '0.0 mm: +0.08']
-same with a 36 N card: ['2.0 mm: +0.30', '1.5 mm: +0.13', '1.0 mm: +0.07', '0.5 mm: +0.02', '0.0 mm: -0.15']
-hub thread: lead angle 34.2 deg
-mu 0.15: hub pull 204 N, torque 2.07 N m, hand 18.9 N at the end of the squeeze; pulling a card off (40 N): hand 5.6 N
-mu 0.35: hub pull 204 N, torque 3.26 N m, hand 28.2 N at the end of the squeeze; pulling a card off (40 N): hand 10.3 N
-return spring closed / open: [(9.88, 7.0, 348.78), (1.07, 20.69, 37.66)] grip travel at the hand 45 mm
-Front bar, full squeeze (78 N): 78.2 MPa at x = -0.5; factor on 1018 cold-finished 4.73, on annealed 304 2.62
-Back bar, full squeeze (78 N): 55.9 MPa at x = -5.0; factor on 1018 cold-finished 6.61, on annealed 304 3.66
-Front bar, card 1 mm high (85 N): 85.3 MPa at x = -0.5; factor on 1018 cold-finished 4.34, on annealed 304 2.40
-Back bar, card 1 mm high (85 N): 61.0 MPa at x = -5.0; factor on 1018 cold-finished 6.07, on annealed 304 3.36
-Front bar, jammed 4 mm high (106 N): 106.4 MPa at x = -0.5; factor on 1018 cold-finished 3.48, on annealed 304 1.93
-Back bar, jammed 4 mm high (106 N): 76.1 MPa at x = -5.0; factor on 1018 cold-finished 4.86, on annealed 304 2.69
+flex per N at the connector: front 4.51, back 4.00 um; at 72 N 0.62 mm; angle 0.56 deg between the jaws
+full squeeze: 78.8 N on a card; card 1 mm high 85.9 N; jammed 4 mm high 107.2 N; stack 0.5 mm low 75.3 N
+rear sinks 2.84 mm when jammed (spring 11.61 long, solid 10.36)
+card's angle to the board on the way down (72 N, force building over the last 1.5 mm): ['4.0 mm: +1.04', '3.0 mm: +0.70', '2.0 mm: +0.35', '1.5 mm: +0.18', '1.0 mm: +0.19', '0.5 mm: +0.19', '0.0 mm: +0.02']
+same with a 36 N card: ['2.0 mm: +0.35', '1.5 mm: +0.18', '1.0 mm: +0.10', '0.5 mm: +0.02', '0.0 mm: -0.15']
+hub thread: lead angle 34.3 deg
+mu 0.15: hub pull 207 N, torque 2.09 N m, hand 19.0 N at the end of the squeeze; pulling a card off (40 N): hand 5.6 N
+mu 0.35: hub pull 207 N, torque 3.27 N m, hand 28.3 N at the end of the squeeze; pulling a card off (40 N): hand 10.2 N
+return spring closed / open: [(9.88, 7.0, 348.78), (1.07, 20.69, 37.73)] grip travel at the hand 45 mm
+Front bar, full squeeze (79 N): 44.4 MPa at x = -1.5; factor on 1018 cold-finished 8.33, on annealed 304 4.62
+Back bar, full squeeze (79 N): 40.5 MPa at x = -40.0; factor on 1018 cold-finished 9.14, on annealed 304 5.07
+Front bar, card 1 mm high (86 N): 48.4 MPa at x = -1.5; factor on 1018 cold-finished 7.64, on annealed 304 4.24
+Back bar, card 1 mm high (86 N): 44.1 MPa at x = -40.0; factor on 1018 cold-finished 8.39, on annealed 304 4.65
+Front bar, jammed 4 mm high (107 N): 60.4 MPa at x = -1.5; factor on 1018 cold-finished 6.13, on annealed 304 3.39
+Back bar, jammed 4 mm high (107 N): 55.0 MPa at x = -40.0; factor on 1018 cold-finished 6.72, on annealed 304 3.72
 
 clearance between the front jaw and the card's parts, bars bent, card seated:
-  78 N: {'U1': 0.48, 'U2': 'open', 'U3 (INA226)': 'open', 'C5': 'open', 'R1': 0.52, 'R2': 0.55, 'R3': 'open', 'R4': 0.96, 'R5': 1.09, 'R6': 1.09, 'D1': 0.88, 'J2': 'open'}
-  106 N: {'U1': 0.44, 'U2': 'open', 'U3 (INA226)': 'open', 'C5': 'open', 'R1': 0.24, 'R2': 0.36, 'R3': 'open', 'R4': 0.28, 'R5': 0.74, 'R6': 0.74, 'D1': 0.12, 'J2': 'open'}
-front bar, height change at x = 0 / 20 / 38 / 64 / 88: [-1.36, -1.01, -0.64, -0.06, 0.48]
+  79 N: {'U1': 0.49, 'U2': 'open', 'U3 (INA226)': 'open', 'C5': 'open', 'R1': 0.54, 'R2': 0.57, 'R3': 'open', 'R4': 0.99, 'R5': 1.11, 'R6': 1.11, 'D1': 0.91, 'J2': 'open'}
+  107 N: {'U1': 0.45, 'U2': 'open', 'U3 (INA226)': 'open', 'C5': 'open', 'R1': 0.27, 'R2': 0.38, 'R3': 'open', 'R4': 0.33, 'R5': 0.77, 'R6': 0.77, 'D1': 0.16, 'J2': 'open'}
+front bar, height change at x = 0 / 20 / 38 / 64 / 88: [-1.32, -0.96, -0.6, -0.05, 0.46]

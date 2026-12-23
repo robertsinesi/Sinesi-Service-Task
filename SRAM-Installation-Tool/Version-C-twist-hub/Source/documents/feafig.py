@@ -18,7 +18,7 @@ def picture(case, az, el, vmax, W=1500, clip=None, up=None, marks=1, S=2, exp_hi
         for a in sub:
             col = CM[int(min(max(g[list(a)].mean() / vmax, 0), 1) * 255)] * sh[j]; tri = np.round(q[list(a)] * 8).astype(np.int32); cv2.fillConvexPoly(im, tri, tuple(int(x) for x in col[::-1]), cv2.LINE_AA, 3); 
     im = cv2.resize(im, (W, H), interpolation=cv2.INTER_AREA); R = json.load(open(f"/home/claude/c/fea_{case}.json")); at = np.array(R["at"]); xy = (float((at @ r - lo[0]) * sc + m), float(H - m - (at @ h - lo[1]) * sc)); return im, xy, R
-V = {"frontbar": (-62, -38, 123), "backbar": (-62, 34, 123), "jaw_use": (-70, -40, 12), "lever_use_greased": (-70, 42, 12), "lever_use": (-70, 42, 12), "latch": (-60, -32, 12), "body": (-75, 45, 12), "hook": (-60, -30, 12), "foot": (-60, 40, 172)}
+V = {"frontbar": (-62, -38, 105), "backbar": (-62, 34, 105), "jaw_use": (-70, -40, 12), "lever_use_greased": (-70, 42, 12), "lever_use": (-70, 42, 12), "latch": (-60, -32, 12), "body": (-75, 45, 12), "hook": (-60, -30, 12), "foot": (-60, 40, 172)}
 if __name__ == "__main__":
     out = {}
     for c in (sys.argv[1:] or V):
@@ -27,5 +27,5 @@ if __name__ == "__main__":
     json.dump(out, open("fig/fea_marks.json", "w"))
     import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt; from matplotlib.colors import ListedColormap, Normalize
     plt.rcParams["font.family"] = "Inter"
-    for n, m, l in (("petg", 12, "von Mises stress in the plastic (MPa); 12 = a third of PETG's strength"), ("steel", 123, "von Mises stress in the steel (MPa); 123 = a third of 1018's yield")):
+    for n, m, l in (("petg", 12, "von Mises stress in the plastic (MPa); 12 = a third of PETG's strength"), ("steel", 105, "von Mises stress in the steel (MPa)")):
         fg, ax = plt.subplots(figsize=(4.6, .28)); plt.colorbar(plt.cm.ScalarMappable(Normalize(0, m), ListedColormap(CM / 255.)), cax=ax, orientation="horizontal"); ax.set_xlabel(l, size=8.5); ax.tick_params(labelsize=8); fg.savefig(f"fig/scale_{n}.pdf", bbox_inches="tight", pad_inches=.03); fg.savefig(f"fig/scale_{n}.png", dpi=220, bbox_inches="tight", pad_inches=.03)
