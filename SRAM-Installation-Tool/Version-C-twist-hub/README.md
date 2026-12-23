@@ -16,6 +16,7 @@ This state: 5/16 in bars with one straight taper (7.9 mm at the hub, 3.4 mm at t
 | `tool_C_parts_list_and_cost.csv` | Parts and prices for four tools |
 | `CAD/`, `Drawings/` | STL of each printed part, plastic stand-ins for the metal parts, STEP, drawings at full size |
 | `Assembly-Stills/`, `Pictures/`, `Figures/` | Assembly pictures, renders, charts and stress pictures |
+| `First-Flat-Bar-Version/` | Print files, STEP, drawings and pictures of the first version with plain flat bars. Its model source is in the commit before this state ("first model, flat 3/16 in bars"). |
 | `Source/` | The 3D model (`cad_and_analysis/tool_c.py`, build123d) and the scripts for the analysis, documents, pages and film |
 
 ## Design state
