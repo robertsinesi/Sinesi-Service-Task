@@ -121,7 +121,7 @@ def s12(F, t, s):
     g = ez(t, 2.6, 5.4); n = max(2, int(g * len(X))); q = [(fx(u), fy(v)) for u, v in zip(X[:n:12], BF["sf"][:n:12])]; p.line(q, GREY, a, 5)
     g = ez(t, 7.0, 9.6); n = max(2, int(g * len(X))); q = [(fx(u), fy(v)) for u, v in zip(X[:n:12], BT["sf"][:n:12])]; p.line(q, GREEN, 1 if t > 7 else 0, 6)
     i, j = int(np.argmax(BF["sf"])), int(np.argmax(BT["sf"])); p.text(f"flat bar: {BF['sf'][i]:.0f}", fx(X[i]) + 26, fy(BF["sf"][i]) + 4, 32, GREY, ez(t, 4.6, 5.2), True); p.text(f"with the strip: {BT['sf'][j]:.0f}", fx(X[j]) + 40, fy(BT["sf"][j]) - 6, 32, GREEN, ez(t, 9.0, 9.6), True)
-    e = pulse(t, 6.6, b2 - .4); p.label("glued strip, 1/8 in", P(F, (-60, -11, T.ZF1 - 1)), (fx(-72), 112), e, ORANGE); p.label("flat bar, 3/16 in", P(F, (70, -11, T.ZF0 + 3)), (fx(98), 432), e, ORANGE)
+    e = pulse(t, 6.6, b2 - .4); p.label("glued strip, 1/8 in", P(F, (-60, -11, T.ZF1 - 1)), (fx(-12), 112), e, ORANGE); p.label("flat bar, 3/16 in", P(F, (70, -11, T.ZF0 + 3)), (fx(98), 432), e, ORANGE)
     e = pulse(t, 11.2, b2 - .4); p.text(f"flex at 72 N: {BARS['flat 3/16 in']['flex']:.1f} mm flat, {BARS['strip, 3/16 + 1/8 in']['flex']:.1f} mm with the strip", XR_ + 196, y0 - h - 34, 27, INK, e, True, "r")
     if k2 > 0: p.label("next board", P(F, (118, -45, T.GAP + .8)), (fx(118) + 10, 60), k2); p.label(f"{BARS['strip, 3/16 + 1/8 in']['gap']:.1f} mm left, solder pins allowed for", P(F, (60, -11, 18.6)), (fx(20), 60), k2, GREEN)
     return p

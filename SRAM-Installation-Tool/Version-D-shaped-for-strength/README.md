@@ -7,7 +7,7 @@ Status: proposal, nothing built yet. Version D is version C with bars that need 
 | File or folder | Contents |
 | --- | --- |
 | `tool_D_presentation.html` | 20 slides with live 3D animations, one file, open in a browser (arrow keys, F for full screen) |
-| `tool_D_explainer.mp4` | The whole tool in three and a half minutes, narrated |
+| `tool_D_explainer.mp4` | The whole tool in just under four minutes, narrated |
 | `tool_D_how_it_works.html`, `tool_D_assembly.html` | 3D pages, open in a browser |
 | `force_analysis_D.pdf` | Loads, bars, thread, force limit, stresses, clearances |
 | `build_guide_D.pdf` | Metal parts, printing, assembly, bench tests |
