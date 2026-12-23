@@ -1,0 +1,18 @@
+open stop at 6.8 16.0 force 253 N dir [ 0.61631546 -0.78749937] torque dry 3255
+12405 elements 24522 dof; domain 86.5 cm3, always solid 20.4
+   0 beta  1.0 pn  11.64 peak  41.98 vol  57.49 comp    357.3      0 s
+  40 beta  1.5 pn   3.57 peak  10.32 vol  56.73 comp    170.9     11 s
+  80 beta  2.0 pn   3.78 peak  10.03 vol  58.13 comp    167.3     22 s
+ 120 beta  3.0 pn   3.96 peak   9.68 vol  58.01 comp    172.8     31 s
+ 160 beta  6.0 pn   4.02 peak   8.68 vol  57.55 comp    174.5     40 s
+ 200 beta  8.0 pn   3.99 peak   8.23 vol  58.03 comp    168.4     48 s
+ 240 beta 11.0 pn   3.94 peak   7.88 vol  58.00 comp    164.7     57 s
+V 58.0: vol 58.0 peaks [4.1 4.3 4.5 7.6 9.3 0.6] comp [26. 20. 18. 37. 26.  0.]  65 s
+   0 beta  1.0 pn   5.14 peak  18.52 vol  71.11 comp    166.9      0 s
+  40 beta  1.5 pn   3.56 peak  10.32 vol  70.82 comp    133.9      9 s
+  80 beta  2.0 pn   3.78 peak  10.03 vol  70.99 comp    140.8     17 s
+ 120 beta  3.0 pn   3.96 peak   9.70 vol  70.94 comp    147.0     25 s
+ 160 beta  6.0 pn   4.02 peak   8.68 vol  71.90 comp    147.0     33 s
+ 200 beta  8.0 pn   3.99 peak   8.24 vol  72.03 comp    145.1     41 s
+ 240 beta 11.0 pn   3.94 peak   7.88 vol  71.99 comp    142.4     49 s
+V 72.0: vol 72.0 peaks [4.1 4.3 4.5 7.5 9.2 0.6] comp [22. 17. 14. 36. 25.  0.]  59 s

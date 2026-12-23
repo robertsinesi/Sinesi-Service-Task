@@ -4,12 +4,14 @@ A hand clamp that pushes the aux SRAM card onto the motherboard's 80-pin mezzani
 
 The back jaw rests on the back of the motherboard. The grips stand out of the crate one above the other; squeezing them turns a lever that pushes a slider along the tool, and a slanted slot in the slider drives the front jaw across on a short linear rail, pressing the card down through ESD-plastic pads. A hook at the card's far end and a spring latch at its near end hold the card, so the same tool also pulls the card off. During a pull-off, the foot rail presses on the motherboard beside the connector; only its ESD-plastic shoe touches the board.
 
-Two versions of the tool are kept side by side:
+Two versions of the tool are kept side by side, and two simpler ones are proposed. Versions C and D have their own documents and source in their folders; the rest of this page is about A and B.
 
 | Folder | Version |
 | --- | --- |
 | `Version-A-hard-stop` | An M4 set screw in the fixed grip stops the moving grip when the card is fully on. It limits travel, not force. |
 | `Version-B-force-limiter` | No hard stop. The moving grip pushes the lever only through a spring, so the card gets about 72 N when the spring starts to give and at most about 84 N, however hard the hand squeezes. |
+| `Version-C-twist-hub` | Proposal, on this branch only: a simpler tool. Two steel bars and one printed lever whose hub carries a steep thread; two springs in the hinge limit the force. The bars taper, which needs a milling machine. |
+| `Version-D-shaped-for-strength` | Proposal, on this branch only: version C with bars made from flat bar and a glued strip (no milling), a lever and a body shaped by a stress-minimizing topology optimization, and rounder thread roots. |
 
 ## Files
 

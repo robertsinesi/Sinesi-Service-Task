@@ -1,0 +1,61 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}\usepackage[scaled=0.92]{helvet}
+\usepackage[a4paper,margin=22mm,top=20mm,bottom=22mm]{geometry}
+\usepackage{graphicx,booktabs,array,amsmath,xcolor,microtype,enumitem,titlesec,fancyhdr,caption,tabularx}
+\usepackage[hidelinks]{hyperref}
+\definecolor{ink}{HTML}{1B2129}\definecolor{brand}{HTML}{024731}\definecolor{warn}{HTML}{B35C00}\definecolor{dim}{HTML}{5B6672}
+\titleformat{\section}{\sffamily\large\bfseries\color{brand}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\sffamily\normalsize\bfseries\color{ink}}{\thesubsection}{0.6em}{}
+\titleformat{\paragraph}[runin]{\sffamily\small\bfseries}{}{}{}[.]
+\captionsetup{font={small,sf},labelfont=bf,justification=raggedright,singlelinecheck=false}
+\setlist{itemsep=1pt,topsep=3pt}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\sffamily\scriptsize\color{dim}SRAM installation tool, version D -- build guide}\fancyfoot[R]{\sffamily\scriptsize\color{dim}\thepage}
+\newcommand{\N}{\,\mathrm{N}}\newcommand{\mm}{\,\mathrm{mm}}\newcommand{\MPa}{\,\mathrm{MPa}}\newcommand{\Nmm}{\,\mathrm{N\,mm}}\newcommand{\Nm}{\,\mathrm{N\,m}}
+\newcommand{\boxnote}[2]{\par\smallskip\noindent\colorbox{#1!8}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #2}}\par\smallskip}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.08}\renewcommand{\floatpagefraction}{0.75}\setcounter{topnumber}{3}\setcounter{totalnumber}{5}
+\renewcommand{\arraystretch}{1.12}
+\begin{document}
+{\sffamily\color{brand}\Large\bfseries SRAM installation tool, version D: build guide}\par
+\vspace{2pt}{\sffamily\small Belle II KLM SRAM-card service task. Twist hub, bars with a glued strip, plastic shaped for strength.\quad 22 December 2026}\par\medskip
+One tool is two bars with a glued-on strip each, a bent foot rail, nine printed parts, five springs and a few screws. Parts for four tools cost about \$161 without shipping (\texttt{tool\_D\_parts\_list\_and\_cost.csv}). Everything goes together with hex keys, calipers and a soldering iron for the inserts. The same steps are in \texttt{tool\_D\_assembly.html}, in 3D.
+
+\boxnote{warn}{\textbf{Before cutting steel:} print the whole tool in plastic (\texttt{cad/STL fit test}) and try it in the crate with the power off. The gaps above and below the tool are only 0.35 to 0.66\,mm in the model, and some of the crate's dimensions come from photographs.}
+
+\section{Metal parts}
+Drawings at full size, usable as drilling templates: \texttt{drawings/tool\_D\_metal\_parts\_1to1.pdf}.
+\begin{itemize}
+\item \textbf{Two bars}, 3/16 $\times$ 1\,in cold-finished 1018, 201.5 and 199.5\,mm, and \textbf{two strips}, 1/8 $\times$ 1\,in, 96\,mm. Four tools need one 72\,in and one 36\,in length. Use cold-finished 1018, not annealed stainless.
+\item \textbf{Glue first.} Sand both faces with 80 grit, wipe them with alcohol, spread a thin layer of J-B Weld and clamp bar and strip flat overnight. The strip starts 14.0\,mm from the rear end on the front bar and 11.5\,mm on the back bar.
+\item \textbf{Then drill, tap and countersink} bar and strip as one piece. The front bar's hinge holes lie behind the strip, in the plain bar.
+\item \textbf{Notch} in the front bar: a 1/2\,in hole in each inner corner, saw out the rest, file smooth. No milling machine is needed.
+\item \textbf{Foot rail}: version B's part from 0.063\,in 4130 sheet, with three changes: one 4.5\,mm hole over capacitor C2, the flange 1.3\,mm shorter, and the rear end 5\,mm shorter with that screw's hole moved 5.6\,mm forward (12.4\,mm between the two holes). The rear end stops the opening lever: file it flat and break the edges.
+\end{itemize}
+
+\section{Printed parts}
+\begin{table}[htbp]\centering\small\begin{tabular}{p{4.4cm}p{2.2cm}p{8.6cm}}\toprule Part & plastic & how \\ \midrule
+Body with fixed grip & PETG & flat on its back face, no supports; 5 walls, 60\,\% infill \\
+Lever with twist hub & PETG & flat, hub up, no supports; 5 walls, solid for 30\,mm around the hub, 60\,\% elsewhere \\
+Jaw block & PETG & solid; bar side on the bed, small supports under the strip's ledge \\
+Latch slide with finger tab & PETG & solid; bar side on the bed \\
+Push pads with far hook, two anvil pads, foot rail cover and shoe & ESD-PETG & flat; glued on, two studs of the push pads go through the bar \\ \bottomrule\end{tabular}\end{table}
+The lever is the most highly stressed plastic part. If your printer can handle it, print this one part in a polycarbonate blend: tests by CNC Kitchen (cnckitchen.com, Prusament PC Blend) found 35\,MPa between its layers, against the 20\,MPa assumed here for PETG.
+
+Run the lever's thread through the jaw block by hand before assembling. It must turn freely with grease; if it binds, scrape the flanks, do not force it.
+
+\section{Assembly}
+\noindent\begin{minipage}{\textwidth}\subsection*{1\quad Body onto the back bar}\includegraphics[width=0.47\textwidth]{fig/step_1_body.jpg}\hfill\par\vspace{3pt}{\sffamily\footnotesize\color{dim}2 inserts M4 $\times$ 8.1 \quad 2 flat-head screws M4 $\times$ 16 \quad thread locker}\par\vspace{2pt} Melt the inserts into the body, flush or slightly below. Screw the body on from behind.\end{minipage}\par\vspace{9pt}\noindent\begin{minipage}{\textwidth}\subsection*{2\quad Lever and springs}\includegraphics[width=0.49\textwidth]{fig/step_2a_lever.jpg}\hfill\includegraphics[width=0.49\textwidth]{fig/step_2b_springs.jpg}\hfill\par\vspace{3pt}{\sffamily\footnotesize\color{dim}standoff 6-32 $\times$ 3/8 \quad flat head 6-32 $\times$ 1/2 \quad button head 6-32 $\times$ 3/16 \quad 3 washers AN960-6 \quad 4 springs}\par\vspace{2pt} Standoff on two washers, screwed on from behind. Lever over it, one washer and the top screw. The lever must turn freely. The two stiff springs go into the body's holes; the two soft ones are the lift spring on its post and the return spring between body and lever.\end{minipage}\par\vspace{9pt}\noindent\begin{minipage}{\textwidth}\subsection*{3\quad Front bar, on the bench}\includegraphics[width=0.49\textwidth]{fig/step_3_front_bar.jpg}\hfill\includegraphics[width=0.49\textwidth]{fig/step_3b_front_bar_screws.jpg}\hfill\par\vspace{3pt}{\sffamily\footnotesize\color{dim}5 button heads M3 $\times$ 12, one with a washer \quad latch spring \quad epoxy \quad thread locker}\par\vspace{2pt} Glue on the push pads, studs through the bar. Lay the latch's strip into the jaw block's channel with the spring on its pin, and screw the block down. The latch then hangs on the fifth screw, the one with the washer: tighten it until the slide just stops moving and turn back a quarter turn, about 0.1\,mm. The tab must spring back by itself.\end{minipage}\par\vspace{9pt}\noindent\begin{minipage}{\textwidth}\subsection*{4\quad Front bar onto the hub}\includegraphics[width=0.47\textwidth]{fig/step_4_thread.jpg}\hfill\par\vspace{3pt}{\sffamily\footnotesize\color{dim}PTFE or silicone grease}\par\vspace{2pt} Grease the thread. This is part of the strength, not only comfort. Hold the lever up and lower the bar: the thread turns the lever. If it ends at the wrong angle, lift off and turn the lever by one tooth, 36\textdegree.\end{minipage}\par\vspace{9pt}\noindent\begin{minipage}{\textwidth}\subsection*{5\quad Hinge}\includegraphics[width=0.47\textwidth]{fig/step_5_hinge.jpg}\hfill\par\vspace{3pt}{\sffamily\footnotesize\color{dim}2 flat-head screws M4 $\times$ 25 \quad thread locker \quad calipers}\par\vspace{2pt} Tighten both screws until the bars are 14.45\,mm apart at the hinge, with the bars parallel. This sets the force limit.\end{minipage}\par\vspace{9pt}\noindent\begin{minipage}{\textwidth}\subsection*{6\quad Foot rail and pads}\includegraphics[width=0.49\textwidth]{fig/step_6_foot_rail.jpg}\hfill\includegraphics[width=0.49\textwidth]{fig/step_7_finished.jpg}\hfill\par\vspace{3pt}{\sffamily\footnotesize\color{dim}2 button heads M3 $\times$ 8 \quad 2 washers M3 \quad epoxy}\par\vspace{2pt} Screw the foot rail to the back bar's edge. Glue on the two anvil pads, the shoe under the rail and the cover on top of it.\end{minipage}\par\vspace{9pt}
+\section{Bench tests, before it goes near a board}
+\begin{enumerate}
+\item \textbf{Force limit.} Hold the back bar in a vise with the front bar's pads on a kitchen scale and squeeze slowly. The hinge must start to give at 7.4\,kg (72\,N). Every 0.1\,mm less gap at the hinge adds about 1.2\,N. If the two springs differ, put a thin washer under the weaker one.
+\item \textbf{Strength.} Put an 8\,mm strip of wood between the pads and the anvil and squeeze as hard as you can, ten times. Then look at the roots of the hub's thread. They are the most highly stressed plastic of the tool.
+\item \textbf{Latch.} With a spare card in the jaw, pull it straight off the hooks by hand a few times.
+\item Never squeeze the tool shut with a card in it and no board: the card lands on the foot rail.
+\end{enumerate}
+\section{Using it}
+\textbf{On.} Pull the red tab, set the card in from below, push it forward into the hook, let the tab go. Slide in until the tool stops at the board's edge. Squeeze until the grips stop. Ease off, pull the tab, push 2.5\,mm deeper, open the grips, slide out.
+
+\textbf{Off.} Tab pulled and grips open, slide all the way in. Close until the pads touch, let the tab go, draw back until it stops. Open the grips: the card comes off.
+\end{document}

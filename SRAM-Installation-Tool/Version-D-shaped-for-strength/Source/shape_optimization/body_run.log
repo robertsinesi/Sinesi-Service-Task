@@ -1,0 +1,10 @@
+6860 elements 14196 dof; domain 60.9 cm3, always solid 22.0
+present: vol 50.9 peaks [13.1  8.2  4.6  9.7  7.3  1. ] comp [85. 58. 32. 16. 11.  0.]
+   0 beta  1.0 pn   3.10 peak   7.38 vol  49.13 comp    115.2      0 s
+  40 beta  1.5 pn   2.18 peak   5.46 vol  49.31 comp     81.6      6 s
+  80 beta  2.0 pn   2.28 peak   5.32 vol  50.17 comp     81.5     12 s
+ 120 beta  3.0 pn   2.40 peak   5.23 vol  49.92 comp     85.9     19 s
+ 160 beta  6.0 pn   2.49 peak   5.11 vol  49.46 comp     89.8     25 s
+ 200 beta  8.0 pn   2.47 peak   5.01 vol  50.02 comp     85.7     31 s
+ 240 beta 11.0 pn   2.44 peak   4.95 vol  50.00 comp     84.3     38 s
+V 50.0: vol 50.0 peaks [3.8 2.8 2.7 4.7 3.4 1. ] comp [23. 17. 13.  8.  6.  0.]  45 s

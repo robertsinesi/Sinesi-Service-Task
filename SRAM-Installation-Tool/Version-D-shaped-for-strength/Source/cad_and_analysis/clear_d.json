@@ -1,0 +1,450 @@
+{
+"93": [
+[
+0.2755940264704648,
+"Front bar",
+"next board's solder pins (1 mm allowed)",
+"open"
+],
+[
+0.34999942779541016,
+"Jaw block",
+"RHIC_1_frame_rear",
+"open"
+],
+[
+0.34999942779541016,
+"Jaw block",
+"RHIC_1_frame_top",
+"open"
+],
+[
+0.34999942779541016,
+"Push pads with far hook",
+"RHIC_2_plate",
+"open, 100 mm out"
+],
+[
+0.4099998474121094,
+"Foot rail screws M3 x 8 and washers",
+"SCROD_93_fiber_SFP",
+"open"
+],
+[
+0.6624984741210938,
+"Foot rail",
+"SCROD_93",
+"open"
+],
+[
+0.8575790878665188,
+"Push pads with far hook",
+"next board's solder pins (1 mm allowed)",
+"open"
+],
+[
+0.9000015258789062,
+"Foot rail",
+"next board's solder pins (1 mm allowed)",
+"open"
+],
+[
+0.907687719750103,
+"Front bar",
+"motherboard_MB2_s9",
+"open, 2.5 deeper"
+]
+],
+"94": [
+[
+0.2755940264704648,
+"Front bar",
+"next board's solder pins (1 mm allowed)",
+"open"
+],
+[
+0.34999942779541016,
+"Jaw block",
+"RHIC_2_frame_rear",
+"open"
+],
+[
+0.34999942779541016,
+"Jaw block",
+"RHIC_2_frame_top",
+"open"
+],
+[
+0.4099998474121094,
+"Foot rail screws M3 x 8 and washers",
+"SCROD_94_fiber_SFP",
+"open"
+],
+[
+0.6624984741210938,
+"Foot rail",
+"SCROD_94",
+"open"
+],
+[
+0.6624994277954102,
+"Back bar",
+"SRAM card behind: PCB",
+"open"
+],
+[
+0.8575790878665188,
+"Push pads with far hook",
+"next board's solder pins (1 mm allowed)",
+"open"
+],
+[
+0.9000015258789062,
+"Foot rail",
+"next board's solder pins (1 mm allowed)",
+"open"
+],
+[
+0.9661493779426845,
+"Push pads with far hook",
+"RHIC_2_frame_top",
+"open, 100 mm out"
+]
+],
+"95": [
+[
+0.2755940264704648,
+"Front bar",
+"next board's solder pins (1 mm allowed)",
+"open"
+],
+[
+0.34999942779541016,
+"Jaw block",
+"RHIC_3_frame_rear",
+"open"
+],
+[
+0.34999942779541016,
+"Jaw block",
+"RHIC_3_frame_top",
+"open"
+],
+[
+0.34999942779541016,
+"Push pads with far hook",
+"RHIC_4_plate",
+"open, 100 mm out"
+],
+[
+0.4099998474121094,
+"Foot rail screws M3 x 8 and washers",
+"SCROD_95_fiber_SFP",
+"open"
+],
+[
+0.6624984741210938,
+"Foot rail",
+"SCROD_95",
+"open"
+],
+[
+0.8575790878665188,
+"Push pads with far hook",
+"next board's solder pins (1 mm allowed)",
+"open"
+],
+[
+0.9000015258789062,
+"Foot rail",
+"next board's solder pins (1 mm allowed)",
+"open"
+],
+[
+0.907687719750103,
+"Front bar",
+"motherboard_MB4_s13",
+"open, 2.5 deeper"
+]
+],
+"97": [
+[
+0.2755940264704648,
+"Front bar",
+"next board's solder pins (1 mm allowed)",
+"open"
+],
+[
+0.34999942779541016,
+"Jaw block",
+"RHIC_4_frame_rear",
+"open"
+],
+[
+0.34999942779541016,
+"Jaw block",
+"RHIC_4_frame_top",
+"open"
+],
+[
+0.4099998474121094,
+"Foot rail screws M3 x 8 and washers",
+"SCROD_97_fiber_SFP",
+"open"
+],
+[
+0.6624984741210938,
+"Foot rail",
+"SCROD_97",
+"open"
+],
+[
+0.6624994277954102,
+"Back bar",
+"SRAM card behind: PCB",
+"open"
+],
+[
+0.8575790878665188,
+"Push pads with far hook",
+"next board's solder pins (1 mm allowed)",
+"open"
+],
+[
+0.9000015258789062,
+"Foot rail",
+"next board's solder pins (1 mm allowed)",
+"open"
+],
+[
+0.9661493779426845,
+"Push pads with far hook",
+"RHIC_4_frame_top",
+"open, 100 mm out"
+]
+],
+"98": [
+[
+0.2755940264704648,
+"Front bar",
+"next board's solder pins (1 mm allowed)",
+"open"
+],
+[
+0.34999942779541016,
+"Jaw block",
+"RHIC_5_frame_rear",
+"open"
+],
+[
+0.34999942779541016,
+"Jaw block",
+"RHIC_5_frame_top",
+"open"
+],
+[
+0.34999942779541016,
+"Push pads with far hook",
+"RHIC_6_plate",
+"open, 100 mm out"
+],
+[
+0.4099998474121094,
+"Foot rail screws M3 x 8 and washers",
+"SCROD_98_fiber_SFP",
+"open"
+],
+[
+0.6624984741210938,
+"Foot rail",
+"SCROD_98",
+"open"
+],
+[
+0.8575790878665188,
+"Push pads with far hook",
+"next board's solder pins (1 mm allowed)",
+"open"
+],
+[
+0.9000015258789062,
+"Foot rail",
+"next board's solder pins (1 mm allowed)",
+"open"
+],
+[
+0.907687719750103,
+"Front bar",
+"motherboard_MB6_s17",
+"open, 2.5 deeper"
+]
+],
+"99": [
+[
+0.2755940264704648,
+"Front bar",
+"next board's solder pins (1 mm allowed)",
+"open"
+],
+[
+0.34999942779541016,
+"Jaw block",
+"RHIC_6_frame_rear",
+"open"
+],
+[
+0.34999942779541016,
+"Jaw block",
+"RHIC_6_frame_top",
+"open"
+],
+[
+0.4099998474121094,
+"Foot rail screws M3 x 8 and washers",
+"SCROD_99_fiber_SFP",
+"open"
+],
+[
+0.6624984741210938,
+"Foot rail",
+"SCROD_99",
+"open"
+],
+[
+0.6624994277954102,
+"Back bar",
+"SRAM card behind: PCB",
+"open"
+],
+[
+0.8575790878665188,
+"Push pads with far hook",
+"next board's solder pins (1 mm allowed)",
+"open"
+],
+[
+0.9000015258789062,
+"Foot rail",
+"next board's solder pins (1 mm allowed)",
+"open"
+],
+[
+0.9661493779426845,
+"Push pads with far hook",
+"RHIC_6_frame_top",
+"open, 100 mm out"
+]
+],
+"101": [
+[
+0.2755940264704648,
+"Front bar",
+"next board's solder pins (1 mm allowed)",
+"open"
+],
+[
+0.34999942779541016,
+"Jaw block",
+"RHIC_7_frame_rear",
+"open"
+],
+[
+0.34999942779541016,
+"Jaw block",
+"RHIC_7_frame_top",
+"open"
+],
+[
+0.34999942779541016,
+"Push pads with far hook",
+"RHIC_8_plate",
+"open, 100 mm out"
+],
+[
+0.4099998474121094,
+"Foot rail screws M3 x 8 and washers",
+"SCROD_101_fiber_SFP",
+"open"
+],
+[
+0.6624984741210938,
+"Foot rail",
+"SCROD_101",
+"open"
+],
+[
+0.8575790878665188,
+"Push pads with far hook",
+"next board's solder pins (1 mm allowed)",
+"open"
+],
+[
+0.9000015258789062,
+"Foot rail",
+"next board's solder pins (1 mm allowed)",
+"open"
+],
+[
+0.907687719750103,
+"Front bar",
+"motherboard_MB8_s20",
+"open, 2.5 deeper"
+]
+],
+"102": [
+[
+0.2755940264704648,
+"Front bar",
+"next board's solder pins (1 mm allowed)",
+"open"
+],
+[
+0.34999942779541016,
+"Jaw block",
+"RHIC_8_frame_rear",
+"open"
+],
+[
+0.34999942779541016,
+"Jaw block",
+"RHIC_8_frame_top",
+"open"
+],
+[
+0.4099998474121094,
+"Foot rail screws M3 x 8 and washers",
+"SCROD_102_fiber_SFP",
+"open"
+],
+[
+0.6624984741210938,
+"Foot rail",
+"SCROD_102",
+"open"
+],
+[
+0.6624994277954102,
+"Back bar",
+"SRAM card behind: PCB",
+"open"
+],
+[
+0.8575790878665188,
+"Push pads with far hook",
+"next board's solder pins (1 mm allowed)",
+"open"
+],
+[
+0.9000015258789062,
+"Foot rail",
+"next board's solder pins (1 mm allowed)",
+"open"
+],
+[
+0.9268816775324922,
+"Front bar",
+"front_bar_top_left",
+"open, 70 mm out"
+]
+]
+}

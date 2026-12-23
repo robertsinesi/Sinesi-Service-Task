@@ -1,0 +1,429 @@
+{
+ "F": 77.84686479287961,
+ "F1": 84.86112271738475,
+ "FJ": 105.90389649090014,
+ "FTH": 72.37971692307693,
+ "PRE": 58.80852,
+ "Fh": 204.348020081309,
+ "Fh1": 222.76044713313496,
+ "Rh": 126.50115528842937,
+ "Tg": 2071.7375983807106,
+ "Td": 3256.1479443813523,
+ "hand": {
+  "0.0": 13.547701077210931,
+  "0.15": 18.910310569174225,
+  "0.25": 23.166417651971315,
+  "0.35": 28.16351639730424
+ },
+ "hand_jam": [
+  37.3319417984929,
+  24.743759155061547
+ ],
+ "hand_off": {
+  "0.15": 5.591697846269786,
+  "0.35": 10.34626611449701
+ },
+ "lam": 34.214274174717595,
+ "flex": 0.7395664621053402,
+ "lead": 42.595200000000006,
+ "sink": 2.7303925319623454,
+ "low": 74.33973593658632,
+ "cf": 5.482374452708823,
+ "cb": 4.73549429335643,
+ "KJ": 7.014257934502819,
+ "ratio": 2.625,
+ "a": 104.0,
+ "c": 64.0,
+ "C": 94.90388128344433,
+ "body": [
+  58.89077397178819,
+  555.9398040284286,
+  73.92057130816838
+ ],
+ "springs": {
+  "limiter, set": [
+   58.80852,
+   676.359127907583
+  ],
+  "limiter, jammed": [
+   86.04691589885635,
+   989.6290026766125
+  ],
+  "return, closed": [
+   9.880795,
+   688.2312337371839
+  ],
+  "latch, pulled": [
+   5.1,
+   789.9561516063134
+  ]
+ },
+ "tol": {
+  "nominal": 72.37971692307693,
+  "springs 10 % soft": 65.14174523076923,
+  "springs 10 % stiff": 79.61768861538462,
+  "hinge gap 0.1 mm wide": 71.15190153846154
+ },
+ "travel": 44.680428851054835,
+ "clear": {
+  "clear_78": {
+   "U1": 0.48,
+   "U2": "open",
+   "U3 (INA226)": "open",
+   "C5": "open",
+   "R1": 0.52,
+   "R2": 0.55,
+   "R3": "open",
+   "R4": 0.96,
+   "R5": 1.09,
+   "R6": 1.09,
+   "D1": 0.88,
+   "J2": "open"
+  },
+  "clear_106": {
+   "U1": 0.44,
+   "U2": "open",
+   "U3 (INA226)": "open",
+   "C5": "open",
+   "R1": 0.24,
+   "R2": 0.36,
+   "R3": "open",
+   "R4": 0.28,
+   "R5": 0.74,
+   "R6": 0.74,
+   "D1": 0.12,
+   "J2": "open"
+  }
+ },
+ "bars": {
+  "F": 77.84686479287961,
+  "flat 3/16 in": {
+   "front": 102.29263029731665,
+   "back": 99.15211616783486,
+   "flex": 1.9470883315425072,
+   "gap": 0.28829999999999956,
+   "gapb": 2.084500000000001,
+   "mass": 361.7060956002117,
+   "tip": 4.7625
+  },
+  "curved, 5/16 in": {
+   "front": 41.41545966489371,
+   "back": 38.221411536764315,
+   "flex": 0.6126071196887348,
+   "gap": 0.777117204884668,
+   "gapb": 1.2851245847176092,
+   "mass": 495.113380003752,
+   "tip": 3.363692672998643
+  },
+  "tapered, 5/16 in": {
+   "front": 44.58846439651239,
+   "back": 37.274295267523236,
+   "flex": 0.6112223761116027,
+   "gap": 1.072099999999999,
+   "gapb": 1.0039000000000016,
+   "mass": 490.20286559099856,
+   "tip": 3.4154999999999998
+  },
+  "strip, 3/16 + 1/8 in": {
+   "front": 82.61915161106091,
+   "back": 56.34734887611814,
+   "flex": 0.741456631115191,
+   "gap": 0.28829999999999956,
+   "gapb": 0.6625000000000014,
+   "mass": 479.7298879295259,
+   "tip": 4.7625
+  }
+ },
+ "rows": [
+  [
+   "Steel bars, whole section: yield 370 MPa (1018 cold-finished)",
+   "Front bar, net section",
+   "full squeeze, 78 N",
+   78.24568727694074,
+   "MPa",
+   370,
+   4.7286951252716545
+  ],
+  [
+   "Steel bars, whole section: yield 370 MPa (1018 cold-finished)",
+   "Back bar, net section",
+   "full squeeze, 78 N",
+   55.94197226549464,
+   "MPa",
+   370,
+   6.613996343282633
+  ],
+  [
+   "Steel bars, whole section: yield 370 MPa (1018 cold-finished)",
+   "Front bar, net section",
+   "jammed 4 mm high, 106 N",
+   106.44645983218085,
+   "MPa",
+   370,
+   3.475925837114047
+  ],
+  [
+   "Steel bars, whole section: yield 370 MPa (1018 cold-finished)",
+   "Back bar, net section",
+   "jammed 4 mm high, 106 N",
+   76.10419322684967,
+   "MPa",
+   370,
+   4.861755762880401
+  ],
+  [
+   "Steel bars, local peaks: yield 370 MPa (1018 cold-finished)",
+   "Front bar, corner of the notch (FE)",
+   "card 1 mm high, 85 N",
+   120.63036015873685,
+   "MPa",
+   370,
+   3.0672212162271504
+  ],
+  [
+   "Steel bars, local peaks: yield 370 MPa (1018 cold-finished)",
+   "Front bar, corner of the notch (FE)",
+   "jammed 4 mm high, 106 N",
+   150.54273107435242,
+   "MPa",
+   370,
+   2.457773931424551
+  ],
+  [
+   "Steel bars, local peaks: yield 370 MPa (1018 cold-finished)",
+   "Back bar, highest point (FE)",
+   "card 1 mm high, 85 N",
+   65.29361064196827,
+   "MPa",
+   370,
+   5.666710668351031
+  ],
+  [
+   "Foot rail: 4130 sheet, yield 517 MPa",
+   "Foot rail with its new hole (FE)",
+   "pull-off, 40 N",
+   137.36179815804522,
+   "MPa",
+   517,
+   3.763782994491322
+  ],
+  [
+   "Printed PETG: 36 MPa along the layers",
+   "Jaw block, ring (FE)",
+   "150 N squeeze, dry thread",
+   11.281930146271083,
+   "MPa",
+   36,
+   3.1909433521797474
+  ],
+  [
+   "Printed PETG: 36 MPa along the layers",
+   "Lever, thread root (FE)",
+   "150 N squeeze, greased",
+   8.827113033470164,
+   "MPa",
+   36,
+   4.078343606057515
+  ],
+  [
+   "Printed PETG: 36 MPa along the layers",
+   "Lever, thread root (FE)",
+   "150 N squeeze, dry thread",
+   12.139021117261983,
+   "MPa",
+   36,
+   2.9656427525945337
+  ],
+  [
+   "Printed PETG: 36 MPa along the layers",
+   "Lever (FE)",
+   "4 mm jam, greased",
+   11.632193458582165,
+   "MPa",
+   36,
+   3.0948591190631727
+  ],
+  [
+   "Printed PETG: 36 MPa along the layers",
+   "Lever (FE)",
+   "4 mm jam, dry thread",
+   15.949093329985649,
+   "MPa",
+   36,
+   2.257181599929379
+  ],
+  [
+   "Printed PETG: 36 MPa along the layers",
+   "Lever (FE)",
+   "pulled open, 30 N",
+   12.669631487448534,
+   "MPa",
+   36,
+   2.8414401820340425
+  ],
+  [
+   "Printed PETG: 36 MPa along the layers",
+   "Jaw block, ring (FE)",
+   "4 mm jam, greased",
+   14.865329479091939,
+   "MPa",
+   36,
+   2.4217424881590377
+  ],
+  [
+   "Printed PETG: 36 MPa along the layers",
+   "Body and fixed grip (FE)",
+   "150 N squeeze",
+   3.7443465437563725,
+   "MPa",
+   36,
+   9.614494700024313
+  ],
+  [
+   "Printed PETG: 36 MPa along the layers",
+   "Latch slide, over its screw (FE)",
+   "pull-off, 40 N",
+   9.497407267790173,
+   "MPa",
+   36,
+   3.7905081865965267
+  ],
+  [
+   "Printed PETG: 36 MPa along the layers",
+   "Far hook (FE)",
+   "pull-off, 40 N",
+   5.519455117404723,
+   "MPa",
+   36,
+   6.522382958868482
+  ],
+  [
+   "Printed PETG: 36 MPa along the layers",
+   "Hub under its washer, bearing",
+   "full squeeze, 78 N",
+   5.807678126246822,
+   "MPa",
+   36,
+   6.198690632888911
+  ],
+  [
+   "Printed PETG: 36 MPa along the layers",
+   "Body's plastic around an insert, bearing",
+   "150 N squeeze",
+   1.4719349125481558,
+   "MPa",
+   36,
+   24.457603181432948
+  ],
+  [
+   "Printed PETG: 20 MPa across the layers",
+   "Jaw block (FE)",
+   "150 N squeeze, dry thread",
+   6.4488116013681385,
+   "MPa",
+   20,
+   3.101346610243185
+  ],
+  [
+   "Printed PETG: 20 MPa across the layers",
+   "Lever, thread root (FE)",
+   "150 N squeeze, greased",
+   6.691117053607967,
+   "MPa",
+   20,
+   2.9890375313664035
+  ],
+  [
+   "Printed PETG: 20 MPa across the layers",
+   "Lever, thread root (FE)",
+   "150 N squeeze, dry thread",
+   7.633473663157813,
+   "MPa",
+   20,
+   2.620039169916571
+  ],
+  [
+   "Printed PETG: 20 MPa across the layers",
+   "Lever (FE)",
+   "4 mm jam, greased",
+   8.00930253271333,
+   "MPa",
+   20,
+   2.497096334956966
+  ],
+  [
+   "Printed PETG: 20 MPa across the layers",
+   "Lever (FE)",
+   "4 mm jam, dry thread",
+   9.21401921261475,
+   "MPa",
+   20,
+   2.1706054153456025
+  ],
+  [
+   "Printed PETG: 20 MPa across the layers",
+   "Jaw block (FE)",
+   "4 mm jam, greased",
+   8.752465981698395,
+   "MPa",
+   20,
+   2.285070292397646
+  ],
+  [
+   "Printed PETG: 20 MPa across the layers",
+   "Far hook (FE)",
+   "pull-off, 40 N",
+   5.899597092552898,
+   "MPa",
+   20,
+   3.3900620137680484
+  ],
+  [
+   "Printed PETG: 20 MPa across the layers",
+   "Latch slide (FE)",
+   "pull-off, 40 N",
+   2.8655676558359193,
+   "MPa",
+   20,
+   6.979419927241525
+  ],
+  [
+   "Screws: A2-70 proof stress 450 MPa",
+   "Jaw block screws M3, tension with prying",
+   "full squeeze, 78 N",
+   69.83700502032724,
+   "N",
+   2263.5,
+   32.411183717588834
+  ],
+  [
+   "Screws: A2-70 proof stress 450 MPa",
+   "Pivot screws 6-32, tension",
+   "full squeeze, 78 N",
+   204.348020081309,
+   "N",
+   2637.0,
+   12.904455834466866
+  ],
+  [
+   "Screws: A2-70 proof stress 450 MPa",
+   "Hinge screws M4, tension",
+   "spring preload",
+   58.80852,
+   "N",
+   3950.9999999999995,
+   67.18414270585282
+  ],
+  [
+   "Screws: A2-70 proof stress 450 MPa",
+   "Latch screw M3, tension",
+   "pull-off, 40 N",
+   35.38421800335787,
+   "N",
+   2263.5,
+   63.969196656690265
+  ]
+ ],
+ "OP": 51.952434077079104,
+ "SE": 35.0709939148073
+}
