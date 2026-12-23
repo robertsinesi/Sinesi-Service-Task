@@ -9,7 +9,9 @@ This state: 5/16 in bars with one straight taper (7.9 mm at the hub, 3.4 mm at t
 | File or folder | Contents |
 | --- | --- |
 | `tool_C_explainer.mp4` | The whole tool in three minutes, narrated |
-| `tool_C_how_it_works.html`, `tool_C_assembly.html` | 3D pages, open in a browser |
+| `tool_C_3D_model.html` | The tool, the SRAM card and the whole crate in 3D with real materials: take apart, inspect, cut open, animations, blueprint view. One file, open in a browser |
+| `tool_C_how_it_works.html`, `tool_C_assembly.html` | Simpler 3D pages, step by step |
+| `3D-Models/` | The same models as `.glb` files for Blender, PowerPoint and other programs (the tool carries the animations "Squeeze" and "Take apart"), and `tool_C_studio.blend`, a studio scene for Blender 5.3 or newer |
 | `Presentation/` | Slides (PDF, LaTeX source) |
 | `force_analysis_C.pdf` | Loads, bars, thread, force limit, stresses, clearances |
 | `build_guide_C.pdf` | Metal parts, printing, assembly, bench tests |
