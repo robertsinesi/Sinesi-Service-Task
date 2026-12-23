@@ -12,7 +12,6 @@ model_3d/            tool_D_3D_model.html and the .glb files. geo.py: CAD to tri
                      (three.js, npm); export.py: the .glb files with animations.
                      The light in the page is calculated in Blender (bpy) and stored in the model: atlas.py lays out the surfaces,
                      light/bake.py and bake_crate.py calculate (LOOK=bright or LOOK=dark), enc.py cleans and packs. light/hero.py: pictures. VER=C makes version C.
-web/, slides/        earlier versions of the pages; stills.py makes the assembly pictures, gen_deck.py reads the old slides.
 pages/               the four HTML files and the film's pictures. src/gfx.js is the drawing engine (WebGL 2, light maps from Blender, three.js
                      only for loading and matrices), src/model.js the parts and their motion, main.js + story.js the 3D page, viewer*.js the
                      step pages, deck_*.js the slides, film.js the film. "node bundle.mjs 3D|how|asm|deck|film C|D" writes one file each.
