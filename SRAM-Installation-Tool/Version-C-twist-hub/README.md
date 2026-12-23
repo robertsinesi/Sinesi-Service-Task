@@ -8,11 +8,12 @@ This state: 5/16 in bars with one straight taper (7.9 mm at the hub, 3.4 mm at t
 
 | File or folder | Contents |
 | --- | --- |
+| `tool_C_presentation.html` | 18 slides with live 3D animations, dimensions and a view into the crate; drag to look around, S for the skeleton. One file, open in a browser (arrow keys, F for full screen) |
 | `tool_C_explainer.mp4` | The whole tool in three minutes, narrated |
-| `tool_C_3D_model.html` | Scroll through the tool: close-ups, all parts laid out, the crate, the drawing; then turn it, take it apart, cut it open, animate it. Bright and dark look. One file, open in a browser |
-| `tool_C_how_it_works.html`, `tool_C_assembly.html` | Simpler 3D pages, step by step |
+| `tool_C_3D_model.html` | Scroll through the tool: close-ups, a skeleton view, all parts laid out, a card going into the crate; drag to look around at any point. At the end: take it apart, cut it open, animate it. Bright and dark look. One file, open in a browser |
+| `tool_C_how_it_works.html`, `tool_C_assembly.html` | The same model, step by step |
 | `3D-Models/` | The same models as `.glb` files for Blender, PowerPoint and other programs (the tool carries the animations "Squeeze" and "Take apart"), and `tool_C_studio.blend`, a studio scene for Blender 5.3 or newer |
-| `Presentation/` | Slides (PDF, LaTeX source) |
+| `Presentation/` | Earlier slides (PDF, LaTeX source) |
 | `force_analysis_C.pdf` | Loads, bars, thread, force limit, stresses, clearances |
 | `build_guide_C.pdf` | Metal parts, printing, assembly, bench tests |
 | `tool_C_parts_list_and_cost.csv` | Parts and prices for four tools |

@@ -1,6 +1,6 @@
 {
- "01": "This is version C of the S RAM card installation tool: a simpler design called the twist hub.",
- "02a": "Each of the eight motherboards gets one S RAM card. The card plugs into an eighty-pin connector, deep in the crate, with less than twenty millimeters to the next board.",
+ "01": "This is version C of the SRAM card installation tool: a simpler design called the twist hub.",
+ "02a": "Each of the eight motherboards gets one SRAM card. The card plugs into an eighty-pin connector, deep in the crate, with less than twenty millimeters to the next board.",
  "02b": "By the connector maker's limits, pushing a card on can take up to seventy-two newtons. That is about the weight of a seven kilogram bag, and there is no room for a hand.",
  "03": "The tool is two steel bars. The back bar rests behind the motherboard. The front bar carries the card. Between them sits one printed lever, with a steep screw thread on its hub.",
  "04": "Squeezing the grips turns the hub by twenty-two degrees. The thread pulls the two bars together. There is no rail, no bearing, and nothing that has to be brazed.",
