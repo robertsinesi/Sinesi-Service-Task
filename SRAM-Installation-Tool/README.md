@@ -2,6 +2,12 @@
 
 A hand clamp that pushes the aux SRAM card onto the motherboard's 80-pin mezzanine connector in the crate, and pulls it off again, without taking the motherboards out.
 
+**The final design is version C, the twist hub (24 December 2026): see [`Version-C-twist-hub`](Version-C-twist-hub/README.md).** Two tapered steel bars, one printed lever with a thread on its hub, and two springs that limit the force. About $153 in parts for four tools. The rest of this page is about versions A and B, which are kept for comparison.
+
+> Do not cut the foot rail from the `foot_rail_flat.dxf` of version A or B: its bend line is 1.7 mm too low, and its note bends the flange the wrong way. The right file is `Version-C-twist-hub/Drawings/foot_rail_flat.dxf`.
+
+## Versions A and B
+
 The back jaw rests on the back of the motherboard. The grips stand out of the crate one above the other; squeezing them turns a lever that pushes a slider along the tool, and a slanted slot in the slider drives the front jaw across on a short linear rail, pressing the card down through ESD-plastic pads. A hook at the card's far end and a spring latch at its near end hold the card, so the same tool also pulls the card off. During a pull-off, the foot rail presses on the motherboard beside the connector; only its ESD-plastic shoe touches the board.
 
 Two versions of the tool are kept side by side:

@@ -7,7 +7,7 @@ const qz=x=>{x=clamp(x,0,1);return x*x*x*(x*(6*x-15)+10)},mix=(a,b,k)=>a+(b-a)*k
 const F=META.ver=="C"?79:78;
 // h = millimetres of picture height at the place looked at; a, e = where the camera stands; ap = softness away from the focus
 export const CH=[
-{id:"tool",h:"One squeeze seats the card",p:"A hand tool for the new SRAM cards in the Belle II KLM crates. Version "+META.ver+", a proposal: nothing is built yet.",len:1.5},
+{id:"tool",h:"One squeeze seats the card",p:"A hand tool for the new SRAM cards in the Belle II KLM crates. Version "+META.ver+", "+(META.ver=="C"?"the final design":"a proposal")+": nothing is built yet.",len:1.5},
 {id:"inside",h:"See right through it",p:"Drag the line across the tool. Drag anywhere else to turn it, here and in every other chapter.",len:1.9},
 {id:"thread",h:"The hub is a thread",p:"Squeezing the grips turns it by 22 degrees and pulls the two bars together.",len:2.2},
 {id:"limit",h:"Two springs set the limit",p:"At about 72 N on the card they give way. A full squeeze ends at "+F+" N.",len:2},

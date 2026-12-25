@@ -1,5 +1,5 @@
 {
- "01": "This is version C of the SRAM card installation tool: a simpler design called the twist hub.",
+ "01": "This is the final design of the SRAM card installation tool: version C, called the twist hub.",
  "02a": "Each of the eight motherboards gets one SRAM card. The card plugs into an eighty-pin connector, deep in the crate, with less than twenty millimeters to the next board.",
  "02b": "By the connector maker's limits, pushing a card on can take up to seventy-two newtons. That is about the weight of a seven kilogram bag, and there is no room for a hand.",
  "03": "The tool is two steel bars. The back bar rests behind the motherboard. The front bar carries the card. Between them sits one printed lever, with a steep screw thread on its hub.",
@@ -18,5 +18,7 @@
  "09a": "It goes together on a table with hand tools.",
  "09b": "The front bar simply screws itself onto the hub.",
  "12": "Under load, the bars bend the most at the hub, and not at all at the connector. So each bar is thick at the hub, and tapers toward the tip. Compared with flat bars, the stress drops by more than half, and the tool flexes only a third as much.",
- "12b": "The thin tips also leave more room: over one millimeter to the next board, with the grips fully open."
+ "12b": "The thin tips also leave more room: over one millimeter to the next board, with the grips fully open.",
+ "13": "Every inside corner that carries load is rounded now, because that is where a part starts to crack.",
+ "13b": "In the fixed grip, the far hook, and the neck of the lever, that cuts the highest stress at the corner by half, or more."
 }

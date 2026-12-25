@@ -4,6 +4,7 @@ import scene as S, tool_c as T, crate as C
 from draw2d import *
 W, H, FPS = 1920, 1080, 30
 if os.environ.get("HALF"): W, H = 960, 540
+if os.environ.get("RES"): W, H = map(int, os.environ["RES"].split("x"))
 import soundfile as sf
 V = S.VER; TTS = "/home/claude/tts/" if V == "D" else "/home/claude/film/tts_C/"; LINES = json.load(open(TTS + "lines.json")); DUR = {k: sf.info(TTS + k + ".wav").duration for k in LINES}       # measured, never typed in
 class Fr(S.Frame):                      # a picture whose 3D part has not changed is not drawn again
@@ -63,7 +64,7 @@ def plain(F): F.show(S.CRATE, False); F.board(False)
 def s01(F, t, s):
     plain(F); b = path(t, [(2.6, OP), (4.2, CL + 1), (4.7, CL + 1), (6.0, OP)]); F.pose(beta=b, card=None); F.floor(-14.2)
     a = math.radians(-46 + 26 * ez(t, -2, s.D + 2)); F.cam((-52 + 500 * math.sin(a), 200, 500 * math.cos(a)), (-62, 34, 0), fov=31, lr=210, shift=(410 * W / 1920, 130 * W / 1920)); p = Pen(F.draw())
-    k = ez(t, .3, 1.1); p.text("SRAM card installation tool", 110, 232, 74, INK, k, True); nm = ["Version D: the twist hub,", "shaped for strength"] if V == "D" else ["Version C: the twist hub"]; [p.text(x, 110, 304 + 60 * i, 50, GREEN, ez(t, .7, 1.5), True) for i, x in enumerate(nm)]; p.text("Belle II KLM  ·  design proposal, 23 December 2026", 110, 302 + 60 * len(nm), 32, GREY, ez(t, 1.0, 1.8)); return p
+    k = ez(t, .3, 1.1); p.text("SRAM card installation tool", 110, 232, 74, INK, k, True); nm = ["Version D: the twist hub,", "shaped for strength"] if V == "D" else ["Version C: the twist hub"]; [p.text(x, 110, 304 + 60 * i, 50, GREEN, ez(t, .7, 1.5), True) for i, x in enumerate(nm)]; p.text("Belle II KLM  ·  design proposal, 23 December 2026" if V == "D" else "Belle II KLM  ·  final design, 24 December 2026", 110, 302 + 60 * len(nm), 32, GREY, ez(t, 1.0, 1.8)); return p
 
 @scene("02", ["02a", "02b"], tail=1.0, lead=.4, chip="The job")
 def s02(F, t, s):
@@ -234,8 +235,7 @@ def s10(F, t, s):
     for i, (n, d, t0) in enumerate((("Real push and pull force", "72 N and 40 N are assumed", 2.6), ("Board edge to connector", "known to about 2 mm; the tooth can be trimmed", 4.2), ("Printed fit test in the crate", "all plastic, no steel yet", 6.4))):
         q = ez(t, b + t0, b + t0 + .5); yy = 640 + 76 * i; p.dot(X + 48, yy - 10, 8, GREEN, q); p.text(n, X + 74, yy, 32, INK, q, True); p.text(d, X + 74, yy + 32, 26, GREY, q)
     return p
-if V == "C": LINES["13"] = LINES["13b"] = ""; DUR["13"] = DUR["13b"] = 1.0      # version C has no shape search
-@scene("13", ["13", "13b"], tail=2.0, lead=.4, gap=.7, chip="Plastic shaped for strength")
+@scene("13" if V == "D" else "13D", ["13", "13b"], tail=2.0, lead=.4, gap=.7, chip="Plastic shaped for strength")
 def s13(F, t, s):
     """left: the search, round by round; right after it: old and new parts"""
     from topo_film import draw as topo; b = s.v["13b"]; plain(F); F.pose(beta=SE, card=None); F.show(S.TOOL + SPR, False); k2 = ez(t, b - .5, b + .5)
@@ -248,7 +248,20 @@ def s13(F, t, s):
         for i, (n, x, y) in enumerate(TOPO_ROWS): yy = 262 + 56 * i; p.line([(1220, yy - 38), (1830, yy - 38)], LINE, .4 * e, 1.5); p.text(n, 1222, yy, 29, INK, e); p.text(x, 1660, yy, 30, GREY, e, True, "r"); p.text(y, 1820, yy, 30, GREEN, e, True, "r")
     return p
 TOPO_ROWS = json.load(open("/home/claude/docs/words.json"))["film_rows"] if os.path.exists("/home/claude/docs/words.json") else []
-ORDER = ["01", "02", "03", "04", "05", "12"] + (["13"] if V == "D" else []) + ["06", "07", "08", "09", "10"]
+FC = lambda n: json.load(open(S.CAD + f"/fea_{n}.json"))
+if V == "C":
+    @scene("13", ["13", "13b"], tail=1.8, lead=.4, gap=.7, chip="No sharp corners")
+    def s13c(F, t, s):
+        """one part after the other, close up: the corners that carry load"""
+        plain(F); F.pose(beta=SE, phi=0.0, card=None); PG = ["Body with fixed grip", "Push pads with far hook", "Lever with twist hub", "Foot rail"]; n0 = s.D / 4; i = min(3, int(t / n0)); u = t - i * n0; show = PG[i]
+        F.show([n for n in S.TOOL + SPR if n != show], False); sw = 8 * (u / n0 - .5)
+        at, o = [((-131, 20, 3), (-62, 70, 222)), ((80, -2, 5), (-52, -42, -88)), ((-76, 18, 0), (52, 66, 196)), ((41, 11, 5), (-40, -88, 66))][i]; a_ = math.radians(sw); o = (o[0] * math.cos(a_) + o[2] * math.sin(a_), o[1], -o[0] * math.sin(a_) + o[2] * math.cos(a_))
+        F.cam(tuple(np.add(at, o)), at, fov=27, lr=120, shift=(-190 * W / 1920, 20 * W / 1920)); p = Pen(F.draw()); e = pulse(t, i * n0 + .5, (i + 1) * n0 - .05, .3)
+        L = [[("5 mm radius", (-119.3, 10.6, 4.4), (1010, 230))], [("1 mm radius, sunk into the wall", (84.9, 0, 4.9), (520, 240))], [("no step here", (-73.5, 12.0, 2.4), (330, 820)), ("neck 2.3 mm thicker", (-82, 30, 2.4), (1010, 200))], [("slot with a round end", (44.5, 14.8, 4.8), (1240, 210))]][i]
+        for x, q, a in L: p.label(x, P(F, q), a, e, ORANGE)
+        R = [("Fixed grip, 150 N squeeze", 16.3, FC("body")["away"]), ("Far hook, 40 N pull", 11.6, FC("hook")["across"]), ("Lever's neck, 10 N sideways", 14.9, FC("lever_use_side")["across"]), ("Foot rail, 40 N pull", 272, FC("foot")["away"])][i]; f = lambda v: f"{v:.0f}" if v > 99 else f"{v:.1f}"
+        X, Y = (1330, 420) if i % 2 == 0 else (90, 640); p.rrect(X, Y, 520, 230, 18, (1, 1, 1), .94 * e); p.text(R[0], X + 32, Y + 54, 30, INK, e, True); p.text("sharp corner", X + 32, Y + 118, 30, GREY, e); p.text(f(R[1]) + " MPa", X + 488, Y + 118, 34, GREY, e, True, "r"); p.text("rounded", X + 32, Y + 180, 30, GREEN, e, True); p.text(f(R[2]) + " MPa", X + 488, Y + 180, 40, GREEN, e, True, "r"); return p
+ORDER = ["01", "02", "03", "04", "05", "12"] + ["13"] + ["06", "07", "08", "09", "10"]
 def fades(im, t, D, first, last):
     k = min(1, t / (.5 if not first else .6), (D - t) / (.35 if not last else 1.0)); k = max(k, 0); 
     return im if k >= .999 else cv2.addWeighted(im, k, np.full_like(im, 246), 1 - k, 0)

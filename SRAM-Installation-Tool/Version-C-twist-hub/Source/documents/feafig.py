@@ -5,7 +5,7 @@ CM = (colormaps["YlOrRd"](np.linspace(.02, 1, 256))[:, :3] * 255).astype(np.uint
 def look(az, el):
     a, e = np.radians(az), np.radians(el); f = -np.array([np.cos(e) * np.cos(a), np.cos(e) * np.sin(a), np.sin(e)]); r = np.cross(f, [0, 0, 1.0]); r /= np.linalg.norm(r); return r, np.cross(r, f), f
 def picture(case, az, el, vmax, W=1500, clip=None, up=None, marks=1, S=2, exp_hide=None):
-    d = np.load(f"/home/claude/c/fea_{case}.npz"); p, t, v = d["p"].T, d["t"].T, d["vm"]; fs = np.concatenate([t[:, [1, 2, 3]], t[:, [0, 3, 2]], t[:, [0, 1, 3]], t[:, [0, 2, 1]]]); op = np.concatenate([t[:, 0], t[:, 1], t[:, 2], t[:, 3]])
+    d = np.load(f"/home/claude/cf/fea_{case}.npz"); p, t, v = d["p"].T, d["t"].T, d["vm"]; fs = np.concatenate([t[:, [1, 2, 3]], t[:, [0, 3, 2]], t[:, [0, 1, 3]], t[:, [0, 2, 1]]]); op = np.concatenate([t[:, 0], t[:, 1], t[:, 2], t[:, 3]])
     k = np.sort(fs, 1); u, i, c = np.unique(k, axis=0, return_index=True, return_counts=True); i = i[c == 1]; f = fs[i]; o = op[i]
     if clip is not None: q = clip(p[f].mean(1)); f, o = f[q], o[q]
     n = np.cross(p[f[:, 1]] - p[f[:, 0]], p[f[:, 2]] - p[f[:, 0]]); n /= np.linalg.norm(n, axis=1)[:, None] + 1e-12; s = np.einsum("ij,ij->i", n, p[o] - p[f[:, 0]]) > 0; n[s] *= -1
@@ -17,7 +17,7 @@ def picture(case, az, el, vmax, W=1500, clip=None, up=None, marks=1, S=2, exp_hi
         q = w @ XY[f[j]]; g = w @ v[f[j]]
         for a in sub:
             col = CM[int(min(max(g[list(a)].mean() / vmax, 0), 1) * 255)] * sh[j]; tri = np.round(q[list(a)] * 8).astype(np.int32); cv2.fillConvexPoly(im, tri, tuple(int(x) for x in col[::-1]), cv2.LINE_AA, 3); 
-    im = cv2.resize(im, (W, H), interpolation=cv2.INTER_AREA); R = json.load(open(f"/home/claude/c/fea_{case}.json")); at = np.array(R["at"]); xy = (float((at @ r - lo[0]) * sc + m), float(H - m - (at @ h - lo[1]) * sc)); return im, xy, R
+    im = cv2.resize(im, (W, H), interpolation=cv2.INTER_AREA); R = json.load(open(f"/home/claude/cf/fea_{case}.json")); at = np.array(R["at"]); xy = (float((at @ r - lo[0]) * sc + m), float(H - m - (at @ h - lo[1]) * sc)); return im, xy, R
 V = {"frontbar": (-62, -38, 105), "backbar": (-62, 34, 105), "jaw_use": (-70, -40, 12), "lever_use_greased": (-70, 42, 12), "lever_use": (-70, 42, 12), "latch": (-60, -32, 12), "body": (-75, 45, 12), "hook": (-60, -30, 12), "foot": (-60, 40, 172)}
 if __name__ == "__main__":
     out = {}

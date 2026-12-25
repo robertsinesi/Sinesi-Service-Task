@@ -1,7 +1,7 @@
 """Scene: poses of the tool, springs, flexing bars, crate, camera. The 3D picture is drawn by the same engine as the web pages
 (kit/src/film.js in a browser without a window). VER=D or VER=C picks the version."""
 import sys, os, json, math, base64, time, cv2, numpy as np
-VER = os.environ.get("VER", "D"); CAD = "/home/claude/c" if VER == "D" else "/home/claude/c_before"; HERE = os.path.dirname(os.path.abspath(__file__))
+VER = os.environ.get("VER", "D"); CAD = "/home/claude/c" if VER == "D" else "/home/claude/cf"; HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, CAD); os.chdir(HERE)
 import contextlib, io
 import tool_c as T

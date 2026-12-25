@@ -9,7 +9,7 @@ seated, card on the connector                              0 overlaps
 seated, latch pulled, pushed 2.5 mm deeper                 0 overlaps
 open, latch pulled, 2.5 mm deeper, card on the board       0 overlaps
 squeezed shut with nothing in it                           0 overlaps
-squeezed shut on the bench with a card in it               [('Foot rail', 'card PCB', 120.47), ('Foot rail cover', 'card PCB', 123.28)]
+squeezed shut on the bench with a card in it               [('Foot rail', 'card PCB', 120.68), ('Foot rail cover', 'card PCB', 123.28)]
 sliding on, card resting on the hooks, 0 mm out            0 overlaps
 sliding on, card resting on the hooks, 2 mm out            0 overlaps
 sliding on, card resting on the hooks, 5 mm out            0 overlaps

@@ -2,10 +2,10 @@
 import sys, json, math, io, contextlib, numpy as np, matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import Polygon, FancyArrowPatch, Rectangle
-sys.path.insert(0, "/home/claude/c")
+sys.path.insert(0, "/home/claude/cf")
 with contextlib.redirect_stdout(io.StringIO()): import analysis_c as S, tool_c as T, bars_c as B
 import subprocess; subprocess.run(["python3", "nums.py"], stdout=subprocess.DEVNULL, check=True)
-N = json.load(open("nums.json")); BR = {k: np.load(f"/home/claude/c/bars_{k}.npz") for k in ("flat", "curved", "tapered")}
+N = json.load(open("nums.json")); BR = {k: np.load(f"/home/claude/cf/bars_{k}.npz") for k in ("flat", "curved", "tapered")}
 INK, MUTE, GRID, GRN, ORG, BLU, RED, STEEL = "#1b2430", "#5b6673", "#e3e7eb", "#0b7a4b", "#d9822b", "#2f6ea5", "#c62b2b", "#c3cad2"
 plt.rcParams.update({"font.family": "Inter", "font.size": 9, "axes.edgecolor": "#b9c1c9", "axes.linewidth": .7, "axes.labelcolor": MUTE, "xtick.color": MUTE, "ytick.color": MUTE, "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True, "grid.color": GRID, "grid.linewidth": .6, "axes.axisbelow": True, "pdf.fonttype": 42, "text.color": INK})
 def save(f, n): f.savefig(f"fig/{n}.pdf", bbox_inches="tight", pad_inches=.04); f.savefig(f"fig/{n}.png", dpi=220, bbox_inches="tight", pad_inches=.04); plt.close(f); print(n)

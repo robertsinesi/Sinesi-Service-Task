@@ -13,12 +13,12 @@ def row(part, qty, kind, mat, spec, price, pack, need4, note="", src=""):
 PR = ["Body with fixed grip", "Lever with twist hub", "Jaw block", "Latch slide with finger tab"]; ES = ["Push pads with far hook", "Anvil pad", "Front anvil with deep stop", "Foot rail cover", "Foot rail shoe"]
 vol = lambda n: P[n]["s"].volume / 1000
 mp, me = sum(map(vol, PR)) * RHO, sum(map(vol, ES)) * RHO
-NOTE = {"Body with fixed grip": "flat on its back face, no supports; 4 or more walls, 60 % infill", "Lever with twist hub": "flat, hub up, no supports; solid (100 %) for 30 mm round the hub", "Jaw block": "solid; upside down (bar side on the bed), small supports under the strip's ledge", "Latch slide with finger tab": "solid; bar side on the bed", "Push pads with far hook": "solid; bar side on the bed", }
+NOTE = {"Body with fixed grip": "flat on its back face, no supports; 4 or more walls, 60 % infill", "Lever with twist hub": "flat, hub up, no supports; solid (100 %) from the hub to the start of the grip", "Jaw block": "solid; upside down (bar side on the bed), small supports under the strip's ledge", "Latch slide with finger tab": "solid; bar side on the bed", "Push pads with far hook": "solid; bar side on the bed", }
 for i, n in enumerate(PR): row(n, 1, "printed", "PETG", f"{vol(n):.1f} cm3, {vol(n) * RHO:.0f} g, {bb(P[n]['s'])} mm", 13.99 if i == 0 else 0, 1000, mp * 4 * 1.2 if i == 0 else 0, NOTE.get(n, "") + (f"; one spool covers all four PETG parts of four tools ({mp * 4 * 1.2:.0f} g with 20 % spare)" if i == 0 else ""), "project price list, 14 Dec" if i == 0 else "")
 for i, n in enumerate(ES): row(n, 1, "printed", "ESD-PETG", f"{vol(n):.2f} cm3, {bb(P[n]['s'])} mm", 2.19 if i == 0 else 0, 25, me * 4 * 1.2 if i == 0 else 0, NOTE.get(n, "flat; glued on") + (f"; Prusament PETG ESD 25 g samples cover all five ESD parts ({me * 4 * 1.2:.0f} g)" if i == 0 else ""), "project price list, 14 Dec" if i == 0 else "")
-row("Front bar", 1, "metal, cut, tapered, drilled", "1018 cold-finished steel", "5/16 x 1 in flat bar, 201.5 mm; one straight taper on the back, 7.94 to 3.4 mm", 17.58, 1829, 4 * (201.5 + 199.5 + 10) + 25, "8 pieces from one 72 in length. 1018 cold-finished as priced; any mild steel or 304 also keeps a factor above 4 on the net section. Oil or black it", "Speedy Metals, read 22 Dec 2026")
+row("Front bar", 1, "metal, cut, tapered, drilled", "1018 cold-finished steel", "5/16 x 1 in flat bar, 201.5 mm; one straight taper on the back, 7.94 to 3.4 mm; notch with 6.35 mm radii", 17.58, 1829, 4 * (201.5 + 199.5 + 10) + 25, "8 pieces from one 72 in length. 1018 cold-finished as priced; any mild steel or 304 also keeps a factor above 4 on the net section. Oil or black it", "Speedy Metals, read 22 Dec 2026")
 row("Back bar", 1, "metal, cut, tapered, drilled", "1018 cold-finished steel", "5/16 x 1 in flat bar, 199.5 mm; the same taper", 0, 1, 0, "from the same length")
-row("Foot rail", 1, "metal, cut and bent", "4130 sheet, normalized", "0.063 in; version B's part, flange 1.3 mm shorter, one 4.5 mm hole added", 6.65, 4, 4, "one 6 x 12 in sheet makes four", "project price list, 15 Dec")
+row("Foot rail", 1, "metal, cut and bent", "4130 sheet, normalized", "0.063 in; own flat pattern foot_rail_flat.dxf, one 90 degree bend, three holes", 6.65, 4, 4, "one 6 x 12 in sheet makes four. Do not use version B's flat pattern", "project price list, 15 Dec")
 SS = "The Spring Store, read 21 Dec 2026"
 row("Limiter spring", 2, "bought", "302 stainless", "Acxess PC051-360-7000-SST-0801 (9.98 N/mm, free 20.3 mm)", 2.44, 1, 10, "price each from 10 up; 8 needed, 2 spare to pick matched pairs", SS)
 row("Return spring and lift spring", 2, "bought", "music wire", "Acxess PC028-375-7750-MW-0880 (0.64 N/mm, free 22.4 mm)", 2.09, 1, 10, "same spring twice: lever to body, and between the bars; free length 2.5 x its diameter, so it cannot buckle; price each from 10 up", "Acxess Spring, read 21 Dec 2026")
@@ -39,7 +39,7 @@ row("Thread locker", 1, "consumable", "", "Loctite 243, 6 ml", 9.97, 4, 4, "all 
 tot = sum(r["cost_4_tools"] or 0 for r in R)
 with open(f"{OUT}/tool_C_parts_list_and_cost.csv", "w", newline="") as f:
     w = csv.DictWriter(f, R[0].keys()); w.writeheader(); w.writerows(R); f.write(f"\n,Total for four tools (USD; without shipping to Hawaii and tax),,,,,,,{tot:.2f}\n,Per tool,,,,,,,{tot / 4:.2f}\n")
-open("/home/claude/c/cost.txt", "w").write(f"${tot:.0f} {len(R)}")
+open("/home/claude/cf/cost.txt", "w").write(f"${tot:.0f} {len(R)}")
 print(len(R), "lines; four tools $%.2f, one $%.2f; PETG %.0f g, ESD %.1f g a tool" % (tot, tot / 4, mp, me))
 safe = lambda n: n.replace(",", "").replace("/", "-")
 if __name__ == "__main__" and os.environ.get("CAD", "1") == "1":

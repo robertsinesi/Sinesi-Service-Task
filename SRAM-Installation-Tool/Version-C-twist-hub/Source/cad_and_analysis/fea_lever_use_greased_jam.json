@@ -1,0 +1,34 @@
+{
+ "case": "lever",
+ "loads": [
+  [
+   "thumb, 4 mm in the way",
+   "25 N"
+  ],
+  [
+   "return spring",
+   "10 N"
+  ],
+  [
+   "jaw block's thread, normal pressure",
+   "282 N, 4.0 MPa over 113 mm2, torque -1.90 -> -2.85 N m"
+  ]
+ ],
+ "peak": 11.674579422583529,
+ "away": 11.674579422583529,
+ "at": [
+  -32.7,
+  -5.8,
+  2.5
+ ],
+ "across": 9.653573817770802,
+ "across_at": [
+  -49.3,
+  -1.5,
+  4.0
+ ],
+ "disp": 2.3711870592787587,
+ "f_in": 3.083622860996681,
+ "f_across": 2.0717715923177544,
+ "nodes": 12542
+}

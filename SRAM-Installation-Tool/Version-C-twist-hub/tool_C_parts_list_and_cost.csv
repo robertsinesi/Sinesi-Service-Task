@@ -1,16 +1,16 @@
 item,part,qty_per_tool,kind,material,specification,buy_for_4_tools,price_each,cost_4_tools,price_source,note
-1,Body with fixed grip,1,printed,PETG,"52.5 cm3, 67 g, 130.7 x 85.6 x 20.1 mm",1 x 1000,13.99,13.99,"project price list, 14 Dec","flat on its back face, no supports; 4 or more walls, 60 % infill; one spool covers all four PETG parts of four tools (704 g with 20 % spare)"
-2,Lever with twist hub,1,printed,PETG,"55.9 cm3, 71 g, 164.1 x 128.2 x 19.9 mm",,,,,"flat, hub up, no supports; solid (100 %) for 30 mm round the hub"
-3,Jaw block,1,printed,PETG,"4.6 cm3, 6 g, 52.0 x 29.4 x 7.1 mm",,,,,"solid; upside down (bar side on the bed), small supports under the strip's ledge"
-4,Latch slide with finger tab,1,printed,PETG,"2.4 cm3, 3 g, 94.7 x 31.2 x 12.2 mm",,,,,solid; bar side on the bed
-5,Push pads with far hook,1,printed,ESD-PETG,"1.32 cm3, 71.2 x 25.6 x 8.6 mm",2 x 25,2.19,4.38,"project price list, 14 Dec",solid; bar side on the bed; Prusament PETG ESD 25 g samples cover all five ESD parts (43 g)
+1,Body with fixed grip,1,printed,PETG,"53.2 cm3, 68 g, 130.7 x 85.6 x 20.1 mm",1 x 1000,13.99,13.99,"project price list, 14 Dec","flat on its back face, no supports; 4 or more walls, 60 % infill; one spool covers all four PETG parts of four tools (721 g with 20 % spare)"
+2,Lever with twist hub,1,printed,PETG,"57.9 cm3, 74 g, 164.1 x 128.2 x 19.9 mm",,,,,"flat, hub up, no supports; solid (100 %) from the hub to the start of the grip"
+3,Jaw block,1,printed,PETG,"4.7 cm3, 6 g, 52.0 x 29.4 x 7.1 mm",,,,,"solid; upside down (bar side on the bed), small supports under the strip's ledge"
+4,Latch slide with finger tab,1,printed,PETG,"2.5 cm3, 3 g, 94.7 x 31.2 x 12.2 mm",,,,,solid; bar side on the bed
+5,Push pads with far hook,1,printed,ESD-PETG,"1.47 cm3, 71.5 x 25.6 x 8.6 mm",2 x 25,2.19,4.38,"project price list, 14 Dec",solid; bar side on the bed; Prusament PETG ESD 25 g samples cover all five ESD parts (44 g)
 6,Anvil pad,1,printed,ESD-PETG,"4.09 cm3, 43.3 x 21.0 x 4.5 mm",,,,,flat; glued on
 7,Front anvil with deep stop,1,printed,ESD-PETG,"1.24 cm3, 28.0 x 12.0 x 5.9 mm",,,,,flat; glued on
 8,Foot rail cover,1,printed,ESD-PETG,"0.13 cm3, 36.0 x 8.8 x 0.5 mm",,,,,flat; glued on
 9,Foot rail shoe,1,printed,ESD-PETG,"0.26 cm3, 36.4 x 8.3 x 0.9 mm",,,,,flat; glued on
-10,Front bar,1,"metal, cut, tapered, drilled",1018 cold-finished steel,"5/16 x 1 in flat bar, 201.5 mm; one straight taper on the back, 7.94 to 3.4 mm",1 x 1829,17.58,17.58,"Speedy Metals, read 22 Dec 2026",8 pieces from one 72 in length. 1018 cold-finished as priced; any mild steel or 304 also keeps a factor above 4 on the net section. Oil or black it
+10,Front bar,1,"metal, cut, tapered, drilled",1018 cold-finished steel,"5/16 x 1 in flat bar, 201.5 mm; one straight taper on the back, 7.94 to 3.4 mm; notch with 6.35 mm radii",1 x 1829,17.58,17.58,"Speedy Metals, read 22 Dec 2026",8 pieces from one 72 in length. 1018 cold-finished as priced; any mild steel or 304 also keeps a factor above 4 on the net section. Oil or black it
 11,Back bar,1,"metal, cut, tapered, drilled",1018 cold-finished steel,"5/16 x 1 in flat bar, 199.5 mm; the same taper",,,,,from the same length
-12,Foot rail,1,"metal, cut and bent","4130 sheet, normalized","0.063 in; version B's part, flange 1.3 mm shorter, one 4.5 mm hole added",1 x 4,6.65,6.65,"project price list, 15 Dec",one 6 x 12 in sheet makes four
+12,Foot rail,1,"metal, cut and bent","4130 sheet, normalized","0.063 in; own flat pattern foot_rail_flat.dxf, one 90 degree bend, three holes",1 x 4,6.65,6.65,"project price list, 15 Dec",one 6 x 12 in sheet makes four. Do not use version B's flat pattern
 13,Limiter spring,2,bought,302 stainless,"Acxess PC051-360-7000-SST-0801 (9.98 N/mm, free 20.3 mm)",10 x 1,2.44,24.4,"The Spring Store, read 21 Dec 2026","price each from 10 up; 8 needed, 2 spare to pick matched pairs"
 14,Return spring and lift spring,2,bought,music wire,"Acxess PC028-375-7750-MW-0880 (0.64 N/mm, free 22.4 mm)",10 x 1,2.09,20.9,"Acxess Spring, read 21 Dec 2026","same spring twice: lever to body, and between the bars; free length 2.5 x its diameter, so it cannot buckle; price each from 10 up"
 15,Latch spring,1,bought,music wire,Acxess PC015-125-18000-MW-1000,4 x 1,2.17,8.68,"project price list, 14 Dec",

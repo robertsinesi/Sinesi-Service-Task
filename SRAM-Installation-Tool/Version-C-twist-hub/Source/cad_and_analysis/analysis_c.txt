@@ -1,19 +1,19 @@
 limiter: each spring 14.45 mm long, 58.8 N; hinge gives at 72.4 N on the card
-flex per N at the connector: front 4.51, back 4.00 um; at 72 N 0.62 mm; angle 0.56 deg between the jaws
-full squeeze: 78.8 N on a card; card 1 mm high 85.9 N; jammed 4 mm high 107.2 N; stack 0.5 mm low 75.3 N
+flex per N at the connector: front 4.46, back 4.00 um; at 72 N 0.61 mm; angle 0.55 deg between the jaws
+full squeeze: 78.9 N on a card; card 1 mm high 86.0 N; jammed 4 mm high 107.3 N; stack 0.5 mm low 75.3 N
 rear sinks 2.84 mm when jammed (spring 11.61 long, solid 10.36)
 card's angle to the board on the way down (72 N, force building over the last 1.5 mm): ['4.0 mm: +1.04', '3.0 mm: +0.70', '2.0 mm: +0.35', '1.5 mm: +0.18', '1.0 mm: +0.19', '0.5 mm: +0.19', '0.0 mm: +0.02']
-same with a 36 N card: ['2.0 mm: +0.35', '1.5 mm: +0.18', '1.0 mm: +0.10', '0.5 mm: +0.02', '0.0 mm: -0.15']
-hub thread: lead angle 34.3 deg
-mu 0.15: hub pull 207 N, torque 2.09 N m, hand 19.0 N at the end of the squeeze; pulling a card off (40 N): hand 5.6 N
-mu 0.35: hub pull 207 N, torque 3.27 N m, hand 28.3 N at the end of the squeeze; pulling a card off (40 N): hand 10.2 N
-return spring closed / open: [(9.88, 7.0, 348.78), (1.07, 20.69, 37.73)] grip travel at the hand 45 mm
-Front bar, full squeeze (79 N): 44.4 MPa at x = -1.5; factor on 1018 cold-finished 8.33, on annealed 304 4.62
-Back bar, full squeeze (79 N): 40.5 MPa at x = -40.0; factor on 1018 cold-finished 9.14, on annealed 304 5.07
-Front bar, card 1 mm high (86 N): 48.4 MPa at x = -1.5; factor on 1018 cold-finished 7.64, on annealed 304 4.24
-Back bar, card 1 mm high (86 N): 44.1 MPa at x = -40.0; factor on 1018 cold-finished 8.39, on annealed 304 4.65
-Front bar, jammed 4 mm high (107 N): 60.4 MPa at x = -1.5; factor on 1018 cold-finished 6.13, on annealed 304 3.39
-Back bar, jammed 4 mm high (107 N): 55.0 MPa at x = -40.0; factor on 1018 cold-finished 6.72, on annealed 304 3.72
+same with a 36 N card: ['2.0 mm: +0.35', '1.5 mm: +0.18', '1.0 mm: +0.10', '0.5 mm: +0.02', '0.0 mm: -0.16']
+hub thread: lead angle 34.2 deg
+mu 0.15: hub pull 207 N, torque 2.10 N m, hand 19.1 N at the end of the squeeze; pulling a card off (40 N): hand 5.6 N
+mu 0.35: hub pull 207 N, torque 3.30 N m, hand 28.5 N at the end of the squeeze; pulling a card off (40 N): hand 10.3 N
+return spring closed / open: [(9.88, 7.0, 348.78), (1.07, 20.69, 37.66)] grip travel at the hand 45 mm
+Front bar, full squeeze (79 N): 43.9 MPa at x = 1.0; factor on 1018 cold-finished 8.42, on annealed 304 4.67
+Back bar, full squeeze (79 N): 40.5 MPa at x = -40.0; factor on 1018 cold-finished 9.14, on annealed 304 5.06
+Front bar, card 1 mm high (86 N): 47.9 MPa at x = 1.0; factor on 1018 cold-finished 7.73, on annealed 304 4.28
+Back bar, card 1 mm high (86 N): 44.1 MPa at x = -40.0; factor on 1018 cold-finished 8.38, on annealed 304 4.65
+Front bar, jammed 4 mm high (107 N): 59.8 MPa at x = 1.0; factor on 1018 cold-finished 6.19, on annealed 304 3.43
+Back bar, jammed 4 mm high (107 N): 55.1 MPa at x = -40.0; factor on 1018 cold-finished 6.72, on annealed 304 3.72
 
 clearance between the front jaw and the card's parts, bars bent, card seated:
   79 N: {'U1': 0.49, 'U2': 'open', 'U3 (INA226)': 'open', 'C5': 'open', 'R1': 0.54, 'R2': 0.57, 'R3': 'open', 'R4': 0.99, 'R5': 1.11, 'R6': 1.11, 'D1': 0.91, 'J2': 'open'}

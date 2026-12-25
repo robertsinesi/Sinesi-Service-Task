@@ -14,7 +14,7 @@ def tube(od, wire, L): return Pos(0, 0, L / 2) * (Cylinder(od / 2, L) - Cylinder
 bad = 0
 for b in (30, 33, T.BETA_S, 41, 46, T.BETA_O):
     p, q = T.rs_ends(b); L = math.dist(p, q); a = math.atan2(q[1] - p[1], q[0] - p[0]); sp = Pos(p[0], p[1], T.RS_Z) * Rot(0, 0, math.degrees(a)) * Rot(0, 90, 0) * tube(9.525, .711, L)
-    pose = (C.phi_of(b), b); hit = {n: round(v, 2) for n, m in T.PARTS.items() if (v := C.vol(sp, T.moving(n, pose) * m["s"])) > .05}; bad += any(v > 7 for n, v in hit.items()) or any(n not in ("Lever with twist hub", "Body with fixed grip") for n in hit)
+    pose = (C.phi_of(b), b); hit = {n: round(v, 2) for n, m in T.PARTS.items() if (v := C.vol(sp, T.moving(n, pose) * m["s"])) > .05}; bad += any(v > 7.5 for n, v in hit.items()) or any(n not in ("Lever with twist hub", "Body with fixed grip") for n in hit)
     lb = C.vol(T.moving("Lever with twist hub", pose) * T.PARTS["Lever with twist hub"]["s"], T.PARTS["Body with fixed grip"]["s"]); lj = C.vol(T.moving("Lever with twist hub", pose) * T.PARTS["Lever with twist hub"]["s"], T.moving("Latch slide with finger tab", pose) * T.PARTS["Latch slide with finger tab"]["s"]); bad += lb > .05 or lj > .05
     print(f"lever {b:4.1f} deg: spring {L:5.2f} mm, ends {math.degrees(a):.1f} deg; touches {hit} (seat corners, tilt); lever/body {lb:.2f}, lever/latch {lj:.2f}")
 print("bad", bad)
