@@ -82,7 +82,7 @@ cC = sub(charts, ('Fs=sv(s,"path",{fill:"#8fa3b5",stroke:INK,"stroke-width":1.5}
  ('"stroke-width":1.5}),;', '"stroke-width":1.5});'),
  ('Q.push([fx(X[i]),yb+d-sg*t1*z])', 'Q.push([fx(X[i]),yb+d-sg*N.bend.tf[i]*z])'),
  ('Fs.setAttribute("d",barPath(N.bend.wf,1,top,N.xsf[0],N.xsf[1],4.7625,7.9375));', ''), ('Bs.setAttribute("d",barPath(N.bend.wb,-1,top+62,N.xsb[0],N.xsb[1],4.7625,7.9375));', ''),
- ('"with the strip: "', '"with the taper: "'), ('Math.round(N.bend.sf[ja]*K_)', 'Math.round(N.bars[0].s*K_)'), ('tc.setAttribute("y",y0-N.bend.ss[jc]*K_*h-8)', 'tc.setAttribute("y",y0-N.bend.ss[jc]*K_*h-8+44*K_)'),
+ ('"with the strip: "', '"with the taper: "'), ('Math.round(N.bend.sf[ja]*K_)', 'Math.round(N.bars[0].s*K_)'), ('tc.setAttribute("y",y0-N.bend.ss[jc]*K_*h-8)', 'tc.setAttribute("y",y0-N.bend.ss[jc]*K_*h-8+86*K_)'),
  ('const bar=(y,sg,xe,xs)=>{sv(s,"rect",{x:fx(-113),y:sg>0?y-4.7625*z:y,width:fx(xe)-fx(-113),height:4.7625*z,fill:STL,stroke:INK,"stroke-width":1.5});sv(s,"rect",{x:fx(xs[0]),y:sg>0?y-7.9375*z:y+4.7625*z,width:fx(xs[1])-fx(xs[0]),height:3.175*z,fill:"#8fa3b5",stroke:INK,"stroke-width":1.5})};\n bar(y1,1,88.5,N.xsf);bar(y2,-1,86.5,N.xsb);',
   'const bar=(y,sg,xe)=>{const a=N.bend.tf[0]*z,b=N.bend.tf[N.bend.tf.length-1]*z;sv(s,"path",{d:`M${fx(-113)} ${y}V${y-sg*a}H${fx(-45)}L${fx(xe)} ${y-sg*b}V${y}Z`,fill:STL,stroke:INK,"stroke-width":1.5})};\n bar(y1,1,88.5);bar(y2,-1,86.5);'))
 i = cC.index("/* topology optimization"); cC = cC[:i] + r'''
